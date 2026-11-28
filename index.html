@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111820">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.68</title>
+<title>Registro BET Core v4.69</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23111820'/><text y='73' x='50' text-anchor='middle' font-size='62' font-family='Georgia,serif' fill='%23C8873A'>R</text></svg>">
@@ -376,7 +376,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
 .live-sch-etich{margin:-6px 0 6px;padding:0 16px}
 .live-etich{display:inline-block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;border:1px solid;border-radius:3px;padding:1px 6px;line-height:1.5}
 .live-sch-meta{font-size:12px;color:var(--tenue);padding:0 16px 12px;margin:0}
-.live-riga{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;padding:11px 16px 11px 13px;
+.live-riga{display:grid;grid-template-columns:48px 1fr auto 30px;gap:12px;align-items:center;padding:11px 16px 11px 13px;
   border-top:1px solid var(--bordo2);border-left:3px solid transparent}
 .live-riga.passa,.live-riga.vinta{border-left-color:var(--verde)}
 .live-riga.non_passa,.live-riga.persa{border-left-color:var(--rosso)}
@@ -387,6 +387,11 @@ textarea{width:100%;min-height:78px;resize:vertical}
 .live-serve{font-size:12px;color:var(--tenue2);margin:2px 0 0}
 .live-punt{font-size:16px;font-weight:600;text-align:right;display:block}
 .live-stato{display:block;font-size:11px;text-align:right;margin-top:2px;white-space:nowrap}
+/* Campanella delle notifiche gol (v4.69, 28/11/2026) */
+.live-campana{width:30px;height:30px;padding:0;border:1px solid var(--bordo2);border-radius:99px;background:transparent;
+  color:var(--tenue);font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center}
+.live-campana.spenta{color:var(--tenue2);opacity:.6}
+.live-campana[disabled]{opacity:.35}
 .live-vuota{font-size:12px;color:var(--tenue2);padding:12px 16px;border-top:1px solid var(--bordo2);margin:0}
 .live-avviso{font-size:12px;color:var(--avviso,#D9A15A);margin:0 0 12px}
 .live-conf{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid var(--bordo2);background:var(--campo)}
@@ -459,7 +464,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.68";
+  var VERSIONE = "4.69";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -2245,7 +2250,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
   // calendario di API-Football. Il calendario lo scarica il telefono (vedi
   // caricaLive) solo quando la funzione lo chiede: al massimo ogni 4 minuti
   // con partite in corso, con un tetto di 90 richieste al giorno.
-  var LIVE = { dati:null, errore:null, caricando:false, ultimo:0, chiave:null, fermoFino:0, avvisoFonte:null };
+  var LIVE = { dati:null, errore:null, caricando:false, ultimo:0, chiave:null, fermoFino:0, avvisoFonte:null, muti:{}, inCambio:{} };
   var LIVE_STATI = {
     passa:["passa","var(--verde)"], non_passa:["non passa","var(--rosso)"],
     vinta:["vinta","var(--verde)"], persa:["persa","var(--rosso)"],
@@ -2318,11 +2323,53 @@ textarea{width:100%;min-height:78px;resize:vertical}
         }
       }
       LIVE.dati=j; LIVE.errore=null; LIVE.ultimo=Date.now();
+      await leggiMuti();
     }catch(e){ LIVE.errore="Live non aggiornato: "+(e.message||String(e)); }
     LIVE.caricando=false;
     if(S.vista==="live"){ var y=window.scrollY; disegna(); window.scrollTo(0,y); }
   }
   function liveSeVecchio(ms){ if(Date.now()-LIVE.ultimo>ms) caricaLive(); }
+  // Campanella (v4.69, 28/11/2026, idea di Carmine): sulle partite che non
+  // vuole piu' seguire spegne le notifiche dei gol. L'elenco lo tiene la
+  // funzione "notifiche" (vale per tutte le schedine con quella partita e
+  // per due giorni); qui se ne tiene una copia per disegnare il tasto.
+  async function leggiMuti(){
+    try{
+      var j=await chiamaNotifiche("muti");
+      var m={}; (j.muti||[]).forEach(function(id){ m[String(id)]=true; });
+      LIVE.muti=m;
+    }catch(_){ /* senza notifiche il Live funziona lo stesso */ }
+  }
+  async function cambiaCampanella(id){
+    id=String(id);
+    if(LIVE.inCambio[id]) return;
+    var spegni=!LIVE.muti[id];
+    LIVE.inCambio[id]=true;
+    if(spegni) LIVE.muti[id]=true; else delete LIVE.muti[id];
+    var y=window.scrollY; disegna(); window.scrollTo(0,y);
+    try{
+      var j=await chiamaNotifiche("muto",{partita:id, muto:spegni});
+      var m={}; (j.muti||[]).forEach(function(x){ m[String(x)]=true; }); LIVE.muti=m;
+    }catch(e){
+      if(spegni) delete LIVE.muti[id]; else LIVE.muti[id]=true;
+      LIVE.errore="Campanella non cambiata: "+(e.message||String(e));
+    }
+    delete LIVE.inCambio[id];
+    if(S.vista==="live"){ y=window.scrollY; disegna(); window.scrollTo(0,y); }
+  }
+  function campanellaGamba(s,g){
+    var a=g.abbinata, st=String(g.stato_partita||"");
+    // Niente tasto dove non suona comunque: codici, partite non trovate o finite.
+    if(!a || a.id===undefined || a.id===null || String(s.origine||"").toUpperCase()==="CODICI"
+       || ["FT","AET","PEN"].indexOf(st)>=0) return el("span");
+    var id=String(a.id), spenta=!!LIVE.muti[id];
+    return el("button",{"class":"live-campana"+(spenta?" spenta":""),"type":"button",
+      "text":spenta?"\uD83D\uDD15":"\uD83D\uDD14",
+      "title":spenta?"Notifiche gol spente: tocca per riaccenderle":"Tocca per non ricevere piu' i gol di questa partita",
+      "aria-label":(spenta?"Riaccendi le notifiche gol di ":"Spegni le notifiche gol di ")+g.partita,
+      "disabled":LIVE.inCambio[id]?"disabled":null,
+      "onclick":function(){ void cambiaCampanella(id); }});
+  }
   // Conferma a un tocco (17/10/2026): il Live propone l'esito, Carmine
   // conferma. Si usa la stessa chiusura del Registro (vincita, cassa, cloud):
   // nessuna scrittura parte senza il tocco.
@@ -2472,7 +2519,8 @@ textarea{width:100%;min-height:78px;resize:vertical}
           el("div",null,[
             el("span",{"class":"live-punt tab","text":g.punteggio||"–","style":g.punteggio?null:{color:"var(--tenue)"}}),
             el("span",{"class":"live-stato","text":lab[0],"style":{color:lab[1]}})
-          ])
+          ]),
+          campanellaGamba(s,g)
         ]));
       });
       pag.appendChild(box);

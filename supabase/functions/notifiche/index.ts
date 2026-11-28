@@ -11,15 +11,27 @@
 // - le chiavi VAPID le crea questa funzione la prima volta e le tiene in
 //   public.push_config, leggibile solo dal server: non passano mai in chat
 //   ne' su GitHub.
+// - gol (v4.59): ogni 2 minuti, se ci sono schedine aperte, il pg_cron
+//   "notifiche-gol" chiama ?azione=gol; qui si chiede al Live lo stato delle
+//   schedine di ogni utente iscritto e si avvisa a ogni gol (vedi gol.ts).
+// - 25/11/2026 (chiesto da Carmine): niente notifiche gol per le schedine con
+//   origine CODICI (troppe partite). Se la stessa partita e' anche in una
+//   schedina non CODICI, li' gli avvisi continuano.
+// - 28/11/2026 (v4.69, chiesto da Carmine): campanella sulle partite del Live.
+//   ?azione=muti da' le partite spente, ?azione=muto le spegne o le riaccende
+//   (live_cache, chiave notifiche:muto:<utente>); il giro dei gol le salta.
 // Deploy con verify_jwt = false, come "live": il login lo controlla qui.
 
 import { generaChiavi, invia, type ChiaviVapid } from "./webpush.ts";
+import { novita, togliMuti, cambiaMuto, type Muti } from "./gol.ts";
 
 const URL_DB = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 // Contatto chiesto dal protocollo VAPID: l'indirizzo del progetto, nessuna email.
 const SOGGETTO = URL_DB;
+// Origini senza notifiche gol.
+const SENZA_GOL = new Set(["CODICI"]);
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -69,6 +81,18 @@ async function utente(req: Request): Promise<string | null> {
   return u && u.id ? u.id : null;
 }
 
+// Partite spente a mano dalla campanella del Live (v4.69).
+async function leggiMuti(uid: string): Promise<Muti> {
+  const c = await rest(`live_cache?chiave=eq.${encodeURIComponent(`notifiche:muto:${uid}`)}&select=dati`);
+  return (c && c[0] && c[0].dati) || {};
+}
+async function scriviMuti(uid: string, muti: Muti) {
+  await rest("live_cache", {
+    method: "POST", headers: { Prefer: "resolution=merge-duplicates" },
+    body: JSON.stringify({ chiave: `notifiche:muto:${uid}`, dati: muti, aggiornato: new Date().toISOString() }),
+  });
+}
+
 // Prende in carico una notifica non ancora mandata (una volta sola, anche se
 // arrivano insieme il trigger e la prova) e la manda a tutti i telefoni.
 async function spedisci(id: number): Promise<{ inviate: number; telefoni: number; dettaglio: string }> {
@@ -110,6 +134,45 @@ async function spedisci(id: number): Promise<{ inviate: number; telefoni: number
   return { inviate: ok, telefoni: telefoni.length, dettaglio: errori.join("; ") || (telefoni.length ? "" : "nessun telefono iscritto") };
 }
 
+// Un giro dei gol: per ogni utente con un telefono iscritto, le schedine dal
+// Live (ingresso di prova lato server, codice live_prova del Vault), il
+// confronto col punteggio visto prima (in live_cache, chiave
+// notifiche:gol:<utente>) e una riga in notifiche per ogni gol, tranne le
+// partite spente con la campanella.
+async function giroGol() {
+  const iscritti = await rest("push_iscrizioni?select=user_id") || [];
+  const utenti = [...new Set(iscritti.map((x: any) => x.user_id))] as string[];
+  const prova = await rest("rpc/live_segreto_prova", { method: "POST", body: "{}" });
+  const esito: any[] = [];
+  for (const uid of utenti) {
+    const r = await fetch(`${URL_DB}/functions/v1/live?utente=${uid}`, {
+      method: "POST", headers: { "x-live-prova": prova, apikey: ANON, "Content-Type": "application/json" }, body: "{}",
+    });
+    const live = await r.json().catch(() => ({}));
+    if (!r.ok || live.errore) { esito.push({ uid, errore: live.errore || r.status }); continue; }
+    const chiave = `notifiche:gol:${uid}`;
+    const c = await rest(`live_cache?chiave=eq.${encodeURIComponent(chiave)}&select=dati`);
+    const seguite = (live.schedine || []).filter((s: any) => !SENZA_GOL.has(String(s.origine || "").toUpperCase()));
+    const { mappa, avvisi } = novita((c && c[0] && c[0].dati) || {}, seguite);
+    await rest("live_cache", {
+      method: "POST", headers: { Prefer: "resolution=merge-duplicates" },
+      body: JSON.stringify({ chiave, dati: mappa, aggiornato: new Date().toISOString() }),
+    });
+    const muti = await leggiMuti(uid);
+    const daMandare = togliMuti(avvisi, muti);
+    for (const a of daMandare) {
+      // La riga nuova fa partire il trigger notifiche_invia: invio come le altre.
+      await rest("notifiche", {
+        method: "POST",
+        body: JSON.stringify({ user_id: uid, titolo: a.titolo, testo: a.testo, vista: "live", tag: a.tag, origine: "gol" }),
+      });
+    }
+    esito.push({ uid, partite: Object.keys(mappa).length, gol: daMandare.length, spente: avvisi.length - daMandare.length,
+      escluse_codici: (live.schedine || []).length - seguite.length });
+  }
+  return { giro: esito };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const azione = new URL(req.url).searchParams.get("azione") || "";
@@ -127,6 +190,14 @@ Deno.serve(async (req) => {
       const esiti = [];
       for (const f of ferme) esiti.push({ id: f.id, ...(await spedisci(f.id)) });
       return json({ recuperate: esiti });
+    }
+
+    // Dal pg_cron: gol nelle partite delle schedine aperte.
+    if (azione === "gol") {
+      const dato = req.headers.get("x-notifiche-segreto") || "";
+      const segreto = await rest("rpc/notifiche_segreto", { method: "POST", body: "{}" });
+      if (!segreto || dato !== segreto) return json({ errore: "non autorizzato" }, 401);
+      return json(await giroGol());
     }
 
     const uid = await utente(req);
@@ -150,6 +221,22 @@ Deno.serve(async (req) => {
       const { endpoint } = await req.json();
       if (endpoint) await rest(`push_iscrizioni?user_id=eq.${uid}&endpoint=eq.${encodeURIComponent(endpoint)}`, { method: "DELETE" });
       return json({ ok: true });
+    }
+
+    // Campanella del Live (v4.69): elenco delle partite spente.
+    if (azione === "muti") {
+      const muti = cambiaMuto(await leggiMuti(uid), "", false);
+      return json({ muti: Object.keys(muti) });
+    }
+
+    // Campanella del Live (v4.69): spegne o riaccende una partita.
+    if (azione === "muto") {
+      const { partita, muto } = await req.json().catch(() => ({}));
+      const id = String(partita ?? "").trim();
+      if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) return json({ errore: "partita non valida" }, 400);
+      const muti = cambiaMuto(await leggiMuti(uid), id, !!muto);
+      await scriviMuti(uid, muti);
+      return json({ ok: true, muti: Object.keys(muti) });
     }
 
     if (azione === "prova") {
