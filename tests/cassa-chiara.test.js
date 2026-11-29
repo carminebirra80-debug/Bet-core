@@ -127,7 +127,7 @@ function scriviSaldo(app,b,valore){
 
   // Il budget conta i versamenti di oggi su tutti e due i book: 20 + 10.
   const tetto=findElement(app,x=>x.className==="tetto").textContent;
-  assert.ok(tetto.includes("Versato questo mese · Sportium + Sportbet€30,00 di €50,00"),tetto);
+  assert.ok(tetto.includes("Versato questo mese dal conto · Sportium + Sportbet€30,00 di €50,00"),tetto);
 
   // Di serie il confronto col sito e' chiuso: solo il tasto per aprirlo.
   assert.equal(findElement(scheda(app,"CODICI"),x=>x.tagName==="INPUT"),null,"campo del sito chiuso di serie");

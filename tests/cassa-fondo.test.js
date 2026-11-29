@@ -15,7 +15,8 @@ function estrai(inizio, fine){
 const codice=[
   estrai("  function tipoMovimento(v){","  // Effetto del movimento sulla cassa"),
   estrai("  function cent(n){","\n",),
-  estrai("  var NOTA_DAL_FONDO","  function rigaFreschi(")
+  estrai("  var NOTA_DAL_FONDO","  function rigaFreschi("),
+  estrai("  function versatoQuestoMese(","  function conti(")
 ].join("\n");
 const S={versamenti:[
   {data:"2026-12-01",importo:20,tipoMovimento:"versamento",nota:null,cassa:"CODICI"},          // dal conto (senza nota)
@@ -26,8 +27,9 @@ const S={versamenti:[
   {data:"2026-12-08",importo:-3,tipoMovimento:"rettifica",nota:"Rettifica: codici"},           // non conta
   {data:"2027-01-02",importo:15,tipoMovimento:"versamento",nota:"Dal fondo vincite"}
 ]};
-const ctx={S,Math,Number,String,Object};
-vm.runInNewContext(codice+"\nthis.fonte=fonteMovimento; this.freschi=soldiFreschi;",ctx);
+let oggiFinto="2026-12-10";
+const ctx={S,Math,Number,String,Object,oggi:()=>oggiFinto};
+vm.runInNewContext(codice+"\nthis.fonte=fonteMovimento; this.freschi=soldiFreschi; this.versatoMese=versatoQuestoMese;",ctx);
 
 assert.equal(ctx.fonte(S.versamenti[0]),"conto","versamento senza nota: dal conto");
 assert.equal(ctx.fonte(S.versamenti[1]),"fondo");
@@ -50,6 +52,14 @@ assert.equal(gen.dalConto,0);
 assert.equal(gen.dalFondo,15);
 assert.equal(gen.netti,0,"versare dal fondo non sono soldi freschi");
 assert.equal(gen.fondo,-15);
+
+// v4.70 (29/11/2026): il budget del mese conta solo i versamenti dal conto.
+assert.equal(ctx.versatoMese(),20,"dicembre: 20 dal conto; i 10 dal fondo non consumano il budget");
+assert.equal(ctx.versatoMese(true),10,"dicembre: 10 dal fondo, mostrati a parte");
+oggiFinto="2027-01-20";
+assert.equal(ctx.versatoMese(),0,"gennaio: solo versamenti dal fondo, budget intatto");
+assert.equal(ctx.versatoMese(true),15);
+assert.match(html,/Non contano "\+euro\(meseFondo\)\+" versati dal fondo vincite/);
 
 assert.match(html,/"text":"Versamento dal fondo"/);
 assert.match(html,/"text":"Prelievo al fondo"/);
