@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111820">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.69</title>
+<title>Registro BET Core v4.70</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23111820'/><text y='73' x='50' text-anchor='middle' font-size='62' font-family='Georgia,serif' fill='%23C8873A'>R</text></svg>">
@@ -464,7 +464,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.69";
+  var VERSIONE = "4.70";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -1740,11 +1740,16 @@ textarea{width:100%;min-height:78px;resize:vertical}
   // Solo i depositi reali consumano il budget mensile.
   // Dal 28/10/2026 conta i versamenti su tutti e due i book: il tetto e'
   // uno solo, e i 20 euro versati su Sportbet restavano fuori.
-  function versatoQuestoMese(){
+  // Dal 29/11/2026 (v4.70, chiesto da Carmine) conta solo i versamenti dal
+  // conto: quelli dal fondo vincite rigiocano soldi gia' usciti dal book e
+  // non sono soldi freschi. Novembre: 120 euro versati, tutti dal fondo, e la
+  // barra segnava "budget esaurito" con zero euro usciti dal conto.
+  function versatoQuestoMese(dalFondo){
     var mese = oggi().slice(0,7), t = 0, mov = S.versamenti;
     for(var i=0;i<mov.length;i++){
       if(String(mov[i].data).slice(0,7) === mese &&
-          tipoMovimento(mov[i]) === "versamento"){
+          tipoMovimento(mov[i]) === "versamento" &&
+          (fonteMovimento(mov[i]) === "fondo") === !!dalFondo){
         t += Number(mov[i].importo||0);
       }
     }
@@ -3305,6 +3310,8 @@ textarea{width:100%;min-height:78px;resize:vertical}
     var versT=c.versato+cc.versato, prelT=c.prelevato+cc.prelevato, rettT=c.rettifiche+cc.rettifiche;
     var inCassaT=c.bankroll+cc.bankroll, realeT=c.reale+cc.reale;
     var mese = versatoQuestoMese();
+    var meseFondo = versatoQuestoMese(true);
+    var notaFondo = meseFondo > 0 ? " Non contano "+euro(meseFondo)+" versati dal fondo vincite." : "";
     var restaMese = Math.max(0, S.budgetMese - mese);
     var barraM = el("div",{"class":"barra"});
     barraM.appendChild(el("div",{"class":"barra-piena","style":{
@@ -3325,15 +3332,15 @@ textarea{width:100%;min-height:78px;resize:vertical}
       ]),
       el("div",{"class":"tetto"},[
         el("div",{"class":"tetto-riga"},[
-          el("span",{"class":"etich","text":codiciAttivi?"Versato questo mese · Sportium + Sportbet":"Versato questo mese"}),
+          el("span",{"class":"etich","text":codiciAttivi?"Versato questo mese dal conto · Sportium + Sportbet":"Versato questo mese dal conto"}),
           el("span",{"class":"tab","style":{fontSize:"12px",
             color: mese >= S.budgetMese ? "#D4635F" : "#8C9BA8"},
             "text": euro(mese)+" di "+euro(S.budgetMese)})
         ]),
         barraM,
         el("p",{"class":"avviso","text": mese >= S.budgetMese
-          ? "Budget del mese esaurito. Il prossimo versamento lo supera."
-          : "Restano "+euro(restaMese)+" di budget questo mese."})
+          ? "Budget del mese esaurito. Il prossimo versamento dal conto lo supera."+notaFondo
+          : "Restano "+euro(restaMese)+" di budget questo mese."+notaFondo})
       ]),
       // Da dove arrivano i soldi (v4.68): conto in banca o fondo vincite.
       (function(){
@@ -3579,7 +3586,8 @@ textarea{width:100%;min-height:78px;resize:vertical}
       el("div",{"class":"gruppo","style":{padding:"16px",margin:"0"}},[
         el("label",{"for":"tetto-mese","text":"Tetto ai versamenti del mese (€)"}), inBudget,
         el("p",{"class":"avviso","style":{marginTop:"6px"},
-          "text":"Quanto puoi versare in un mese, non quanto puoi giocare. "+
+          "text":"Quanto puoi versare dal conto in un mese, non quanto puoi giocare: "+
+            "i versamenti dal fondo vincite non contano. "+
             "E l'unico limite che regge se, quando manca capienza, si versa "+
             "per coprire il piano."})
       ])
