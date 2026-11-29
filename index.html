@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111820">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.70</title>
+<title>Registro BET Core v4.71</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23111820'/><text y='73' x='50' text-anchor='middle' font-size='62' font-family='Georgia,serif' fill='%23C8873A'>R</text></svg>">
@@ -464,7 +464,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.70";
+  var VERSIONE = "4.71";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -565,7 +565,8 @@ textarea{width:100%;min-height:78px;resize:vertical}
   }
   function cassaDiMovimento(v){ return v && v.cassa==="CODICI" ? "CODICI" : "PRINCIPALE"; }
   function giocateCassa(){ return S.giocate.filter(function(g){ return cassaDiGiocata(g)===CASSA; }); }
-  function movimentiCassa(){ return S.versamenti.filter(function(v){ return cassaDiMovimento(v)===CASSA; }); }
+  // I passaggi fondo -> conto (v4.69) non sono movimenti dei book: restano fuori.
+  function movimentiCassa(){ return S.versamenti.filter(function(v){ return cassaDiMovimento(v)===CASSA && tipoMovimento(v)!=="fondo"; }); }
   // Esegue un calcolo sulla cassa indicata e torna sempre alla principale.
   function conCassa(cassa,fn){
     var prima=CASSA; CASSA=cassa;
@@ -1701,6 +1702,9 @@ textarea{width:100%;min-height:78px;resize:vertical}
   // puo' essere negativa). Prelievi aggiunti il 06/10/2026.
   function tipoMovimento(v){
     if(v && v.tipoMovimento === "prelievo") return "prelievo";
+    // v4.69: passaggio dal fondo vincite al conto in banca. Non tocca le
+    // casse dei book (vedi movimentiCassa), serve solo al saldo del fondo.
+    if(v && v.tipoMovimento === "fondo") return "fondo";
     if(v && v.tipoMovimento === "rettifica") return "rettifica";
     if(v && /^rettifica contabile/i.test(String(v.nota||""))) return "rettifica";
     return "versamento";
@@ -3127,6 +3131,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
   function etichettaMovimento(v){
     if(eSpostamento(v)) return "spostamento";
     var t=tipoMovimento(v);
+    if(t==="fondo") return "dal fondo al conto";
     if(t==="rettifica" && /^bonus/i.test(String(v&&v.nota||""))) return "bonus";
     if(t==="rettifica" && /^rettifica: codici/i.test(String(v&&v.nota||""))) return "codici";
     var f=fonteMovimento(v);
@@ -3145,6 +3150,9 @@ textarea{width:100%;min-height:78px;resize:vertical}
   // I soldi del fondo restano soldi suoi: la misura serve a vedere quanto
   // il gioco costa al conto, non a considerarli soldi gratis.
   var NOTA_DAL_FONDO = "Dal fondo vincite", NOTA_AL_FONDO = "Al fondo vincite", NOTA_SUL_CONTO = "Sul conto";
+  // v4.69: soldi riportati dal fondo vincite al conto in banca (in Revolut:
+  // dal salvadanaio "Scommesse" al conto). Tipo di movimento "fondo".
+  var NOTA_FONDO_CONTO = "Dal fondo al conto";
   function fonteMovimento(v){
     var t=tipoMovimento(v), n=String(v&&v.nota||"");
     if(t==="versamento") return /^dal fondo vincite/i.test(n) ? "fondo" : "conto";
@@ -3157,19 +3165,21 @@ textarea{width:100%;min-height:78px;resize:vertical}
   }
   // Somme su tutti e due i book, fra due date comprese ("AAAA-MM-GG").
   function soldiFreschi(dal, al){
-    var r={ dalConto:0, dalFondo:0, sulConto:0, alFondo:0, prelievoNonIndicato:0 };
+    var r={ dalConto:0, dalFondo:0, sulConto:0, alFondo:0, prelievoNonIndicato:0, fondoAlConto:0 };
     S.versamenti.forEach(function(v){
       var d=String(v&&v.data||"");
       if((dal && d<dal) || (al && d>al)) return;
       var t=tipoMovimento(v), f=fonteMovimento(v), n=Math.abs(Number(v.importo||0));
-      if(t==="versamento"){ if(f==="fondo") r.dalFondo+=n; else r.dalConto+=n; }
+      if(t==="fondo") r.fondoAlConto+=n;
+      else if(t==="versamento"){ if(f==="fondo") r.dalFondo+=n; else r.dalConto+=n; }
       else if(t==="prelievo"){
         if(f==="fondo") r.alFondo+=n; else if(f==="conto") r.sulConto+=n; else r.prelievoNonIndicato+=n;
       }
     });
     Object.keys(r).forEach(function(k){ r[k]=cent(r[k]); });
-    r.netti=cent(r.dalConto-r.sulConto);       // quanto e' uscito dal conto, al netto di quanto e' tornato
-    r.fondo=cent(r.alFondo-r.dalFondo);        // quanto il fondo e' cresciuto (o calato)
+    // quanto e' uscito dal conto, al netto di quanto e' tornato (anche passando dal fondo)
+    r.netti=cent(r.dalConto-r.sulConto-r.fondoAlConto);
+    r.fondo=cent(r.alFondo-r.dalFondo-r.fondoAlConto);   // quanto il fondo e' cresciuto (o calato)
     return r;
   }
   function rigaFreschi(titolo, r){
@@ -3177,6 +3187,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
     if(r.sulConto) parti.push("tornati sul conto "+euro(r.sulConto));
     if(r.dalFondo) parti.push("dal fondo "+euro(r.dalFondo));
     if(r.alFondo) parti.push("al fondo "+euro(r.alFondo));
+    if(r.fondoAlConto) parti.push("dal fondo al conto "+euro(r.fondoAlConto));
     if(r.prelievoNonIndicato) parti.push("prelievi senza destinazione "+euro(r.prelievoNonIndicato));
     return el("div",{"class":"tetto-riga freschi-riga"},[
       el("span",{"class":"etich","text":titolo}),
@@ -3349,6 +3360,11 @@ textarea{width:100%;min-height:78px;resize:vertical}
           el("p",{"class":"etich","style":{margin:"0 0 6px"},"text":"Da dove arrivano i soldi"}),
           rigaFreschi("Questo mese", soldiFreschi(m+"-01", m+"-31")),
           rigaFreschi("Anno "+a, soldiFreschi(a+"-01-01", a+"-12-31")),
+          (function(){ var tutto=soldiFreschi("",""); if(!tutto.alFondo && !tutto.dalFondo && !tutto.fondoAlConto) return null;
+            return el("div",{"class":"tetto-riga freschi-riga"},[
+              el("span",{"class":"etich","text":"Nel fondo vincite ora"}),
+              el("span",{"class":"tab","style":{fontSize:"14px",fontWeight:"600",color:tutto.fondo<0?"#E07A75":"#E8EDF2"},"text":euro(tutto.fondo)})
+            ]); })(),
           el("p",{"class":"avviso","text":"Soldi freschi = versato dal conto meno quanto e' tornato sul conto. Il fondo vincite sono soldi tuoi messi da parte: versarli non e' gratis."})
         ]);
       })()
@@ -3381,6 +3397,8 @@ textarea{width:100%;min-height:78px;resize:vertical}
           nuovoMovimento(book,"prelievo",v,data,NOTA_AL_FONDO);
         }else if(tipo==="prelievo-conto"){
           nuovoMovimento(book,"prelievo",v,data,NOTA_SUL_CONTO);
+        }else if(tipo==="fondo-conto"){
+          nuovoMovimento("PRINCIPALE","fondo",v,data,NOTA_FONDO_CONTO);
         }else{
           nuovoMovimento(book,tipo,v,data);
         }
@@ -3400,6 +3418,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
           el("button",{"type":"button","class":"secondario","text":"Versamento dal fondo","onclick":function(){ registraMovimento("versamento-fondo"); }}),
           el("button",{"type":"button","class":"secondario","text":"Prelievo al fondo","onclick":function(){ registraMovimento("prelievo-fondo"); }}),
           el("button",{"type":"button","class":"secondario","text":"Prelievo sul conto","onclick":function(){ registraMovimento("prelievo-conto"); }}),
+          el("button",{"type":"button","class":"secondario","text":"Dal fondo al conto","onclick":function(){ registraMovimento("fondo-conto"); }}),
           codiciAttivi ? el("button",{"type":"button","class":"secondario","text":"Sposta su "+NOMI_BOOK[altroBook(book)],"onclick":function(){ registraMovimento("sposta"); }}) : null,
           el("button",{"type":"button","class":"secondario","text":"Bonus","onclick":function(){ registraMovimento("bonus"); }})
         ])
@@ -3417,12 +3436,12 @@ textarea{width:100%;min-height:78px;resize:vertical}
         var et=etichettaMovimento(v), importo=importoCassa(v), nota=String(v.nota||"");
         lista.appendChild(el("li",{"class":"vers"},[
           el("span",{"class":"tab","style":{fontSize:"13px","color":"#8C9BA8"},
-            "text":breve(v.data)+" · "+et+(codiciAttivi?" · "+NOMI_BOOK[cassaDiMovimento(v)]:"")}),
-          el("span",{"class":"tab","style":{fontSize:"14px",color:importo>=0?"#E8EDF2":"#E07A75"},"text":segnato(importo)}),
+            "text":breve(v.data)+" · "+et+(codiciAttivi&&et!=="dal fondo al conto"?" · "+NOMI_BOOK[cassaDiMovimento(v)]:"")}),
+          el("span",{"class":"tab","style":{fontSize:"14px",color:importo>=0?"#E8EDF2":"#E07A75"},"text":et==="dal fondo al conto"?euro(Math.abs(Number(v.importo||0))):segnato(importo)}),
           (et==="rettifica"||et==="bonus"||et==="codici") && nota
             ? el("span",{"class":"mov-nota","text":nota.length>90?nota.slice(0,88)+"…":nota})
             : null,
-          el("span",{"class":"vers-azioni"},[codiciAttivi?tastoCambiaCassa(v):null,
+          el("span",{"class":"vers-azioni"},[codiciAttivi&&et!=="dal fondo al conto"?tastoCambiaCassa(v):null,
             el("button",{"type":"button","text":"Elimina","style":{fontSize:"11px","color":"#8C9BA8",
               "textDecoration":"underline"},"onclick":function(){void eliminaVersamento(v);}})])
         ]));
