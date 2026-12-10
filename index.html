@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111820">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.71</title>
+<title>Registro BET Core v4.72</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23111820'/><text y='73' x='50' text-anchor='middle' font-size='62' font-family='Georgia,serif' fill='%23C8873A'>R</text></svg>">
@@ -447,7 +447,11 @@ textarea{width:100%;min-height:78px;resize:vertical}
   var ORIGINI = [
     { id:"VEGGENTE", nome:"Veggente", sigla:"VG", tinta:"#C8873A" },
     { id:"OKP",      nome:"OKP",      sigla:"OK", tinta:"#5C8DD6" },
-    { id:"LIBERA",   nome:"Libera",   sigla:"LB", tinta:"#8E7CC3" }
+    { id:"LIBERA",   nome:"Libera",   sigla:"LB", tinta:"#8E7CC3" },
+    // 10/12/2026: BET CORE 2027, il progetto BET CORE originale rivisitato,
+    // giocato su Sportium dal 09/12/2026 (cassa principale). Origine sua,
+    // separata dallo storico BET Core di settembre e ottobre.
+    { id:"BETCORE_2027", nome:"BET CORE 2027", sigla:"27", tinta:"#C9A227" }
   ];
   // Le giocate BET Core di settembre e ottobre restano nel registro (Tutte) e
   // nel Rendimento come storico, ma non si scelgono piu' per le nuove.
@@ -464,7 +468,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.71";
+  var VERSIONE = "4.72";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
