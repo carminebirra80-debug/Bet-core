@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111820">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.73</title>
+<title>Registro BET Core v4.74</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23111820'/><text y='73' x='50' text-anchor='middle' font-size='62' font-family='Georgia,serif' fill='%23C8873A'>R</text></svg>">
@@ -374,6 +374,10 @@ textarea{width:100%;min-height:78px;resize:vertical}
 .live-sch-nome{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .live-sch-stato{font-size:12px;font-weight:600;white-space:nowrap}
 .live-sch-etich{margin:-6px 0 6px;padding:0 16px}
+.oggi-budget-riga{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--tenue)}
+.oggi-budget-riga label{flex:1}
+.oggi-budget{width:72px;min-height:36px;padding:6px 8px}
+.oggi-etich{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 .live-etich{display:inline-block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;border:1px solid;border-radius:3px;padding:1px 6px;line-height:1.5}
 .live-sch-meta{font-size:12px;color:var(--tenue);padding:0 16px 12px;margin:0}
 .live-riga{display:grid;grid-template-columns:48px 1fr auto 30px;gap:12px;align-items:center;padding:11px 16px 11px 13px;
@@ -468,7 +472,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.73";
+  var VERSIONE = "4.74";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -2472,8 +2476,137 @@ textarea{width:100%;min-height:78px;resize:vertical}
     return { testo:[tipo,nome].filter(Boolean).join(" \u00B7 "), tinta:info.tinta };
   }
 
+  // Da giocare oggi (v4.74, 12/12/2026). Le giocate del Veggente di oggi
+  // non ancora iniziate: voto A e B CONCORDE (le B senza Cassandra restano
+  // fuori, sono il gruppo che rende peggio), divise per fascia oraria, con il
+  // raddoppio del giorno in evidenza. In alto i soldi di oggi e il budget del
+  // giorno: per reinvestire la sera sapendo quanto si e' gia' giocato.
+  var OGGI={stato:"idle",dati:null,quando:0};
+  var CHIAVE_BUDGET_GIORNO="betcore-budget-giorno";
+  async function caricaOggi(){
+    OGGI.stato="loading";
+    try{
+      var r=await DB.rpc("proposte_oggi");
+      if(r.error) throw r.error;
+      OGGI.dati=r.data||null; OGGI.stato="ok";
+    }catch(e){ OGGI.stato="errore"; }
+    OGGI.quando=Date.now(); disegna();
+  }
+  function fineSettimana(){ var g=new Date().getDay(); return g===0||g===6; }
+  function budgetGiorno(){
+    var b=null;
+    try{ b=JSON.parse(localStorage.getItem(CHIAVE_BUDGET_GIORNO)||"null"); }catch(e){}
+    b=b||{feriale:10,weekend:20};
+    return {valori:b, oggi:fineSettimana()?b.weekend:b.feriale};
+  }
+  function oraRomaDi(iso){
+    var d=new Date(iso); if(isNaN(d.getTime())) return null;
+    var p={}; new Intl.DateTimeFormat("it-IT",{timeZone:"Europe/Rome",hour:"2-digit",minute:"2-digit",hour12:false})
+      .formatToParts(d).forEach(function(x){ p[x.type]=x.value; });
+    return {h:Number(p.hour)%24, testo:(p.hour==="24"?"00":p.hour)+":"+p.minute, t:d.getTime()};
+  }
+  function soldiDiOggi(){
+    var oggiS=oggi(), giocato=0, risultato=0, inGioco=0;
+    S.giocate.forEach(function(g){
+      if(g.data!==oggiS || g.osservata || (g.statoCore && g.statoCore!=="ufficiale")) return;
+      giocato+=Number(g.stake)||0;
+      if(g.esito==="aperta") inGioco+=Number(g.stake)||0; else risultato+=Number(g.profitto)||0;
+    });
+    return {giocato:giocato, risultato:risultato, inGioco:inGioco};
+  }
+  function sezioneOggi(){
+    var box=el("div",{"class":"oggi"});
+    var m=soldiDiOggi(), b=budgetGiorno(), resta=b.oggi-m.giocato;
+    var inB=el("input",{"type":"number","inputmode":"decimal","class":"tab oggi-budget","step":"5","value":b.oggi,
+      "aria-label":"Budget di oggi"});
+    inB.addEventListener("change",function(){
+      var v=parseFloat(String(this.value).replace(",","."))||0, vv=b.valori;
+      if(fineSettimana()) vv.weekend=v; else vv.feriale=v;
+      try{ localStorage.setItem(CHIAVE_BUDGET_GIORNO,JSON.stringify(vv)); }catch(e){}
+      disegna();
+    });
+    box.appendChild(el("div",{"class":"mese oggi-soldi"},[
+      el("div",{"class":"mese-top"},[
+        el("span",{"text":"Oggi hai giocato "+euro(m.giocato)}),
+        el("span",{"class":"tab","style":{fontWeight:"600",color:m.risultato>=0?"#4FB286":"#D4635F"},"text":segnato(m.risultato)})
+      ]),
+      el("div",{"class":"mese-riga"},[
+        el("span",{"text":(m.inGioco?euro(m.inGioco)+" ancora in gioco · ":"")+"risultato delle chiuse"}),
+        el("span",{"text":""})
+      ]),
+      el("div",{"class":"oggi-budget-riga"},[
+        el("label",{"text":"Budget di oggi ("+(fineSettimana()?"weekend":"feriale")+") €"}), inB,
+        el("span",{"class":"tab","style":{color:resta>=0?"var(--tenue)":"#D4635F"},
+          "text":resta>=0?"restano "+euro(resta):"superato di "+euro(-resta)})
+      ])
+    ]));
+    if(!DB||!CLOUD.user){
+      box.appendChild(el("p",{"class":"campione","text":"Accedi al cloud da Dati per vedere le giocate di oggi."}));
+      return box;
+    }
+    if(OGGI.stato!=="loading" && Date.now()-OGGI.quando>5*60000){ OGGI.stato="loading"; setTimeout(caricaOggi,0); }
+    if(!OGGI.dati){
+      box.appendChild(el("p",{"class":"campione","text":OGGI.stato==="errore"?"Non riesco a leggere le giocate di oggi: riprova fra poco.":"Caricamento…"}));
+      return box;
+    }
+    var adesso=Date.now(), visti={}, iniziate=0;
+    var radd=(OGGI.dati.raddoppi||[]).slice(-1)[0]||null;
+    var lista=(OGGI.dati.giocate||[]).filter(function(g){
+      var k=g.partita+"|"+String(g.mercato||"").toUpperCase();
+      if(visti[k]) return false; visti[k]=1;
+      var o=g.kickoff?oraRomaDi(g.kickoff):null;
+      if(o && o.t<=adesso){ iniziate++; return false; }
+      g._o=o; return true;
+    });
+    if(radd){
+      box.appendChild(el("p",{"class":"campione","style":{marginTop:"10px"},
+        "text":"Raddoppio di oggi"+(radd.quota?" @ "+Number(radd.quota).toFixed(2):"")+(radd.giocato?" (già giocato)":"")+": le sue gambe sono segnate qui sotto."}));
+    }
+    if(!lista.length){
+      box.appendChild(el("p",{"class":"campione","style":{padding:"20px 0"},
+        "text":"Nessuna giocata A o B CONCORDE ancora da giocare oggi"+(iniziate?" ("+iniziate+" già iniziate).":".")}));
+      return box;
+    }
+    var fasce=[["Fino alle 18",function(h){return h<18;}],["Sera · 18–21",function(h){return h>=18&&h<21;}],["Notte · dalle 21",function(h){return h>=21;}]];
+    fasce.forEach(function(f){
+      var sue=lista.filter(function(g){ return g._o ? f[1](g._o.h) : f[0]==="Fino alle 18"; });
+      if(!sue.length) return;
+      box.appendChild(el("p",{"class":"etich","style":{marginTop:"22px","marginBottom":"6px"},"text":f[0]+" · "+sue.length}));
+      sue.sort(function(a,b){ return (a._o?a._o.t:0)-(b._o?b._o.t:0) || (a.voto<b.voto?-1:1) || (b.conc?1:0)-(a.conc?1:0); })
+        .forEach(function(g){
+        var etichette=[];
+        if(radd && g.radd===radd.id) etichette.push(["Raddoppio","var(--oro)"]);
+        etichette.push([g.voto+(g.conc?" CONCORDE":""), g.voto==="A"?"#4FB286":"#8C9BA8"]);
+        box.appendChild(el("div",{"class":"mese"},[
+          el("div",{"class":"mese-top"},[
+            el("span",{"text":(g._o?g._o.testo+"  ":"")+g.partita}),
+            el("span",{"class":"tab","style":{fontWeight:"600"},"text":g.quota?Number(g.quota).toFixed(2):"—"})
+          ]),
+          el("div",{"class":"mese-riga"},[
+            el("span",{"text":g.mercato+(g.competizione?" · "+g.competizione:"")}),
+            el("span",{"class":"oggi-etich"},etichette.map(function(e){
+              return el("span",{"class":"live-etich","text":e[0],"style":{color:e[1],borderColor:e[1]}}); }))
+          ])
+        ]));
+      });
+    });
+    box.appendChild(el("p",{"class":"campione","style":{marginTop:"16px"},
+      "text":"Giocate del Veggente di oggi non ancora iniziate: voto A e B CONCORDE (le altre B restano fuori). La quota è quella dello scandaglio: controlla il prezzo su Sportium e Sportbet prima di giocare."+
+        (iniziate?" Già iniziate: "+iniziate+".":"")}));
+    return box;
+  }
+
   function vistaLive(){
     var pag=el("div",{"class":"pag"});
+    // Due schede nel Live (v4.74, 12/12/2026): le schedine aperte e le
+    // giocate del metodo ancora da giocare oggi, per fascia oraria.
+    var schede=el("div",{"class":"filtri"});
+    [["schedine","Schedine aperte"],["oggi","Da giocare oggi"]].forEach(function(o){
+      schede.appendChild(el("button",{"class":"chip"+((S.liveTab||"schedine")===o[0]?" on":""),"text":o[1],
+        "onclick":function(){ S.liveTab=o[0]; if(o[0]==="oggi") OGGI.quando=0; disegna(); }}));
+    });
+    pag.appendChild(schede);
+    if(S.liveTab==="oggi"){ pag.appendChild(sezioneOggi()); return pag; }
     var d=LIVE.dati;
     pag.appendChild(el("div",{"class":"live-testa"},[
       el("p",{"text": LIVE.caricando ? "Aggiorno…"
