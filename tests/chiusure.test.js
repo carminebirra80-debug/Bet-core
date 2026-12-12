@@ -16,7 +16,12 @@ const riepilogo=JSON.parse(fs.readFileSync(require.resolve("./dati/espn-summary-
 const tabellone={events:[{id:"401882773",date:"2026-12-11T20:00Z",season:{slug:"2026-27-laliga"},
   status:{type:{name:"STATUS_FULL_TIME",state:"post",completed:true},displayClock:"90'+5'"},
   competitions:[{competitors:[{homeAway:"home",team:{displayName:"Elche"},score:"0"},
-    {homeAway:"away",team:{displayName:"Sevilla"},score:"0"}]}]}]};
+    {homeAway:"away",team:{displayName:"Sevilla"},score:"0"}]}]},
+  // Per il ripiego sull'orario: "PSV - Club Brugge" contro "PSV Eindhoven".
+  {id:"401900001",date:"2026-12-11T17:45Z",season:{slug:"2026-27-uefa-champions-league"},
+  status:{type:{name:"STATUS_FULL_TIME",state:"post",completed:true},displayClock:"90'+3'"},
+  competitions:[{competitors:[{homeAway:"home",team:{displayName:"PSV Eindhoven"},score:"2"},
+    {homeAway:"away",team:{displayName:"Club Brugge"},score:"1"}]}]}]};
 
 const giocate=[
   {id:1,data:"2026-12-11",partita:"Elche - Siviglia",mercato:"2",kickoff:"2026-12-11T20:00:00+00:00",quota_sportbet:"1.95"},
@@ -25,6 +30,8 @@ const giocate=[
   {id:4,data:"2026-12-11",partita:"Elche - Siviglia",mercato:"GG",kickoff:"2026-12-11T20:00:00+00:00",quota_rif:"1.85"},
   {id:5,data:"2026-12-11",partita:"Elche - Siviglia",mercato:"1X + Over 1.5",kickoff:"2026-12-11T20:00:00+00:00",quota_rif:"2.60"},
   {id:6,data:"2026-12-11",partita:"Elche - Siviglia",mercato:"Sevilla segna o assist Lukebakio",kickoff:"2026-12-11T20:00:00+00:00"},
+  {id:8,data:"2026-12-11",partita:"PSV - Club Brugge",mercato:"1",kickoff:"2026-12-11T17:45:00+00:00"},
+  {id:9,data:"2026-12-11",partita:"PSV - Club Brugge",mercato:"1",kickoff:"2026-12-11T20:00:00+00:00"},
   {id:7,data:"2026-12-05",partita:"Squadra Inventata - Altra Inventata",mercato:"1",kickoff:"2026-12-05T20:00:00+00:00"},
 ];
 const picks=[
@@ -45,6 +52,7 @@ async function fetchFinto(url,init){
   if(u.includes("/rest/v1/picks?")){ urlPicks=u; return ok(picks); }
   if(u.includes("/rest/v1/live_cache")) return init&&init.method==="POST" ? ok() : ok([]);
   if(u.includes("/summary?event=401882773")) return ok(riepilogo);
+  if(u.includes("/summary?event=401900001")) return ok(riepilogo);
   if(u.startsWith("https://site.api.espn.com/") && u.includes("/scoreboard")) return ok(u.includes("dates=20261211")?tabellone:{events:[]});
   throw new Error("chiamata inattesa: "+u);
 }
@@ -83,6 +91,9 @@ vm.runInNewContext(sorgente,sandbox,{filename:"chiusure-index.js"});
   assert.equal(per["pick|11111111-1111-1111-1111-111111111111:0"].stato,"mercato_non_valutabile","DNB non valutabile");
   const x2=per["pick|11111111-1111-1111-1111-111111111111:1"];
   assert.equal(x2.stato,"ok"); assert.equal(x2.vinta,true); assert.equal(x2.quota,1.3);
+  assert.equal(per["veggente|8"].partita_espn,"PSV Eindhoven - Club Brugge","ripiego sull'orario");
+  assert.equal(per["veggente|8"].vinta,true);
+  assert.equal(per["veggente|9"],undefined,"orario diverso: nessun abbinamento (giorno recente, si riprova)");
   assert.equal(j.salvate,scritte.length);
   console.log("chiusure: ok ("+scritte.length+" righe)");
 })().catch(e=>{ console.error(e); process.exit(1); });

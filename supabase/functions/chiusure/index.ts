@@ -136,6 +136,15 @@ const PAROLE: Record<string, string> = {
   "atene": "athens", "praga": "prague", "belgrado": "belgrade", "zagabria": "zagreb", "kiev": "kyiv",
   "mosca": "moscow", "varsavia": "warsaw", "bucarest": "bucharest", "salonicco": "thessaloniki",
   "lisbona": "lisbon", "copenaghen": "copenhagen",
+  // Solo qui (12/12/2026): nazionali e citta' scritte in italiano dal Veggente.
+  "lipsia": "leipzig", "belgio": "belgium", "germania": "germany", "olanda": "netherlands", "danimarca": "denmark",
+  "norvegia": "norway", "svezia": "sweden", "spagna": "spain", "francia": "france", "inghilterra": "england",
+  "scozia": "scotland", "galles": "wales", "irlanda": "ireland", "svizzera": "switzerland", "croazia": "croatia",
+  "polonia": "poland", "ungheria": "hungary", "grecia": "greece", "turchia": "turkiye", "portogallo": "portugal",
+  "cipro": "cyprus", "islanda": "iceland", "finlandia": "finland", "ucraina": "ukraine", "slovacchia": "slovakia",
+  "lituania": "lithuania", "lettonia": "latvia", "lussemburgo": "luxembourg", "moldavia": "moldova",
+  "bielorussia": "belarus", "kazakistan": "kazakhstan", "israele": "israel", "azerbaigian": "azerbaijan",
+  "gibilterra": "gibraltar", "ceca": "czechia", "italia": "italy", "faroe": "faroe", "isole": "islands",
 };
 // Lettere che la scomposizione NFD non riduce a una lettera semplice:
 // senza questo "Bodø" diventava "bod" e non si abbinava a "Bodo".
@@ -430,6 +439,32 @@ function probGamba(cond: Cond[], q: Quote | null): { p: number; metodo: string }
   }
   return { p, metodo: "modello" };
 }
+// Ripiego (12/12/2026): se il nome non basta ("PSV - Club Brugge" contro
+// "PSV Eindhoven", "RB Lipsia"), si cercano le partite che iniziano alla
+// stessa ora (entro 20 minuti) e si accetta la piu' simile se ogni squadra ha
+// almeno meta' delle parole in comune con il nome ESPN.
+function parole(s: string) { return [...new Set(norm(s).split(" ").filter((t) => t.length >= 3))]; }
+function vicino(a: string, b: string) {
+  const x = parole(a), y = parole(b);
+  if (!x.length || !y.length) return 0;
+  const comuni = x.filter((t) => y.some((u) => parolaUguale(t, u) || (t.length >= 4 && u.startsWith(t)) || (u.length >= 4 && t.startsWith(u)))).length;
+  return comuni / Math.min(x.length, y.length);
+}
+function abbinaPerOra(evento: string, kickoff: string | null, partite: any[]) {
+  const sq = squadre(evento);
+  const k = kickoff ? new Date(kickoff).getTime() : NaN;
+  if (!sq || isNaN(k)) return null;
+  let migliore: any = null, punti = 0;
+  for (const f of partite) {
+    const t = new Date(f.ora).getTime();
+    if (isNaN(t) || Math.abs(t - k) > 20 * 60000) continue;
+    if (LEGHE_ESCLUSE.test(f.lega || "") || GIOVANILI.test(f.casa || "") || GIOVANILI.test(f.ospite || "")) continue;
+    const a = vicino(sq[0], f.casa), b = vicino(sq[1], f.ospite);
+    if (a < 0.5 || b < 0.5) continue;
+    if (a + b > punti) { punti = a + b; migliore = f; }
+  }
+  return migliore;
+}
 function giornoDi(iso: string | null | undefined) { return iso ? (oraRoma(iso) || "").slice(0, 10) || null : null; }
 async function chiusure(giorni: number, massimo: number) {
   const oggi = oggiRoma();
@@ -440,7 +475,7 @@ async function chiusure(giorni: number, massimo: number) {
     `&select=id,data,evento,mercato,gambe,quota,origine&order=data.asc`) || [];
   const cand: any[] = [];
   for (const g of vg) {
-    cand.push({ fonte: "veggente", rif: String(g.id), giorno: giornoDi(g.kickoff) || g.data, evento: g.partita, mercato: g.mercato,
+    cand.push({ fonte: "veggente", rif: String(g.id), giorno: giornoDi(g.kickoff) || g.data, evento: g.partita, mercato: g.mercato, kickoff: g.kickoff || null,
       quota: Number(g.quota_sportbet || g.quota_rif) || null });
   }
   for (const p of pk) {
@@ -459,7 +494,7 @@ async function chiusure(giorni: number, massimo: number) {
     if (vecchia) { try { perGiorno[g] = await scaricaEspn(g); } catch (_) { /* resta la cache */ } }
   }
   const partite = giorniE.flatMap((g) => perGiorno[g] || []);
-  const abbinate = daFare.map((c) => ({ c, f: abbinaNelGiorno(c.evento, c.giorno, partite) }));
+  const abbinate = daFare.map((c) => ({ c, f: abbinaNelGiorno(c.evento, c.giorno, partite) || abbinaPerOra(c.evento, c.kickoff, partite) }));
   const ids = [...new Set(abbinate.filter((x) => x.f && FINITE.has(x.f.stato)).map((x) => x.f.id as number))];
   const quote = new Map<number, any>();
   for (let i = 0; i < ids.length; i += 8) {
