@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111820">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.72</title>
+<title>Registro BET Core v4.73</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23111820'/><text y='73' x='50' text-anchor='middle' font-size='62' font-family='Georgia,serif' fill='%23C8873A'>R</text></svg>">
@@ -468,7 +468,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.72";
+  var VERSIONE = "4.73";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -4414,7 +4414,66 @@ textarea{width:100%;min-height:78px;resize:vertical}
         riga:r.vinte+"/"+r.n+" gambe vinte",
         destra:r.attesa==null?"quote mancanti":"attese "+r.attesa.toFixed(0)+"%"}; });
 
+    pag.appendChild(sezioneChiusura());
     return pag;
+  }
+
+  // Contro la quota di chiusura (v4.73, 12/12/2026). Ogni mattina il server
+  // salva, per ogni gamba chiusa, la probabilita' equa alla chiusura del
+  // mercato (DraftKings via ESPN, senza margine): qui il riepilogo. Prezzo vs
+  // chiusura = quota presa x probabilita' equa - 1: sopra zero per mesi vuol
+  // dire vantaggio vero, anche quando i risultati girano male.
+  var CHIUS={stato:"idle",righe:null,quando:0};
+  async function caricaChiusure(){
+    CHIUS.stato="loading";
+    try{
+      var r=await DB.rpc("chiusure_riepilogo");
+      if(r.error) throw r.error;
+      CHIUS.righe=Array.isArray(r.data)?r.data:[]; CHIUS.stato="ok";
+    }catch(e){ CHIUS.stato="errore"; CHIUS.righe=null; }
+    CHIUS.quando=Date.now(); disegna();
+  }
+  function sezioneChiusura(){
+    var box=el("div",{"class":"chiusura"});
+    box.appendChild(el("p",{"class":"etich","style":{marginTop:"24px","marginBottom":"10px"},"text":"Contro la quota di chiusura"}));
+    if(!DB||!CLOUD.user){
+      box.appendChild(el("p",{"class":"campione","text":"Accedi al cloud da Dati per vedere il confronto con la quota di chiusura."}));
+      return box;
+    }
+    if(CHIUS.stato==="idle" || (CHIUS.stato!=="loading" && Date.now()-CHIUS.quando>30*60000)){
+      CHIUS.stato="loading"; setTimeout(caricaChiusure,0);
+    }
+    if(CHIUS.stato==="loading" && !CHIUS.righe){ box.appendChild(el("p",{"class":"campione","text":"Caricamento\u2026"})); return box; }
+    if(CHIUS.stato==="errore"){ box.appendChild(el("p",{"class":"campione","text":"Riepilogo non disponibile ora: riprovo fra mezz'ora."})); return box; }
+    var righe=CHIUS.righe||[];
+    if(!righe.length){
+      box.appendChild(el("p",{"class":"campione","text":"Ancora nessuna gamba valutata: il conto si aggiorna ogni mattina con le partite dei giorni prima."}));
+      return box;
+    }
+    var pct=function(x){ return (x>=0?"+":"")+Number(x).toFixed(1)+"%"; };
+    [["metodo","Metodo del Veggente (gambe A e B)"],["giocate","Giocate vere, gamba per gamba"]].forEach(function(t){
+      var sue=righe.filter(function(r){ return r.sezione===t[0]; });
+      if(!sue.length) return;
+      box.appendChild(el("p",{"class":"cassa-sez etich","style":{margin:"14px 0 6px"},"text":t[1]}));
+      sue.forEach(function(r){
+        var clv=r.clv===null||r.clv===undefined?null:Number(r.clv);
+        box.appendChild(el("div",{"class":"mese"},[
+          el("div",{"class":"mese-top"},[
+            el("span",{"text":r.gruppo}),
+            el("span",{"class":"tab","style":{fontWeight:"600",color:clv===null?"#8C9BA8":clv>=0?"#4FB286":"#D4635F"},
+              "text":clv===null?"\u2014":pct(clv)})
+          ]),
+          el("div",{"class":"mese-riga"},[
+            el("span",{"text":r.vinte+"/"+r.n+" vinte \u00B7 attese "+Number(r.attese).toFixed(1)}),
+            el("span",{"class":"tab","text":r.n_dir?"mercato verso "+r.verso+"/"+r.n_dir:""})
+          ])
+        ]));
+      });
+    });
+    box.appendChild(el("p",{"class":"campione","text":"La cifra a destra è il prezzo contro la chiusura: quanto la quota presa sta sopra (+) o sotto (\u2212) il prezzo giusto di DraftKings un attimo prima del fischio, senza margine. "+
+      "Vinte contro attese: se le gambe vincono più di quanto dava il mercato, c'è abilità nella scelta. Mercato verso: quante volte la quota si è accorciata sulla giocata (solo 1X2 e Over/Under). "+
+      "Dal 01/11/2026, codici esclusi. Sotto le 100 gambe i numeri sono indicativi."}));
+    return box;
   }
 
   try{
