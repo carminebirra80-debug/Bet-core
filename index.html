@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111820">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.74</title>
+<title>Registro BET Core v4.75</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23111820'/><text y='73' x='50' text-anchor='middle' font-size='62' font-family='Georgia,serif' fill='%23C8873A'>R</text></svg>">
@@ -377,6 +377,11 @@ textarea{width:100%;min-height:78px;resize:vertical}
 .oggi-budget-riga{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--tenue)}
 .oggi-budget-riga label{flex:1}
 .oggi-budget{width:72px;min-height:36px;padding:6px 8px}
+.oggi-giocata{cursor:pointer}
+.oggi-nota{margin:10px 0 2px;padding:10px 12px;border-left:2px solid var(--oro);background:var(--campo);border-radius:0 4px 4px 0}
+.oggi-nota p{margin:0 0 6px;font-size:12px;line-height:1.45;color:var(--testo)}
+.oggi-nota p:last-child{margin-bottom:0}
+.oggi-nota-k{color:var(--oro);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
 .oggi-etich{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 .live-etich{display:inline-block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;border:1px solid;border-radius:3px;padding:1px 6px;line-height:1.5}
 .live-sch-meta{font-size:12px;color:var(--tenue);padding:0 16px 12px;margin:0}
@@ -472,7 +477,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.74";
+  var VERSIONE = "4.75";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -2514,6 +2519,26 @@ textarea{width:100%;min-height:78px;resize:vertical}
     });
     return {giocato:giocato, risultato:risultato, inGioco:inGioco};
   }
+  // Nota dello scandaglio divisa in righe (v4.75, 12/12/2026): "formazioni:",
+  // "MERCATO:", "VERIFICA:", i controlli T-60 dopo " · " diventano righe con
+  // un'etichetta leggibile. Il testo resta quello dello scandaglio.
+  var ETICHETTE_NOTA={"ANCHE IN":"Anche in","FORMAZIONI":"Formazioni","MERCATO":"Mercato","MODELLO":"Modello","FONTI":"Fonti",
+    "VERIFICA":"Classifica e motivazioni","ARBITRO":"Arbitro","T60":"T-60","T-60":"T-60"};
+  function righeNota(nota){
+    var t=String(nota||"").trim();
+    if(!t) return [];
+    var out=[];
+    t.split(/\s+·\s+/).forEach(function(p){
+      p.split(/(?=\b(?:anche in|formazioni|MERCATO|MODELLO|FONTI|VERIFICA|ARBITRO)\s*:)/).forEach(function(q){
+        q=q.trim().replace(/^[.;,]\s*/,"").replace(/[.;]\s*$/,"");
+        if(!q) return;
+        var m=q.match(/^(anche in|formazioni|MERCATO|MODELLO|FONTI|VERIFICA|ARBITRO|T-?60)\s*:?\s*(.*)$/i);
+        if(m && m[2]) out.push([ETICHETTE_NOTA[m[1].toUpperCase()]||m[1], m[2]]);
+        else out.push(["",q]);
+      });
+    });
+    return out;
+  }
   function sezioneOggi(){
     var box=el("div",{"class":"oggi"});
     var m=soldiDiOggi(), b=budgetGiorno(), resta=b.oggi-m.giocato;
@@ -2577,21 +2602,27 @@ textarea{width:100%;min-height:78px;resize:vertical}
         var etichette=[];
         if(radd && g.radd===radd.id) etichette.push(["Raddoppio","var(--oro)"]);
         etichette.push([g.voto+(g.conc?" CONCORDE":""), g.voto==="A"?"#4FB286":"#8C9BA8"]);
-        box.appendChild(el("div",{"class":"mese"},[
+        var aperta=!!(OGGI.aperte&&OGGI.aperte[g.id]), righe=righeNota(g.note);
+        box.appendChild(el("div",{"class":"mese oggi-giocata"+(aperta?" on":""),"role":righe.length?"button":null,
+          "aria-expanded":righe.length?(aperta?"true":"false"):null,
+          "onclick":righe.length?function(){ OGGI.aperte=OGGI.aperte||{}; OGGI.aperte[g.id]=!aperta; var y=window.scrollY; disegna(); window.scrollTo(0,y||0); }:null},[
           el("div",{"class":"mese-top"},[
             el("span",{"text":(g._o?g._o.testo+"  ":"")+g.partita}),
             el("span",{"class":"tab","style":{fontWeight:"600"},"text":g.quota?Number(g.quota).toFixed(2):"—"})
           ]),
           el("div",{"class":"mese-riga"},[
-            el("span",{"text":g.mercato+(g.competizione?" · "+g.competizione:"")}),
+            el("span",{"text":g.mercato+(g.competizione?" · "+g.competizione:"")+(righe.length?(aperta?"  ▴":"  ▾ perché"):"")}),
             el("span",{"class":"oggi-etich"},etichette.map(function(e){
               return el("span",{"class":"live-etich","text":e[0],"style":{color:e[1],borderColor:e[1]}}); }))
-          ])
+          ]),
+          aperta ? el("div",{"class":"oggi-nota"},righe.map(function(r){
+            return el("p",null,[r[0]?el("span",{"class":"oggi-nota-k","text":r[0]+" "}):null, el("span",{"text":r[1]})]);
+          })) : null
         ]));
       });
     });
     box.appendChild(el("p",{"class":"campione","style":{marginTop:"16px"},
-      "text":"Giocate del Veggente di oggi non ancora iniziate: voto A e B CONCORDE (le altre B restano fuori). La quota è quella dello scandaglio: controlla il prezzo su Sportium e Sportbet prima di giocare."+
+      "text":"Giocate del Veggente di oggi non ancora iniziate: voto A e B CONCORDE (le altre B restano fuori). Tocca una giocata per leggere il perché, dalla nota dello scandaglio. La quota è quella dello scandaglio: controlla il prezzo su Sportium e Sportbet prima di giocare."+
         (iniziate?" Già iniziate: "+iniziate+".":"")}));
     return box;
   }
