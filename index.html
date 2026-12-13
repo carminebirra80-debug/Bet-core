@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111820">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.75</title>
+<title>Registro BET Core v4.77</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23111820'/><text y='73' x='50' text-anchor='middle' font-size='62' font-family='Georgia,serif' fill='%23C8873A'>R</text></svg>">
@@ -460,7 +460,10 @@ textarea{width:100%;min-height:78px;resize:vertical}
     // 10/12/2026: BET CORE 2027, il progetto BET CORE originale rivisitato,
     // giocato su Sportium dal 09/12/2026 (cassa principale). Origine sua,
     // separata dallo storico BET Core di settembre e ottobre.
-    { id:"BETCORE_2027", nome:"BET CORE 2027", sigla:"27", tinta:"#C9A227" }
+    { id:"BETCORE_2027", nome:"BET CORE 2027", sigla:"27", tinta:"#C9A227" },
+    // 13/12/2026 (v4.77): Muse 2027, giocate nate dalla collaborazione di
+    // Carmine con Muse (un'altra AI). In fondo: ORIGINI[2] (Libera) resta la riserva.
+    { id:"MUSE_2027", nome:"Muse 2027", sigla:"MU", tinta:"#D0679B" }
   ];
   // Le giocate BET Core di settembre e ottobre restano nel registro (Tutte) e
   // nel Rendimento come storico, ma non si scelgono piu' per le nuove.
@@ -477,7 +480,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.75";
+  var VERSIONE = "4.77";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -2042,9 +2045,11 @@ textarea{width:100%;min-height:78px;resize:vertical}
     var opzioniOrigine=ORIGINI.map(function(o){return [o.id,o.nome];});
     if(f.origine==="CODICI") opzioniOrigine.push(["CODICI",ORIGINE_CODICI.nome]);
     if(f.origine==="BET_CORE") opzioniOrigine.push(["BET_CORE",ORIGINE_BET_CORE.nome]);
+    // v4.77: con cinque origini una riga sola non basta a 390px ("BET CORE
+    // 2027" e "Muse 2027" si sovrapponevano): oltre quattro, tre per riga.
     var inOrigine=gruppoScelte(opzioniOrigine,f.origine,function(v){
       f.origine=v; disegna();
-    });
+    },opzioniOrigine.length>4 ? 3 : 0);
     inOrigine.id="campo-origine";
     var inTipo=gruppoScelte([["SINGOLA","Singola"],["MULTIPLA","Multipla"]],f.tipoSchedina,function(v){
       f.tipoSchedina=v;
