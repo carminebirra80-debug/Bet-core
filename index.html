@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111820">
+<meta name="theme-color" content="#041124">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.81</title>
+<title>Registro BET Core v4.82</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23111820'/><text y='73' x='50' text-anchor='middle' font-size='62' font-family='Georgia,serif' fill='%23C8873A'>R</text></svg>">
@@ -414,6 +414,70 @@ textarea{width:100%;min-height:78px;resize:vertical}
 .aggiorna-barra button{flex:0 0 auto;padding:10px 14px;border-radius:4px;background:var(--oro);color:#111820;font-size:13px;font-weight:600}
 .aggiorna-barra .chiudi{background:none;color:var(--tenue2);padding:10px 4px;font-weight:400}
 .notifiche-stato{font-size:12px;color:var(--tenue2);margin:10px 0 0;line-height:1.5}
+/* 4.82 · Stadio. Nessun dato di esempio nell'interfaccia. */
+:root{--sfondo:#041124;--campo:#091b30;--bordo:#304962;--bordo2:#1d344c;--testo:#f6f9ff;--tenue:#9bb0c6;--tenue2:#c0cfe0;--spento:#879cb4;--oro:#ffda78;--verde:#4edba9;--rosso:#ff6577;--live:#43f5c2}
+html,body{background:var(--sfondo);color:var(--testo)}
+body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+#app,nav{max-width:780px;margin:auto}
+.serif,.tab:not(.serif){font-family:inherit}
+header{gap:9px;padding:0 14px;background:linear-gradient(#071930,#041124)}
+.bc-brand,.bc-day{grid-column:1/-1;display:flex;align-items:center}
+.bc-brand{gap:10px;font-size:21px;font-weight:900;font-style:italic;letter-spacing:-.7px;border-bottom:1px solid var(--oro);padding:9px 0}
+.bc-brand b{font:bold italic 29px/1 Arial;letter-spacing:-3px;color:var(--oro);padding-right:5px}
+.bc-brand small{margin-left:auto;font:600 11px system-ui;color:var(--oro);border:1px solid #8a7546;padding:3px 8px;border-radius:6px;letter-spacing:.04em}
+.book-testa,.bc-day,.live-sch,.da-chiudere,.scheda{background:linear-gradient(115deg,#102741,#08182b);border:1px solid var(--bordo);border-radius:14px}
+.book-testa{align-items:flex-start;text-align:left;border-color:#a78c50;padding:9px 12px;overflow-wrap:anywhere}
+header .book-nome{letter-spacing:0;text-transform:none;font-weight:700;font-size:14px}
+.book-nome:before{content:"";display:inline-block;width:17px;height:17px;margin-right:6px;background:var(--oro);vertical-align:-3px;mask:var(--coins) center/contain no-repeat}
+.book-cifra{font-size:clamp(19px,5.7vw,27px);letter-spacing:-.5px}
+.bc-day{padding:9px 0;text-align:center}
+.bc-day div{flex:1;font-size:12px;color:var(--tenue2)}
+.bc-day div+div{border-left:1px solid #47617a}
+.bc-day strong{display:block;color:white;font-size:clamp(18px,5.2vw,24px);font-variant-numeric:tabular-nums}
+.testa-fondo{margin-top:-7px;gap:4px}
+.testa-voce{color:var(--oro);text-decoration:none;padding:0 8px}
+nav{background:#061427;border-top:1px solid #b19256;box-shadow:0 -6px 22px #0004}
+nav button{height:64px;font-size:clamp(10px,2.7vw,12px);padding:0 3px;min-width:0;font-weight:600}
+nav button.on{color:var(--oro)}
+nav button:before{content:"";display:block;width:23px;height:23px;margin:0 auto 4px;background:currentColor;mask:var(--icon) center/contain no-repeat}
+nav .nav-nuova:before{background:var(--oro);width:29px;height:29px;margin-top:-5px}
+.chip.on{background:var(--oro);color:var(--sfondo);font-weight:700}
+.principale,.secondario,input,select,textarea,.live-agg{border-radius:10px}
+.live-partita,.live-sch-nome{white-space:normal;overflow-wrap:anywhere;font-weight:650}
+.live-riga{padding:12px 9px;gap:7px;grid-template-columns:45px minmax(0,1fr) auto 30px}
+.live-serve{color:var(--oro);overflow-wrap:anywhere}
+.live-punt{font-size:clamp(16px,4.7vw,21px)}
+.live-stato{white-space:normal;max-width:74px}
+.pag:has(.live-testa){padding:12px}
+.bc-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:16px;overscroll-behavior-x:contain}
+.bc-slide,.bc-banner{background:linear-gradient(#00112722,#00112842 45%,#011027db),url('./stadium.webp') center/100% 100% no-repeat;text-align:center;color:white;text-shadow:0 2px 6px #000}
+.bc-slide{flex:0 0 100%;scroll-snap-align:start;padding:15px 8px;min-width:0;overflow-wrap:anywhere}
+.bc-title{font-size:clamp(17px,4.8vw,23px);font-weight:850;font-style:italic;margin:0 auto 9px;max-width:80%}
+.bc-clock{display:inline-block;font-size:13px;font-weight:850;background:var(--live);border-radius:20px;padding:4px 13px;color:#001a23;text-shadow:none}
+.bc-score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:10px 0;font-weight:750;font-size:clamp(13px,3.8vw,18px)}
+.bc-score strong{font-size:clamp(30px,9vw,48px);font-variant-numeric:tabular-nums}
+.bc-shield{margin:0 auto 4px;display:grid;place-items:center;clip-path:polygon(0 10%,50% 0,100% 10%,94% 72%,50% 100%,6% 72%);height:43px;width:39px;background:#ffda78;color:#07192d;font:bold 16px system-ui;text-shadow:none}
+.bc-score span:last-child .bc-shield{background:#d7eaff}
+.bc-market{background:#031325cf;border:1px solid #89cbbc;border-radius:9px;padding:3px 12px;font-weight:650;display:inline-block;font-size:14px}
+.bc-controls{display:flex;align-items:center;justify-content:center;gap:14px;font-size:13px}
+.bc-controls button{width:44px;height:44px;color:var(--oro);font-size:24px}
+.bc-banner{display:block;width:calc(100% - 28px);margin:12px 14px 0;border-radius:14px;padding:19px 12px;font-weight:800;font-style:italic;font-size:19px}
+.bc-banner small{display:block;font:600 12px system-ui;margin-top:3px;color:var(--oro)}
+@media(max-width:360px){header{padding:0 9px}.book-testa{padding:8px}.live-riga{gap:4px;padding:10px 4px}.live-stato{max-width:55px}.pag:has(.live-testa){padding:9px}}
+.bc-next{font-size:15px;font-weight:750;color:var(--oro);margin:0;padding:13px 12px 6px;border-top:1px solid var(--bordo)}
+.live-riga.da_iniziare .live-ora{color:white;font-weight:700}
+.live-riga.da_iniziare .live-punt{color:var(--oro);font-weight:750}
+.live-riga.da_iniziare .live-partita{white-space:pre-line}
+.bc-track:only-child{margin-bottom:14px}
+.bc-score>span{display:flex;flex-direction:column;align-items:center;min-width:0}
+.bc-score>span>span{max-width:100%}
+:root{--coins:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%206a9%204%200%201%200%2018%200a9%204%200%201%200-18%200M3%206v12a9%204%200%200%200%2018%200V6M3%2012a9%204%200%200%200%2018%200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+nav [data-vista="registro"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%205h2m4%200h12M3%2012h2m4%200h12M3%2019h2m4%200h12%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+nav [data-vista="live"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M11%2012h2M8%207q-5%205%200%2010M16%207q5%205%200%2010M5%204q-8%208%200%2016M19%204q8%208%200%2016%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+nav [data-vista="nuova"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%201a11%2011%200%201%200%200%2022a11%2011%200%201%200%200-22M12%206v12M6%2012h12%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+nav [data-vista="codici"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%204v16M7%204v13M11%204v16M14%204v13M19%204v16M22%204v13%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+nav [data-vista="cassa"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%206l14-4v4M3%206h18v15H3zM21%2011h-7v5h7%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+nav [data-vista="tipster"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M4%2020v-6h3v6zM11%2020V9h3v11zM18%2020V4h3v16z%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
 </style>
 </head>
 <body>
@@ -485,7 +549,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.81";
+  var VERSIONE = "4.82";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -1963,6 +2027,61 @@ textarea{width:100%;min-height:78px;resize:vertical}
     return n;
   }
 
+  // Solo presentazione. Riusa la risposta Live senza avviare altre richieste.
+  var partitaVisibile="";
+  function sintesiOggi(){
+    var m=soldiDiOggi();
+    return el("div",{"class":"bc-day"},[
+      el("div",{text:"Oggi"},[el("strong",{text:segnato(m.risultato),style:{color:m.risultato<0?"var(--rosso)":m.risultato>0?"var(--verde)":"inherit"}})]),
+      el("div",{text:"In gioco oggi"},[el("strong",{text:euro(m.inGioco)})])
+    ]);
+  }
+  function scudo(nome){
+    var parole=nome.trim().split(/\s+/);
+    var sigla=parole.length>1 ? parole[0][0]+parole[1][0] : nome.slice(0,2);
+    return el("span",null,[el("b",{"class":"bc-shield","aria-hidden":"true",text:sigla.toUpperCase()}),el("span",{text:nome})]);
+  }
+  function tabellone(schedine){
+    var area=el("section",{"aria-label":"Partite in diretta"});
+    var pista=el("div",{"class":"bc-track"}), ids=[];
+    schedine.forEach(function(s){
+      (s.gambe||[]).forEach(function(g){
+        if(!/^(1H|2H|HT|ET|BT|P|LIVE|INT)$/.test(g.stato_partita)) return;
+        var nomi=String(g.partita||"").split(/\s+(?:vs\.?|v|-|–|—)\s+/i);
+        if(nomi.length!==2 && g.abbinata) nomi=[g.abbinata.casa,g.abbinata.ospite];
+        if(nomi.length!==2 || !nomi[0] || !nomi[1]) return;
+        ids.push([s.legacy_id,g.partita,g.mercato].join("|"));
+        var minuto=g.stato_partita==="HT"?"Intervallo":g.minuto!=null?"LIVE "+g.minuto+"′":"LIVE";
+        pista.appendChild(el("article",{"class":"bc-slide"},[
+          el("div",{"class":"bc-title",text:etichettaLive(s).testo}),
+          el("span",{"class":"bc-clock",text:minuto}),
+          el("div",{"class":"bc-score"},[scudo(nomi[0]),el("strong",{text:String(g.punteggio||"–").replace(/^(\d+)-(\d+)$/,"$1 – $2")}),scudo(nomi[1])]),
+          el("span",{"class":"bc-market",text:g.mercato||"–"})
+        ]));
+      });
+    });
+    if(!ids.length) return null;
+    area.appendChild(pista);
+    if(ids.length>1){
+      var indice=Math.max(0,ids.indexOf(partitaVisibile));
+      var numero=el("span",{text:(indice+1)+" / "+ids.length});
+      function freccia(delta){
+        return el("button",{type:"button","aria-label":delta<0?"Partita precedente":"Partita successiva",text:delta<0?"‹":"›",onclick:function(){
+          pista.scrollLeft=((indice+delta+ids.length)%ids.length)*pista.clientWidth;
+        }});
+      }
+      pista.addEventListener("scroll",function(){
+        if(!pista.clientWidth) return;
+        indice=Math.max(0,Math.min(ids.length-1,Math.round(pista.scrollLeft/pista.clientWidth)));
+        partitaVisibile=ids[indice];
+        numero.textContent=(indice+1)+" / "+ids.length;
+      });
+      area.appendChild(el("div",{"class":"bc-controls"},[freccia(-1),numero,freccia(1)]));
+      if(indice && typeof requestAnimationFrame==="function") requestAnimationFrame(function(){ pista.scrollLeft=indice*pista.clientWidth; });
+    }
+    return area;
+  }
+
   function disegna(){
     var c = conti();
     var a = andamento(c.chiuse);
@@ -1989,8 +2108,10 @@ textarea{width:100%;min-height:78px;resize:vertical}
     var sottoZero = [[codiciInTesta?"Sportium":"La cassa",c],[ "Sportbet",codiciInTesta?ccTesta:null]]
       .filter(function(x){ return x[1] && x[1].disponibile < -0.004; }).map(function(x){ return x[0]; });
     app.appendChild(el("header",{"class":codiciInTesta?"due-book":"un-book"},[
+      el("div",{"class":"bc-brand"},[el("b",{"aria-hidden":"true",text:"BC"}),el("span",{text:"BET CORE"}),el("small",{text:"v"+VERSIONE})]),
       bookTesta(codiciInTesta?"Sportium":"Cassa",c,"book-sx"),
       codiciInTesta ? bookTesta("Sportbet",ccTesta,"book-dx") : null,
+      S.vista==="registro" || S.vista==="live" ? sintesiOggi() : null,
       // Intestazione compatta (v4.60, 15/11/2026): occupava un terzo dello
       // schermo su ogni scheda. In gioco e liberi restano su una riga, con
       // accanto Dati e Guida; la distanza dal massimo si legge in Cassa.
@@ -2672,6 +2793,8 @@ textarea{width:100%;min-height:78px;resize:vertical}
         el("p",{"text":"Quando registri una schedina, le sue partite compaiono qui."})]));
       return pag;
     }
+    var campo=tabellone(d.schedine);
+    if(campo) pag.appendChild(campo);
     var ordine={in_corso:0,da_iniziare:1,persa:2,vinta:2};
     var senza=d.schedine.filter(function(s){ return s.stato==="senza_partite"; });
     d.schedine.filter(function(s){ return s.stato!=="senza_partite"; })
@@ -2701,16 +2824,27 @@ textarea{width:100%;min-height:78px;resize:vertical}
       if(!s.gambe.length){
         box.appendChild(el("p",{"class":"live-vuota","text":"Le partite di questa giocata non sono registrate in BET CORE: il Live non le può seguire."}));
       }
+      var locale=giocataDaLive(s), prossime=false;
       s.gambe.forEach(function(g){
+        var futura=g.stato==="da_iniziare";
+        if(futura && !prossime){
+          box.appendChild(el("h3",{"class":"bc-next",text:"Prossime partite"}));
+          prossime=true;
+        }
+        // Solo una quota esplicita e univoca, mai la quota minima di una doppia.
+        var quote=futura && locale && Array.isArray(locale.gambe) ? locale.gambe.filter(function(x){
+          return x.evento===g.partita && x.mercato===g.mercato && !/doppia|tripla/i.test(x.mercato);
+        }) : [];
+        var prezzo=quote.length===1 && Number(quote[0].quota)>1 && !/DOPPIA|TRIPLA/i.test(g.ruolo||"") ? Number(quote[0].quota).toFixed(2).replace(".",",") : "";
         var lab=LIVE_STATI[g.stato]||[g.stato,"var(--tenue)"];
         box.appendChild(el("div",{"class":"live-riga "+g.stato},[
           tempoGamba(g),
           el("div",{"style":{minWidth:"0"}},[
-            el("div",{"class":"live-partita","text":g.partita}),
+            el("div",{"class":"live-partita","text":futura ? String(g.partita||"").replace(/\s+(?:vs\.?|v|-|–|—)\s+/i,"\n") : g.partita}),
             el("p",{"class":"live-serve","text":g.mercato+(g.ruolo==="DOPPIA"?" (doppia)":"")})
           ]),
           el("div",null,[
-            el("span",{"class":"live-punt tab","text":g.punteggio||"–","style":g.punteggio?null:{color:"var(--tenue)"}}),
+            el("span",{"class":"live-punt tab","text":g.punteggio||prezzo||"–","style":g.punteggio||prezzo?null:{color:"var(--tenue)"}}),
             el("span",{"class":"live-stato","text":lab[0],"style":{color:lab[1]}})
           ]),
           campanellaGamba(s,g)
@@ -2797,6 +2931,11 @@ textarea{width:100%;min-height:78px;resize:vertical}
   function vistaRegistro(){
     var wrap = el("div");
 
+    if(S.giocate.some(function(g){return !g.osservata && g.esito==="aperta";})){
+      wrap.appendChild(el("button",{"class":"bc-banner",type:"button",text:"Schedine aperte",
+        onclick:function(){document.querySelector('nav [data-vista="live"]').click();}},
+        [el("small",{text:"Apri Live  →"})]));
+    }
     var scadute = apertePromemoria(2);
     if(scadute.length){
       wrap.appendChild(el("div",{"class":"promemoria"},[
