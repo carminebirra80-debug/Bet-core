@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111820">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.79</title>
+<title>Registro BET Core v4.80</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23111820'/><text y='73' x='50' text-anchor='middle' font-size='62' font-family='Georgia,serif' fill='%23C8873A'>R</text></svg>">
@@ -483,7 +483,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.79";
+  var VERSIONE = "4.80";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -2399,8 +2399,8 @@ textarea{width:100%;min-height:78px;resize:vertical}
     var id=String(a.id), spenta=!!LIVE.muti[id];
     return el("button",{"class":"live-campana"+(spenta?" spenta":""),"type":"button",
       "text":spenta?"\uD83D\uDD15":"\uD83D\uDD14",
-      "title":spenta?"Notifiche gol spente: tocca per riaccenderle":"Tocca per non ricevere piu' i gol di questa partita",
-      "aria-label":(spenta?"Riaccendi le notifiche gol di ":"Spegni le notifiche gol di ")+g.partita,
+      "title":spenta?"Avvisi partita spenti: tocca per riaccenderli":"Silenzia gol, rettifiche e risultato finale",
+      "aria-label":(spenta?"Riaccendi gli avvisi di ":"Spegni gli avvisi di ")+g.partita,
       "disabled":LIVE.inCambio[id]?"disabled":null,
       "onclick":function(){ void cambiaCampanella(id); }});
   }
@@ -3980,7 +3980,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
     if(!NOTIF.letto) void leggiStatoNotifiche();
     var stato = !notificheSupportate() ? "NON DISPONIBILI" : (NOTIF.attive ? "ATTIVE" : "SPENTE");
     var corpo=el("div",{"style":{padding:"16px"}});
-    corpo.appendChild(el("p",{"class":"guida-p","text":"Avvisi sul telefono anche ad app chiusa: controlli T-60, raddoppio pronto, debrief. Si attivano una volta su ogni telefono."}));
+    corpo.appendChild(el("p",{"class":"guida-p","text":"Avvisi anche ad app chiusa per gol, rettifiche e fine partita, anche a punteggio invariato. La campanella del Live silenzia tutti gli avvisi della partita. Per gli esiti fa fede la ricevuta. Restano disponibili i controlli T-60, il raddoppio e il debrief."}));
     if(!notificheSupportate()){
       corpo.appendChild(el("p",{"class":"notifiche-stato","text":"Questo browser non gestisce le notifiche. Apri BET Core dall'icona sulla schermata Home, con Chrome."}));
     } else if(!CLOUD.user){

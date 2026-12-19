@@ -10,14 +10,15 @@
 // - Silenzio a giocata decisa (v4.60, chiesto da Carmine il 07/11/2026):
 //   quando tutte le gambe su una partita sono gia' decise a partita in corso
 //   (GG fatto, Over superato, Under o No Goal saltati, Multigol sforato) arriva
-//   un'ultima notifica "passa" o "saltata" e poi niente piu' gol di quella
+//   una notifica "passa" o "saltata" e poi niente piu' gol di quella
 //   partita. Se la stessa partita e' anche in un'altra gamba ancora aperta
 //   (per esempio un 1X2) le notifiche continuano. Se il VAR annulla il gol
 //   che aveva deciso, la partita torna seguita.
+// - v4.80: anche se i gol sono in silenzio, un solo finale al passaggio da live a finita.
 // - Campanella del Live (v4.69, chiesto da Carmine il 28/11/2026): le partite
 //   che Carmine spegne a mano dall'app non mandano piu' gol (vedi togliMuti).
 
-export type Visto = { p: string; t: number; c?: boolean };
+export type Visto = { p: string; t: number; c?: boolean; finita?: boolean };
 export type Mappa = Record<string, Visto>;
 export type Avviso = { titolo: string; testo: string; tag: string };
 // Partite spente a mano: id della partita -> quando e' stata spenta (ms).
@@ -26,12 +27,33 @@ export type Muti = Record<string, number>;
 const DUE_GIORNI = 2 * 86400000;
 const IN_GIOCO = new Set(["1H", "HT", "2H", "ET", "BT", "P", "LIVE", "INT", "SUSP", "FT", "AET", "PEN"]);
 
-const STATO: Record<string, string> = {
-  passa: "per ora passa",
-  non_passa: "per ora non passa",
-  vinta: "gia' vinta",
-  persa: "persa",
-};
+function rigaMercato(g: any, s: any, finita: boolean): string {
+  let nome = String(g.mercato || "Mercato");
+  const q = Number(s.quota);
+  // Mai attribuire a una gamba la quota totale della multipla.
+  const quota = !s.sistema && s.gambe.length === 1 && Number.isFinite(q) && q > 1
+    ? " @" + q.toLocaleString("it-IT", {minimumFractionDigits:2, maximumFractionDigits:4}) : "";
+  let stato = "Da verificare";
+  const pg = gol(g.punteggio);
+  const dnb = /^(?:([12])\s*(?:DNB|DRAW NO BET)|(?:DNB|DRAW NO BET)\s*([12]))$/i.exec(nome.trim());
+  if (pg && dnb && ["1H","HT","2H","LIVE","FT"].includes(g.stato_partita)) {
+    const casa = (dnb[1] || dnb[2]) === "1";
+    nome = (casa ? g.abbinata.casa : g.abbinata.ospite) + " DNB";
+    const diff = (pg[0] - pg[1]) * (casa ? 1 : -1);
+    stato = diff === 0 ? (finita ? "🟡 Rimborso previsto" : "🟡 Rimborso provvisorio")
+      : diff > 0 ? (finita ? "✅ Pronostico corretto" : "🟢 Attualmente vincente")
+      : (finita ? "❌ Pronostico errato" : "🔴 Attualmente perdente");
+  } else if (finita) {
+    if (g.stato === "vinta") stato = "✅ Pronostico corretto";
+    if (g.stato === "persa") stato = "❌ Pronostico errato";
+  } else if (pg) {
+    const esito = decisa(g, pg[0], pg[1]);
+    if (esito) stato = esito === "vinta" ? "✅ Passa" : "❌ Saltata";
+    else if (g.stato === "passa") stato = "🟢 Attualmente vincente";
+    else if (g.stato === "non_passa") stato = "🔴 Attualmente perdente";
+  }
+  return nome + quota + " · " + stato;
+}
 
 function gol(p: string): [number, number] | null {
   const m = /^(\d+)-(\d+)$/.exec(String(p || ""));
@@ -74,22 +96,20 @@ export function decisa(g: { mercato?: string; stato?: string }, h: number, a: nu
 
 export function novita(prima: Mappa, schedine: any[], ora = Date.now()): { mappa: Mappa; avvisi: Avviso[] } {
   // Partite in corso o finite, con le gambe che le riguardano.
-  const partite = new Map<string, { casa: string; ospite: string; p: string; minuto: any; finita: boolean;
-    gambe: string[]; decise: ("vinta" | "persa" | null)[]; mercati: string[] }>();
+  const partite = new Map<string, { casa: string; ospite: string; p: string; minuto: any; fase: string; finita: boolean;
+    gambe: string[]; decise: ("vinta" | "persa" | null)[] }>();
   for (const s of schedine || []) {
     for (const g of s.gambe || []) {
       const a = g.abbinata;
       if (!a || a.id === undefined || a.id === null || !g.punteggio || !IN_GIOCO.has(String(g.stato_partita))) continue;
       const id = String(a.id);
-      const x = partite.get(id) || { casa: a.casa, ospite: a.ospite, p: g.punteggio, minuto: g.minuto,
+      const x = partite.get(id) || { casa: a.casa, ospite: a.ospite, p: g.punteggio, minuto: g.minuto, fase: String(g.stato_partita),
         finita: ["FT", "AET", "PEN"].includes(String(g.stato_partita)), gambe: [] as string[],
-        decise: [] as ("vinta" | "persa" | null)[], mercati: [] as string[] };
-      const st = STATO[g.stato];
-      const riga = `il tuo ${g.mercato}` + (st ? ` ${st}` : "");
+        decise: [] as ("vinta" | "persa" | null)[] };
+      const riga = rigaMercato(g, s, x.finita);
       if (!x.gambe.includes(riga)) x.gambe.push(riga);
       const pg = gol(g.punteggio);
       x.decise.push(pg ? decisa(g, pg[0], pg[1]) : null);
-      if (!x.mercati.includes(g.mercato)) x.mercati.push(g.mercato);
       partite.set(id, x);
     }
   }
@@ -101,31 +121,29 @@ export function novita(prima: Mappa, schedine: any[], ora = Date.now()): { mappa
   for (const [id, x] of partite) {
     const vecchio = mappa[id];
     const chiusa = !x.finita && x.decise.length > 0 && x.decise.every((d) => d !== null);
-    mappa[id] = { p: x.p, t: ora, ...(chiusa ? { c: true } : {}) };
-    if (!vecchio || vecchio.p === x.p) continue;
-    // Gia' in silenzio e ancora decisa: nessun avviso.
-    if (vecchio.c && chiusa) continue;
-    const ora_ = gol(x.p), prima_ = gol(vecchio.p);
-    if (!ora_ || !prima_) continue;
-    const dc = ora_[0] - prima_[0], dosp = ora_[1] - prima_[1];
+    const pg = gol(x.p);
+    if (!pg) continue;
+    mappa[id] = { p: x.p, t: ora, finita: x.finita, ...(chiusa ? { c: true } : {}) };
+    // Prima osservazione e mappe precedenti alla 4.80: niente finali arretrati.
+    if (!vecchio) continue;
+    const finale = x.finita && vecchio.finita === false;
+    const cambiato = vecchio.p !== x.p;
+    if (!finale && (!cambiato || (vecchio.c && chiusa))) continue;
+    const primaG = gol(vecchio.p);
+    if (!primaG) continue;
+    const dc = pg[0] - primaG[0], dt = pg[1] - primaG[1];
+    const minuto = x.minuto ? " · " + x.minuto + "′" : "";
+    const extra = x.fase === "AET" ? " · d.t.s." : x.fase === "PEN" ? " · rigori" : "";
     let titolo: string;
-    if (dc < 0 || dosp < 0) titolo = `Gol annullato · ${x.casa} ${x.p} ${x.ospite}`;
-    else if (dc > 0 && dosp === 0) titolo = `GOL ${x.casa} · ${x.casa} ${x.p} ${x.ospite}`;
-    else if (dosp > 0 && dc === 0) titolo = `GOL ${x.ospite} · ${x.casa} ${x.p} ${x.ospite}`;
-    else titolo = `GOL · ${x.casa} ${x.p} ${x.ospite}`;
-    const minuto = x.finita ? "finita" : (x.minuto ? `${x.minuto}'` : "");
-    let testo: string;
-    if (chiusa) {
-      // L'ultima notifica di questa partita: dice com'e' andata la giocata.
-      const tutte = x.decise.every((d) => d === "vinta"), nessuna = x.decise.every((d) => d === "persa");
-      const esito = tutte ? `✅ ${x.mercati.join(", ")} passa` : nessuna ? `❌ ${x.mercati.join(", ")} saltata`
-        : `${x.mercati.join(", ")} decisa`;
-      titolo = (tutte ? "✅ " : nessuna ? "❌ " : "") + titolo;
-      testo = [minuto, esito, "smetto di seguirla"].filter(Boolean).join(" · ");
-    } else {
-      testo = [minuto, x.gambe.join(" · ")].filter(Boolean).join(" · ");
-    }
-    avvisi.push({ titolo, testo, tag: `gol-${id}` });
+    if (finale) titolo = "🏁 FINE PARTITA" + extra;
+    else if (x.finita || (dc < 0 && dt > 0) || (dt < 0 && dc > 0)) titolo = "🔄 RISULTATO CORRETTO";
+    else if (dc < 0 || dt < 0) titolo = "↩️ GOL ANNULLATO O RETTIFICA" + minuto;
+    else if (dc + dt === 1) titolo = "⚽ GOL " + (dc ? x.casa : x.ospite).toUpperCase() + "!" + minuto;
+    else titolo = "⚽ PUNTEGGIO AGGIORNATO" + minuto;
+    const righe = x.gambe.slice(0, 3);
+    if (x.gambe.length > 3) righe.push("Altri mercati nel Live");
+    const testo = [x.casa + " " + x.p + " " + x.ospite, ...righe].join("\n");
+    avvisi.push({ titolo, testo, tag: "gol-" + id });
   }
   return { mappa, avvisi };
 }
