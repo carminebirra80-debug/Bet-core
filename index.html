@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111820">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.78</title>
+<title>Registro BET Core v4.79</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23111820'/><text y='73' x='50' text-anchor='middle' font-size='62' font-family='Georgia,serif' fill='%23C8873A'>R</text></svg>">
@@ -483,7 +483,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.78";
+  var VERSIONE = "4.79";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -2017,7 +2017,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
       nav.appendChild(el("button",{
         "class": (S.vista===v[0] ? "on" : "")+(v[0]==="nuova" ? " nav-nuova" : ""),
         "text":v[1],"data-vista":v[0],
-        "onclick": function(){ S.vista=v[0]; disegna(); window.scrollTo(0,0); if(v[0]==="live") liveSeVecchio(60000); if(v[0]==="registro" && CLOUD.user) liveSeVecchio(300000); }
+        "onclick": function(){ S.vista=v[0]; disegna(); window.scrollTo(0,0); if(v[0]==="live") liveSeVecchio(20000); if(v[0]==="registro" && CLOUD.user) liveSeVecchio(300000); }
       }));
     });
     app.appendChild(nav);
@@ -2355,6 +2355,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
           LIVE.avvisoFonte="Punteggi non aggiornati: "+(e.message||String(e));
         }
       }
+      if(j.cacheLiveMs >= 60000 && !LIVE.avvisoFonte) LIVE.avvisoFonte="Attenzione: dati in memoria da "+Math.floor(j.cacheLiveMs/1000)+" secondi.";
       LIVE.dati=j; LIVE.errore=null; LIVE.ultimo=Date.now();
       await leggiMuti();
     }catch(e){ LIVE.errore="Live non aggiornato: "+(e.message||String(e)); }
@@ -2429,13 +2430,13 @@ textarea{width:100%;min-height:78px;resize:vertical}
     await chiudi(g.id, s.proposta);
     if(!S.errore){ LIVE.dati.schedine=LIVE.dati.schedine.filter(function(x){ return x!==s; }); LIVE.ultimo=0; caricaLive(); }
   }
-  // Mentre la sezione e' aperta e lo schermo acceso: ogni 3 minuti.
+  // Mentre la sezione e' aperta e lo schermo acceso: ogni 30 secondi.
   // (protetto: i test caricano la pagina in un ambiente senza timer e senza eventi)
   if(typeof setInterval==="function") setInterval(function(){
-    if(S.vista==="live" && document.visibilityState==="visible") liveSeVecchio(170000);
+    if(S.vista==="live" && document.visibilityState==="visible") liveSeVecchio(20000);
   },30000);
   if(typeof document!=="undefined" && document.addEventListener) document.addEventListener("visibilitychange",function(){
-    if(S.vista==="live" && document.visibilityState==="visible") liveSeVecchio(60000);
+    if(S.vista==="live" && document.visibilityState==="visible") liveSeVecchio(20000);
   });
   function oraLive(iso){ return iso ? iso.slice(11,16) : "--:--"; }
   // Giorno della gamba (v4.67, 24/11/2026): OKP mette nella stessa multipla
@@ -2652,7 +2653,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
     var d=LIVE.dati;
     pag.appendChild(el("div",{"class":"live-testa"},[
       el("p",{"text": LIVE.caricando ? "Aggiorno…"
-        : (d ? "Aggiornato alle "+new Date(d.aggiornato).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+" · si aggiorna da solo ogni 3 minuti" : "Risultati in tempo reale delle giocate aperte")}),
+        : (d ? "Aggiornato alle "+new Date(d.aggiornato).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" · ogni 30 secondi con Live aperto" : "Risultati in tempo reale delle giocate aperte")}),
       el("button",{"class":"live-agg","text":"Aggiorna","disabled":LIVE.caricando?"disabled":null,"onclick":function(){caricaLive();}})
     ]));
     if(LIVE.errore) pag.appendChild(el("p",{"class":"errore","text":LIVE.errore}));
@@ -2731,7 +2732,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
       });
       pag.appendChild(bx);
     }
-    pag.appendChild(el("p",{"class":"avviso","text":"Dati: API-Football. Lo stato \"passa\" guarda il punteggio di adesso, non e' un esito: l'esito definitivo resta quello della ricevuta."}));
+    pag.appendChild(el("p",{"class":"avviso","text":"Dati: ESPN. Lo stato \"passa\" guarda il punteggio di adesso, non e' un esito: l'esito definitivo resta quello della ricevuta."}));
     return pag;
   }
 
@@ -4003,7 +4004,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
   }
   if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message",function(e){
     if(e.data && e.data.tipo==="apri" && vistaDaIndirizzo(e.data.url)){
-      disegna(); window.scrollTo(0,0); if(S.vista==="live") liveSeVecchio(60000);
+      disegna(); window.scrollTo(0,0); if(S.vista==="live") liveSeVecchio(20000);
     }
   });
 
