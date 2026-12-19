@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111820">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.80</title>
+<title>Registro BET Core v4.81</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23111820'/><text y='73' x='50' text-anchor='middle' font-size='62' font-family='Georgia,serif' fill='%23C8873A'>R</text></svg>">
@@ -429,7 +429,8 @@ textarea{width:100%;min-height:78px;resize:vertical}
   "use strict";
 
   var TIPSTERS = [
-    { id:"io", nome:"Le mie", corto:"Le mie", sigla:"IO", tinta:"#4E9AA8" }
+    { id:"io", nome:"Le mie", corto:"Le mie", sigla:"IO", tinta:"#4E9AA8" },
+    { id:"garmin_bet_2027", nome:"Garmin Bet 2027", corto:"Garmin", sigla:"GB", tinta:"#B7E85F" }
   ];
   // Tipster eliminati il 06/10/2026 su richiesta di Carmine: le loro giocate
   // sono state cancellate dal cloud, e qui si tolgono anche dalle copie
@@ -462,7 +463,8 @@ textarea{width:100%;min-height:78px;resize:vertical}
     { id:"BETCORE_2027", nome:"BET CORE 2027", sigla:"27", tinta:"#C9A227" },
     // 13/12/2026 (v4.77): Muse 2027, giocate nate dalla collaborazione di
     // Carmine con Muse (un'altra AI). Libera resta la riserva (ORIGINE_RISERVA).
-    { id:"MUSE_2027", nome:"Muse 2027", sigla:"MU", tinta:"#D0679B" }
+    { id:"MUSE_2027", nome:"Muse 2027", sigla:"MU", tinta:"#D0679B" },
+    { id:"GARMIN_BET_2027", nome:"Garmin Bet 2027", sigla:"GB", tinta:"#B7E85F" }
   ];
   // Le giocate BET Core di settembre e ottobre restano nel registro (Tutte) e
   // nel Rendimento come storico, ma non si scelgono piu' per le nuove.
@@ -483,7 +485,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.80";
+  var VERSIONE = "4.81";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -597,6 +599,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
   function origineDi(g){
     if(!g) return "LIBERA";
     var o=origineValida(g.origine);
+    if(!o && g.tipster==="garmin_bet_2027") return "GARMIN_BET_2027";
     if(o) return o;
     if(!g.osservata && g.data>=INIZIO_VEGGENTE) return "VEGGENTE";
     var cl=String(g.classificazione||"");
@@ -616,6 +619,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
   // La classificazione del protocollo resta nel database: per le giocate
   // nuove si ricava dall'origine invece di farla scegliere.
   function classificazioneDaOrigine(origine,attuale){
+    if(origine==="GARMIN_BET_2027") return "TIPSTER";
     if(origine==="BET_CORE") return attuale==="BET PILOT" ? attuale : "BET CORE";
     return "PERSONALE";
   }
@@ -2052,10 +2056,10 @@ textarea{width:100%;min-height:78px;resize:vertical}
     if(f.origine==="BET_CORE") opzioniOrigine.push(["BET_CORE",ORIGINE_BET_CORE.nome]);
     if(f.origine==="OKP") opzioniOrigine.push(["OKP",ORIGINE_OKP.nome]);
     // v4.77: "BET CORE 2027" e "Muse 2027" non stanno in una riga di quattro
-    // o piu' a 390px (si sovrapponevano): quattro vanno 2+2, di piu' 3 per riga.
+    // o piu' a 390px (si sovrapponevano): con quattro o più origini usiamo due colonne.
     var inOrigine=gruppoScelte(opzioniOrigine,f.origine,function(v){
       f.origine=v; disegna();
-    },opzioniOrigine.length>4 ? 3 : opzioniOrigine.length===4 ? 2 : 0);
+    },opzioniOrigine.length>=4 ? 2 : 0);
     inOrigine.id="campo-origine";
     var inTipo=gruppoScelte([["SINGOLA","Singola"],["MULTIPLA","Multipla"]],f.tipoSchedina,function(v){
       f.tipoSchedina=v;
@@ -2207,7 +2211,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
   function registraForm(){
     var f=S.form, inEdit=!!S.editingId;
     var origine=origineValida(f.origine);
-    if(!origine){bloccaConErrore("Scegli l'origine: Veggente, Libera, BET CORE 2027 o Muse 2027.");return;}
+    if(!origine){bloccaConErrore("Scegli l'origine: Veggente, Libera, BET CORE 2027, Muse 2027 o Garmin Bet 2027.");return;}
     var gambe=normalizzaGambe(f.gambe);
     var gambeCompilate=gambe.filter(function(x){return x.evento.trim() || x.mercato.trim();});
     // Multipla senza quota totale ma con tutte le quote delle gambe: il
@@ -2249,7 +2253,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
     var idProposta=origine==="VEGGENTE"&&f.propostaVeggenteId?Number(f.propostaVeggenteId):null;
     var nGambe=f.tipoSchedina==="MULTIPLA"?gambe.length:1;
     var variante=idProposta ? (f.propostaGambe ? nGambe!==f.propostaGambe : !!f.propostaVariante) : false;
-    var dati={data:f.data,tipster:f.tipster||"io",origine:origine,evento:evento,mercato:mercato,nota:(f.nota||"").trim(),bonus:String(f.bonus==null?"":f.bonus).trim()!==""?bonusDi(f):null,quota:q,
+    var dati={data:f.data,tipster:origine==="GARMIN_BET_2027"?"garmin_bet_2027":(f.tipster==="garmin_bet_2027"?"io":f.tipster||"io"),origine:origine,evento:evento,mercato:mercato,nota:(f.nota||"").trim(),bonus:String(f.bonus==null?"":f.bonus).trim()!==""?bonusDi(f):null,quota:q,
       quotaCheck:parseFloat(f.quotaCheck)||null,quotaChiusura:qClose,
       probabilitaStimata:prob!==null?prob/100:null,
       probabilitaTimestamp:f.probabilitaStimata?isoDaDataOraLocale(f.probabilitaTimestamp||valoreDataOraLocale(new Date().toISOString())):null,
@@ -2741,7 +2745,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
       el("p",{"class":"guida-intro","text":"Registra ogni schedina una sola volta: i campi guidati alimentano cassa, archivio Supabase e debrief giornaliero."}),
       el("div",{"class":"guida-sez"},[
         el("h2",{"class":"guida-tit","text":"Origine"}),
-        el("p",{"class":"guida-p","text":"Ogni giocata dice da dove arriva. Veggente: dalle analisi del Veggente. Libera: quando la spingi tu. BET CORE 2027: il progetto BET CORE rivisitato, su Sportium. Muse 2027: le giocate nate con Muse. Le vecchie giocate BET Core e OKP restano in Tutte e nel Rendimento come storico. Il Rendimento le tiene separate. Dopo lo screenshot l'app cerca la proposta del Veggente con le stesse partite e chiede conferma: collegata, la proposta risulta giocata nel registro del Veggente."})
+        el("p",{"class":"guida-p","text":"Ogni giocata dice da dove arriva. Veggente: dalle analisi del Veggente. Libera: quando la spingi tu. BET CORE 2027: il progetto BET CORE rivisitato, su Sportium. Muse 2027: le giocate nate con Muse. Garmin Bet 2027: le giocate di Garmin, con rendimento separato. Le vecchie giocate BET Core e OKP restano in Tutte e nel Rendimento come storico. Il Rendimento le tiene separate. Dopo lo screenshot l'app cerca la proposta del Veggente con le stesse partite e chiede conferma: collegata, la proposta risulta giocata nel registro del Veggente."})
       ]),
       el("div",{"class":"guida-sez"},[
         el("h2",{"class":"guida-tit","text":"Codici"}),
@@ -3820,6 +3824,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
     function tipsterId(v){
       var s=testoChiave(v);
       if(s.indexOf("rubino")>=0||s.indexOf("fabrizio")>=0||s.indexOf("mercante")>=0)return null;
+      if(/garmin[ _-]*bet[ _-]*2027/i.test(v))return "garmin_bet_2027";
       return "io";
     }
     var ok=[];
@@ -3844,6 +3849,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
       try{p.componentiMercato=JSON.parse(valore(r,"componenti_mercato")||"[]");}catch(_e2){p.componentiMercato=[];}
       p.propostaVeggenteId=numero(valore(r,"proposta_veggente_id"))||null;p.propostaTipo=valore(r,"proposta_tipo");
       p.classificazione=classificazioneLegacy(p);p.origine=origineValida(valore(r,"origine").toUpperCase())||origineDi(p);
+      if(p.origine==="GARMIN_BET_2027"){p.tipster="garmin_bet_2027";p.classificazione="TIPSTER";}
       ok.push(aggiornaTassonomia(p));
     });
     return {ok:ok,erroreFormato:false};
