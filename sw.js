@@ -1,4 +1,4 @@
-const CACHE='bet-core-v4-82-stadio';
+const CACHE='bet-core-v4-83-stadio';
 const ASSETS=['./','./index.html','./stadium.webp','./market-taxonomy.js?v=20261021a','./market-metrics.js?v=20261021a','./sync-merge.js?v=20261021a','./receipt-parser.js?v=20261021a','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 
 // Aggiornamento (v4.58, 07/11/2026). Prima la versione nuova prendeva il
