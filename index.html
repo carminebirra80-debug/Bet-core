@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041124">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.94</title>
+<title>Registro BET Core v4.95</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
@@ -803,6 +803,17 @@ html[data-oled="1"] .home488 details{background:black}
 .soglia493 dd{margin:0;font-variant-numeric:tabular-nums;font-weight:700}
 .prono490 .leggi493>summary{font-size:14px;font-weight:700;min-height:44px;padding:9px 2px}
 .leggi493 .metodo493{margin-bottom:12px}
+.prono490 .arc-nav{display:flex;gap:6px;margin:9px 0 16px}
+.prono490 .arc-nav button{flex:1;padding:0 4px}
+.prono490 .arc-nav button[aria-pressed=true]{color:var(--oro);border-color:var(--oro)}
+.prono490 .arc-giorno{margin:14px 0;padding:16px;border:1px solid var(--bordo);border-radius:16px;background:linear-gradient(115deg,#112a43,#081828);overflow-wrap:anywhere}
+.prono490 .arc-giorno h3{margin:0;color:var(--oro);font:italic 700 24px "Barlow Condensed",sans-serif;text-transform:uppercase}
+.prono490 .arc-giorno p,.prono490 .arc-info{font-size:13px;margin:6px 0 12px;color:var(--tenue)}
+.prono490 .arc-pct{display:block;font-size:17px;margin-bottom:12px}
+.prono490 .arc-riga{padding:10px 0;border-top:1px solid var(--bordo);font-size:14px}
+.prono490 .arc-riga div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;color:var(--tenue);font-size:13px;margin-top:5px}
+.prono490 .arc-ok{color:#60d7b1}.prono490 .arc-ko{color:#ff858d}
+.prono490 .arc-giorno button{width:100%;margin-top:5px;color:var(--oro)}
 </style>
 </head>
 <body>
@@ -874,7 +885,7 @@ html[data-oled="1"] .home488 details{background:black}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.94";
+  var VERSIONE = "4.95";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -3736,18 +3747,23 @@ html[data-oled="1"] .home488 details{background:black}
     try{
       var sess=(await DB.auth.getSession()).data.session;
       if(!sess || sess.user.id!==p.uid) throw Error();
-      var r=await fetch(SUPABASE_URL+"/functions/v1/pronostici",{
+      var r=await fetch(SUPABASE_URL+"/functions/v1/pronostici"+(p.data?"?giorno="+p.data:p.mese?"?mese="+p.mese:""),{
         method:"POST",cache:"no-store",signal:p.ctrl.signal,body:"{}",
         headers:{Authorization:"Bearer "+sess.access_token,apikey:SUPABASE_KEY,"Content-Type":"application/json"}});
       if(!r.ok) throw Error();
       var j=await r.json(), d=j.scheda;
       if(pronosticiPDF!==p || !CLOUD.user || CLOUD.user.id!==p.uid) return;
-      if(d===null) p.stato="vuoto";
+      if(p.mese && !p.data){
+        if(!Array.isArray(j.archivio)) throw Error();
+        p.indice=j.archivio;p.stato="ok";
+      }else if(d===null) p.stato="vuoto";
       else{
         if(!d || !/^\d{4}-\d\d-\d\d$/.test(d.giorno) || !d.pdf || !d.pdf.startsWith("JVBERi0")) throw Error();
         var bytes=b64uInByte(d.pdf);
         p.nome=/^[a-zA-Z0-9_.-]+\.pdf$/i.test(d.nome)?d.nome:"Garmin_Bet_"+d.giorno+".pdf";
+        if(p.data && d.giorno!==p.data) throw Error();
         p.giorno=d.giorno;
+        p.esiti=d.esiti||[];
         p.pagine=Array.isArray(d.pagine)?d.pagine:[];
         p.url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));
         p.stato="ok";
@@ -3755,6 +3771,47 @@ html[data-oled="1"] .home488 details{background:black}
     }catch(_){ p.stato="errore"; }
     finally{ clearTimeout(timer); }
     if(pronosticiPDF===p && inPronostici()) disegna();
+  }
+  function vaiScheda(mese,data){
+    chiudiPronostici();
+    var p=pronosticiPDF={uid:CLOUD.user.id,oggi:oggiRomaLive(),mese:mese,data:data,stato:"caricamento",pagina:0,ctrl:new AbortController()};
+    void caricaPronostici(p);
+    disegna();
+  }
+  function riepilogoEsiti(lista){
+    var ok=lista.filter(function(e){return e.stato==="ok";}).length;
+    var n=ok+lista.filter(function(e){return e.stato==="ko";}).length;
+    return n?ok+" su "+n+" · "+Math.round(100*ok/n)+"%":"Nessun esito definitivo";
+  }
+  function mostraEsiti(voci){
+    var stati={ok:"✓ Centrato",ko:"✕ Errato",rimborso:"Rimborso",attesa:"In attesa",sospesa:"Sospesa",verifica:"Da verificare"};
+    return el("div",{class:"arc-esiti"},voci.map(function(e){
+      return el("div",{class:"arc-riga"},[
+        el("strong",{text:e.gara}),
+        el("div",{},[el("span",{text:e.mercato+(e.risultato?" · "+e.risultato:"")}),
+          el("b",{class:e.stato==="ok"?"arc-ok":e.stato==="ko"?"arc-ko":"",text:stati[e.stato]||stati.verifica})])
+      ]);
+    }));
+  }
+  function indiceAnalisi(p,box){
+    var m=new Date(p.mese+"-01T12:00:00Z");
+    function cambia(n){return function(){m.setUTCMonth(m.getUTCMonth()+n);vaiScheda(m.toISOString().slice(0,7));};}
+    box.appendChild(el("div",{class:"pr-top"},[
+      el("button",{text:"‹","aria-label":"Mese precedente",onclick:cambia(-1)}),
+      el("strong",{text:m.toLocaleDateString("it-IT",{month:"long",year:"numeric",timeZone:"Europe/Rome"})}),
+      el("button",{text:"›","aria-label":"Mese successivo",disabled:p.mese>=p.oggi.slice(0,7),onclick:cambia(1)})
+    ]));
+    if(!p.indice.length) box.appendChild(el("p",{text:"Nessuna analisi in questo mese."}));
+    else box.appendChild(el("p",{class:"arc-info",text:"La percentuale considera solo i pronostici centrati o errati. Esclude rimborsi e gare in attesa di conferma."}));
+    p.indice.forEach(function(d){
+      var v=d.esiti||[];
+      var data=new Date(d.giorno+"T12:00:00Z").toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",timeZone:"Europe/Rome"});
+      box.appendChild(el("article",{class:"arc-giorno"},[
+        el("h3",{text:data}),el("p",{text:d.etichetta||"Garmin Bet"}),
+        v.length?el("strong",{class:"arc-pct",text:riepilogoEsiti(v)}):el("p",{text:"Nessun pronostico associato"}),
+        mostraEsiti(v),el("button",{text:"Vedi PDF","aria-label":"Vedi PDF del "+data,onclick:function(){vaiScheda(p.mese,d.giorno);}})
+      ]));
+    });
   }
   function sezionePronostici(){
     var box=el("section",{"class":"prono490","aria-label":"Pronostici odierni"});
@@ -3769,20 +3826,25 @@ html[data-oled="1"] .home488 details{background:black}
       void caricaPronostici(pronosticiPDF);
     }
     var p=pronosticiPDF;
-    function aggiorna(){chiudiPronostici();disegna();}
+    function aggiorna(){vaiScheda(p.mese,p.data);}
+    box.appendChild(el("div",{class:"arc-nav"},[
+      el("button",{text:"Ultima analisi","aria-pressed":String(!p.mese),onclick:function(){vaiScheda();}}),
+      el("button",{text:p.data?"‹ Archivio analisi":"Archivio analisi","aria-pressed":String(!!p.mese),onclick:function(){vaiScheda(p.mese||p.oggi.slice(0,7));}})
+    ]));
     if(p.stato==="caricamento"){ stato("Apro il PDF di Garmin Bet…"); return box; }
     if(p.stato!=="ok"){
       stato(p.stato==="vuoto"?"Nessun PDF di Garmin Bet disponibile.":"Non riesco ad aprire il PDF. Verifica la connessione o l’accesso al cloud.");
       box.appendChild(el("button",{text:"Riprova",onclick:aggiorna}));
       return box;
     }
+    if(p.indice){indiceAnalisi(p,box);return box;}
     var data=new Date(p.giorno+"T12:00:00Z").toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Rome"});
     var oggi=p.giorno===p.oggi;
     box.appendChild(el("div",{class:"pr-top"},[
       el("div",null,[el("h2",{text:"Garmin Bet"}),el("p",{text:(oggi?"Oggi":"Archivio")+" · "+data})]),
       el("button",{text:"Aggiorna",onclick:aggiorna})
     ]));
-    if(!oggi) stato("Il PDF di oggi non è disponibile. Qui trovi l’ultima analisi pubblicata.");
+    if(!oggi && !p.data) stato("Il PDF di oggi non è disponibile. Qui trovi l’ultima analisi pubblicata.");
     var n=p.pagine.length;
     function cambia(delta){p.pagina=Math.min(n-1,Math.max(0,p.pagina+delta));disegna();}
     box.appendChild(el("div",{class:"pr-bar"},[
@@ -3805,6 +3867,10 @@ html[data-oled="1"] .home488 details{background:black}
       frame.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();zoom();}});
       box.appendChild(frame);
       box.appendChild(el("p",{class:"pr-hint",text:"Tocca la pagina per ingrandire o ridurre."}));
+    }
+    if(p.esiti && p.esiti.length){
+      box.appendChild(el("h3",{text:"Esiti · "+riepilogoEsiti(p.esiti)}));
+      box.appendChild(mostraEsiti(p.esiti));
     }
     return box;
   }

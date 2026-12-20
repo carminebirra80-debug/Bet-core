@@ -15,6 +15,118 @@ function risposta(data: unknown, status=200) {
 function giornoRoma(ora: Date) {
   return new Intl.DateTimeFormat("sv-SE", {timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit"}).format(ora);
 }
+// 4.91 · Le proposte esplicite sono allegate alla scheda nel campo "proposte".
+// Per ciascuna: gara, mercato (testi), segno, kickoff ISO con fuso, casa,
+// ospite e lega ESPN, id ESPN se noto. Non dedurre scelte dai prospetti.
+// La classificazione riguarda il pronostico, non la liquidazione del ticket.
+function esito(segno:string, h:number, a:number){
+  if(![h,a].every(x=>Number.isSafeInteger(x)&&x>=0)) return "verifica";
+  const finale=h>a?"1":h<a?"2":"X";
+  const ok=(v:boolean)=>v?"ok":"ko";
+  if(["1","X","2","1X","X2","12"].includes(segno)) return ok(segno.includes(finale));
+  if(segno==="GG"||segno==="NG") return ok((h>0&&a>0)===(segno==="GG"));
+  if(segno==="DNB1"||segno==="DNB2") return h===a?"rimborso":ok(segno.endsWith(finale));
+  const m=/^([OU])(\d+(?:\.5)?)$/.exec(segno);
+  if(m) return h+a===Number(m[2])?"rimborso":ok(m[1]==="O"?h+a>Number(m[2]):h+a<Number(m[2]));
+  return "verifica";
+}
+function norm(v:unknown){
+  return String(v||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").replace(/[^a-z0-9]/g,"");
+}
+function verifica(p:any, lista:any[], ora:number){
+  const t=Date.parse(p.kickoff);
+  const base={gara:p.gara,mercato:p.mercato,ora:p.ora,stato:"verifica",risultato:""};
+  if(!Number.isFinite(t)) return base;
+  if(ora<t) return {...base,stato:"attesa"};
+  const match=lista.filter(f=>p.id ? String(f.id)===String(p.id) :
+    norm(p.lega)&&norm(p.lega)===norm(f.lega)&&Math.abs(Date.parse(f.ora)-t)<=15*60000)
+    .filter(f=>norm(p.casa)&&norm(p.ospite)&&norm(f.casa)===norm(p.casa)&&norm(f.ospite)===norm(p.ospite));
+  const f=match.length===1?match[0]:null;
+  if(!f) return {...base,stato:ora-t<3*3600000?"attesa":"verifica"};
+  if(["PST","CANC","SUSP","ABD"].includes(f.stato)) return {...base,stato:"sospesa"};
+  if(f.stato!=="FT") return {...base,stato:ora-t<3*3600000?"attesa":"verifica"};
+  if(![f.ft_c,f.ft_o].every(x=>Number.isSafeInteger(x)&&x>=0)) return base;
+  return {...base,stato:esito(p.segno,f.ft_c,f.ft_o),risultato:f.ft_c+"–"+f.ft_o};
+}
+const cacheURL=host+"/rest/v1/live_cache";
+function dbHeaders(){
+  const key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  return {apikey:key,Authorization:"Bearer "+key};
+}
+async function leggi(url:URL){
+  const r=await fetch(url,{headers:dbHeaders()});
+  if(!r.ok) throw Error("lettura");
+  return await r.json();
+}
+function compatta(e:any){
+  const squadre=e.competitions?.[0]?.competitors||[];
+  const team=(l:string)=>squadre.find((s:any)=>s.homeAway===l);
+  const h=team("home"),a=team("away"),tipo=e.status?.type||{};
+  const stato=tipo.completed && ["STATUS_FULL_TIME","STATUS_FINAL"].includes(tipo.name)?"FT":
+    ({STATUS_POSTPONED:"PST",STATUS_CANCELED:"CANC",STATUS_SUSPENDED:"SUSP",STATUS_ABANDONED:"ABD"} as Record<string,string>)[tipo.name]||"?";
+  const gol=(x:any)=>stato==="FT"&&/^\d+$/.test(String(x?.score))?Number(x.score):null;
+  return {id:e.id,ora:e.date,casa:h?.team?.displayName,ospite:a?.team?.displayName,stato,
+    lega:String(e.season?.slug||"").replace(/^\d{4}(-\d{2})?-/,"").replace(/-/g," "),ft_c:gol(h),ft_o:gol(a)};
+}
+// Se il Live non ha coperto una gara, consulta il tabellone pubblico.
+// Cache separata per non sostituire i punteggi usati dalle schedine Live.
+async function tabellone(g:string){
+  const r=await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates="+g+"&limit=1000",
+    {signal:AbortSignal.timeout(4500),headers:{Accept:"application/json"}});
+  if(!r.ok) throw Error("ESPN");
+  const dati=(await r.json()).events.map(compatta).filter((e:any)=>e.id);
+  if(dati.length) await fetch(cacheURL,{method:"POST",
+    headers:{...dbHeaders(),"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},
+    body:JSON.stringify({chiave:"garmin-ft:"+g,aggiornato:new Date().toISOString(),dati})
+  }).catch(()=>null);
+  return dati;
+}
+async function esitiSchede(schede:any[]){
+  const ora=Date.now();
+  const giorni=new Set<string>();
+  for(const d of schede){
+    d.esiti=[];
+    for(const p of d.proposte||[]){
+      const t=Date.parse(p.kickoff);
+      if(!Number.isFinite(t)||t>ora) continue;
+      const parti=new Intl.DateTimeFormat("sv-SE",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(t));
+      giorni.add(parti.replace(/-/g,""));
+    }
+  }
+  const elenco=new Map<string,any>(),recenti=new Set<string>();
+  function integra(lista:any[]){
+    for(const f of lista){
+      if(f.id==null) continue;
+      const k=String(f.id);
+      if(!elenco.has(k)||f.stato==="FT"||elenco.get(k).stato!=="FT") elenco.set(k,f);
+    }
+  }
+  if(giorni.size){
+    const u=new URL(cacheURL);
+    u.searchParams.set("select","chiave,dati,aggiornato");
+    u.searchParams.set("chiave","in.("+[...giorni].flatMap(g=>["garmin-ft:"+g,"espn:"+g]).join(",")+")");
+    const disponibili=await leggi(u).catch(()=>[]);
+    for(const x of disponibili.sort((a:any,b:any)=>Date.parse(a.aggiornato)-Date.parse(b.aggiornato))){
+      if(Array.isArray(x.dati)) integra(x.dati);
+      if(ora-Date.parse(x.aggiornato)<120000) recenti.add(x.chiave.split(":")[1]);
+    }
+    const daLeggere=new Set<string>();
+    for(const d of schede) for(const p of d.proposte||[]){
+      const t=Date.parse(p.kickoff);
+      if(!Number.isFinite(t)||ora<t+95*60000) continue;
+      const v=verifica(p,[...elenco.values()],ora);
+      if(v.risultato || v.stato==="sospesa") continue;
+      const g=new Intl.DateTimeFormat("sv-SE",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(t)).replace(/-/g,"");
+      if(!recenti.has(g)) daLeggere.add(g);
+    }
+    await Promise.all([...daLeggere].slice(0,5).map(async g=>{try{integra(await tabellone(g));}catch{/* Mancante, mai perso. */}}));
+  }
+  for(const d of schede){
+    d.esiti=(d.proposte||[]).map((p:any)=>verifica(p,[...elenco.values()],ora));
+    delete d.proposte;
+  }
+}
+
 Deno.serve(async (req: Request) => {
   if(req.method==="OPTIONS") return new Response(null,{status:204,headers});
   if(req.method!=="POST") return risposta(null,405);
@@ -30,21 +142,44 @@ Deno.serve(async (req: Request) => {
     if(typeof uid!=="string" || !/^[0-9a-f-]{36}$/i.test(uid)) return risposta(null,401);
     const oggi=giornoRoma(new Date());
     const prefisso="garmin-pdf:"+uid+":";
-    const url=new URL(host+"/rest/v1/live_cache");
+    const params=new URL(req.url).searchParams;
+    const mese=params.get("mese"), giorno=params.get("giorno");
+    if(mese!==null && (!/^\d{4}-(0[1-9]|1[0-2])$/.test(mese)||mese>oggi.slice(0,7)||giorno!==null)) return risposta(null,400);
+    if(giorno!==null && (!/^\d{4}-\d{2}-\d{2}$/.test(giorno)||giorno>oggi)) return risposta(null,400);
+    const url=new URL(cacheURL);
+    if(mese){
+      // L'indice mensile non scarica i PDF e le immagini.
+      url.searchParams.set("select","chiave,giorno:dati->>giorno,nome:dati->>nome,etichetta:dati->>etichetta,proposte:dati->proposte");
+      url.searchParams.append("chiave","like."+prefisso+mese+"-*");
+      url.searchParams.append("chiave","lte."+prefisso+oggi);
+      url.searchParams.set("order","chiave.desc");
+      url.searchParams.set("limit","31");
+      const righe=await leggi(url);
+      const archivio=righe.filter((r:any)=>r.chiave===prefisso+r.giorno && /^\d{4}-\d{2}-\d{2}$/.test(r.giorno) && r.giorno.startsWith(mese+"-")&&r.giorno<=oggi)
+        .map((r:any)=>({giorno:r.giorno,nome:r.nome,etichetta:r.etichetta,proposte:Array.isArray(r.proposte)?r.proposte:[]}));
+      await esitiSchede(archivio);
+      return risposta({oggi,archivio});
+    }
     url.searchParams.set("select","chiave,dati");
-    url.searchParams.append("chiave","like."+prefisso+"*");
-    url.searchParams.append("chiave","lte."+prefisso+oggi);
+    if(giorno) url.searchParams.set("chiave","eq."+prefisso+giorno);
+    else{
+      url.searchParams.append("chiave","like."+prefisso+"*");
+      url.searchParams.append("chiave","lte."+prefisso+oggi);
+    }
     url.searchParams.set("order","chiave.desc");
     url.searchParams.set("limit","1");
-    const key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const lettura=await fetch(url,{headers:{apikey:key,Authorization:"Bearer "+key}});
-    if(!lettura.ok) return risposta(null,502);
-    const r=(await lettura.json())[0];
+    const r=(await leggi(url))[0];
     if(!r) return risposta({oggi,scheda:null});
     const d=r.dati;
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(d?.giorno)||d.giorno>oggi||r.chiave!==prefisso+d.giorno)
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d?.giorno)||d.giorno>oggi||r.chiave!==prefisso+d.giorno||(giorno && d.giorno!==giorno))
       return risposta(null,502);
-    return risposta({oggi,scheda:{giorno:d.giorno,nome:d.nome,pdf:d.pdf,pagine:d.pagine}});
+    const scheda:any={giorno:d.giorno,nome:d.nome,pdf:d.pdf,pagine:d.pagine};
+    if(Array.isArray(d.proposte)){
+      scheda.proposte=d.proposte;
+      scheda.etichetta=d.etichetta;
+      await esitiSchede([scheda]);
+    }
+    return risposta({oggi,scheda});
   } catch {
     return risposta(null,502);
   }
