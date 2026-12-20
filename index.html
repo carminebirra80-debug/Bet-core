@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041124">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.84</title>
+<title>Registro BET Core v4.85</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23111820'/><text y='73' x='50' text-anchor='middle' font-size='62' font-family='Georgia,serif' fill='%23C8873A'>R</text></svg>">
+<link rel="icon" href="./icon-192.png">
 <style>
 :root{
   --sfondo:#111820; --campo:#0C1218; --bordo:#22303C; --bordo2:#1B2733;
@@ -537,10 +537,46 @@ header.bc-head-live{display:block;padding:0 10px;border:0}
 .bc-live .live-serve{line-height:1.3}
 .bc-live .live-punt{line-height:1.2}
 @media(max-width:360px){.bc-live .live-riga{grid-template-columns:39px minmax(0,1fr) auto 34px;padding:6px 3px;gap:3px}.bc-live .live-stato{max-width:52px}.bc-live .live-partita{font-size:13px}}
+/* 4.85 */
+.bc-start{position:fixed;inset:0;display:grid;place-items:center;background:#041124 url(./stadium.webp) center/100% auto no-repeat;pointer-events:none}
+.bc-start img{width:88px;border-radius:22px}
+.bc-brand img{width:38px;height:38px;border-radius:10px}
+.bc-timebar{margin:18px 7% 0;font-size:11px;font-variant-numeric:tabular-nums}
+.bc-line{position:relative;background:#afc3de88;height:5px;border-radius:8px;margin-bottom:8px}
+.bc-line i{display:block;background:var(--live);border-radius:8px;height:100%}
+.bc-line span{position:absolute;transform:translateX(-50%);font-size:13px}
+.bc-clue{padding:7px 10px;background:#011123d9;border:1px solid #ffda7888;border-radius:10px;margin:6px auto 0;font-size:13px;overflow-wrap:anywhere}
+.bc-clue b{color:var(--oro)}
+@media(prefers-reduced-motion:no-preference){.bc-flash{animation:goalBC .8s ease-out}@keyframes goalBC{0%{color:var(--oro);transform:scale(1.13)}100%{color:white;transform:none}}}
+.bc-between,.bc-opts{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.bc-between strong{font-variant-numeric:tabular-nums}
+.bc-panel{background:var(--campo);border-radius:14px;border:1px solid var(--bordo);padding:12px;margin:10px 0;overflow-wrap:anywhere;font-size:14px}
+.bc-panel h2{margin:6px 0;font-size:21px}
+.bc-hint{color:var(--tenue2);font-size:13px}
+.bc-row{padding:10px 0;border-top:1px solid var(--bordo)}
+.bc-opts{margin-top:7px;flex-wrap:wrap}
+.bc-opts button,.bc-open,.bc-month button,.bc-back{border-radius:10px;border:1px solid var(--bordo);min-height:42px;padding:6px 10px;font-weight:650}
+.bc-opts button{flex:1;background:var(--sfondo)}
+.bc-opts button[aria-pressed=true]{background:var(--oro);color:#07192d}
+.bc-back,.bc-month button{color:var(--oro);border:0;font-size:15px}
+.bc-month button{font-size:24px;width:44px}
+.bc-month{text-transform:capitalize}
+.bc-fixed{color:var(--tenue2)}
+.bc-open{width:calc(100% - 20px);margin:10px;color:var(--oro);border-color:#a78c50;font-size:14px}
+.bc-result{padding:14px 8px;border:1px solid var(--bc-corso);border-radius:12px;margin:12px 0;font-size:16px;text-align:center;font-weight:700}
+.bc-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.bc-grid button{padding:0;min-height:34px;background:var(--bordo);border-radius:7px;font-size:13px}
+.bc-grid .bc-green{background:#084436;color:#94ffce}
+.bc-grid .bc-red{background:#532030;color:#ffabb8}
+.bc-grid button:disabled,.bc-month button:disabled{opacity:.42}
+.bc-explore{display:flex;align-items:center;gap:8px;color:var(--oro);font-size:12px}
+.bc-explore input{min-width:0;flex:1;accent-color:var(--oro);height:34px;margin:0;padding:0}
+html[data-oled="1"]{--sfondo:#000;--campo:#070809;--bordo:#313942;--bordo2:#20252a}
+html[data-oled="1"] :is(body,header,nav,.book-testa,.bc-day,.live-sch,.da-chiudere,.scheda,.bc-panel){background:#000}
 </style>
 </head>
 <body>
-<div id="app"></div>
+<div id="app"><div class="bc-start"><img src="./icon-192.png" alt="BET CORE"></div></div>
 <script src="./market-taxonomy.js?v=20261021a"></script>
 <script src="./market-metrics.js?v=20261021a"></script>
 <script src="./sync-merge.js?v=20261021a"></script>
@@ -608,7 +644,7 @@ header.bc-head-live{display:block;padding:0 10px;border:0}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.84";
+  var VERSIONE = "4.85";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -2020,7 +2056,7 @@ header.bc-head-live{display:block;padding:0 10px;border:0}
         el("span",{"class":"tab grafico-calo","style":{color:giu>0.004?"#D9A15A":"#8C9BA8"},
           "text":giu>0.004 ? "\u2193 "+euro(giu)+" dal massimo" : "al massimo"})
       ]),
-      disegno,
+      disegno,esploraBC(serie),
       el("div",{"class":"grafico-piede tab"},[
         el("span",{"text":breve(serie[0].data)}),
         el("span",{"text":"massimo "+segnato(picco.valore)+" \u00B7 "+breve(picco.data)}),
@@ -2182,6 +2218,232 @@ header.bc-head-live{display:block;padding:0 10px;border:0}
     });
     return box;
   }
+  // Live 4.85. Il dettaglio dei gol non interviene negli esiti o nel polling.
+  var minutiBC=new Map(), punteggiBC=new Map(), provaBC=null;
+  function indizioBC(g,nomi){
+    var p=/^(\d+)\s*[-:]\s*(\d+)$/.exec(g.punteggio||"");
+    if(!p) return "In attesa del punteggio";
+    var a=+p[1],b=+p[2],m=mercatoGrafico(g.mercato),tot=a+b;
+    if(m==="gg") return a&&b?"Entrambe a segno":tot?nomi[a?1:0]+" deve segnare":"Devono segnare entrambe";
+    if(m==="ng") return a&&b?"Entrambe hanno segnato":tot?nomi[a?1:0]+" deve restare a zero":"Almeno una squadra deve restare a zero";
+    var linea=/^(over|under) (\d+)\.5$/.exec(m);
+    if(linea){
+      var n=+linea[2]+1-tot;
+      if(linea[1]==="over") return n<=0?"Soglia raggiunta":n===1?"Manca un gol":"Mancano "+n+" gol";
+      return n<=0?"Limite superato":n===1?"Non deve segnare più nessuno":"Ancora "+(n-1)+" gol ammessi";
+    }
+    var segno=m.toUpperCase().replace(/ \(DOPPIA FISSA\)$/,"");
+    return ({"1":nomi[0]+" deve vincere","2":nomi[1]+" deve vincere","X":"Serve un pareggio","1X":nomi[0]+" non deve perdere","X2":nomi[1]+" non deve perdere","12":"Serve una vittoria di una delle due squadre"})[segno]||statoGrafico(g.stato)[0];
+  }
+  function tempoBC(g){
+    var fine=/^(ET|BT|P)$/.test(g.stato_partita)?120:90;
+    var n=g.stato_partita==="HT"?45:g.minuto;
+    if(n==null || !isFinite(n)) return null;
+    function pos(v){return Math.max(0,Math.min(100,v*100/fine))+"%";}
+    var barra=el("div",{"class":"bc-line"},[el("i",{style:{width:pos(n)}})]);
+    var id=String(g.abbinata && g.abbinata.id);
+    var score=/^(\d+)-(\d+)$/.exec(g.punteggio||"");
+    function segna(arr){
+      if(!score || arr.length!==+score[1]+ +score[2]) return;
+      arr.forEach(function(min,i){
+        barra.appendChild(el("span",{text:"⚽",title:min+"′","aria-label":"Gol "+min+"′",style:{left:pos(min),top:i && min-arr[i-1]<5?"-15px":"-7px"}}));
+      });
+    }
+    if(/^\d+$/.test(id) && score && +score[1]+ +score[2]>0 && typeof window.fetch==="function"){
+      var key=id+"/"+g.punteggio, rec=minutiBC.get(key);
+      if(!rec || Date.now()-rec.ora>120000){
+        var richiesta=window.fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/all/summary?event="+id,
+          {credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+          if(!j || String(j.header && j.header.id)!==id) return [];
+          var squadre=j.header.competitions && j.header.competitions[0] && j.header.competitions[0].competitors || [];
+          if(squadre.length!==2 || squadre.some(function(t){return String(t.score)!==score[t.homeAway==="home"?1:2];})) return [];
+          return (j.keyEvents||[]).filter(function(k){return k.scoringPlay && !k.shootout;}).map(function(k){
+            return parseInt(k.clock && k.clock.displayValue,10);
+          }).filter(function(v){return v>=0 && v<=120;}).sort(function(a,b){return a-b;});
+        }).catch(function(){return [];});
+        rec={ora:Date.now(),richiesta:richiesta}; minutiBC.set(key,rec);
+        if(minutiBC.size>80) minutiBC.delete(minutiBC.keys().next().value);
+      }
+      rec.richiesta.then(segna);
+    }
+    return el("div",{"class":"bc-timebar"},[barra,el("div",{"class":"bc-between"},[0,fine/2,fine].map(function(v){return el("span",{text:v+"′"});}))]);
+  }
+  function cambioBC(g){
+    var id=g.abbinata && g.abbinata.id;
+    if(!id || !g.punteggio) return "";
+    if(punteggiBC.size>150) punteggiBC.clear();
+    var prima=punteggiBC.get(id);
+    punteggiBC.set(id,g.punteggio);
+    return prima && prima!==g.punteggio?"bc-flash":"";
+  }
+
+  // Simulatore isolato, nessun accesso in scrittura a giocate, esiti o cassa.
+  function valoriBC(g,locale){
+    var m=mercatoGrafico(g.mercato), riga=(locale.gambe||[]).filter(function(x){return x.evento===g.partita;});
+    var orig=riga.length===1 ? riga[0] : {};
+    var doppia=/doppia fissa|tripla/i.test(orig.mercato||"") || /^(DOPPIA|TRIPLA)$/i.test(g.ruolo||"");
+    var segni=String(orig.mercato||m).toUpperCase().replace(/\s*\(.*$/,"").replace(/[\s\/]/g,"");
+    var quote={}, nota=String(locale.nota||"");
+    if(doppia && /^(1X|X2|12|1X2)$/.test(segni)){
+      var chiave=function(t){return t.toLowerCase().replace(/\s+vs\.?\s+/g,"-").replace(/[–—]/g,"-").replace(/\s/g,"");};
+      var nome=chiave(g.partita), testo=chiave(nota);
+      var at=testo.indexOf(nome);
+      if(at>=0 && at===testo.lastIndexOf(nome)){
+        var pezzi=testo.slice(at+nome.length).match(/^([1x2]\d+[.,]\d{2,3})(?:\/[1x2]\d+[.,]\d{2,3}){1,2}/);
+        if(pezzi) pezzi[0].split("/").forEach(function(v){quote[v[0].toUpperCase()]=Number(v.slice(1).replace(",","."));});
+      }
+      var finale=g.stato_partita==="FT" && /^(\d+)-(\d+)$/.exec(g.punteggio||"");
+      return {nome:g.partita,opzioni:["1","X","2"],coperti:segni.split(""),quote:quote,
+        fisso:finale?(+finale[1]===+finale[2]?"X":+finale[1]>+finale[2]?"1":"2"):null};
+    }
+    var dnb=/^([12])\s*(?:dnb|draw no bet)$/i.exec(String(orig.mercato||m).trim());
+    if(dnb){
+      var ft=g.stato_partita==="FT" && /^(\d+)-(\d+)$/.exec(g.punteggio||"");
+      return {nome:g.partita+" · "+dnb[1]+" DNB",opzioni:["1","X","2"],coperti:[dnb[1],"X"],rimborso:"X",
+        quote:quote,fisso:ft?(+ft[1]===+ft[2]?"X":+ft[1]>+ft[2]?"1":"2"):null};
+    }
+    var op=m==="gg"?["Goal","No Goal"]:m==="ng"?["No Goal","Goal"]:/^(under|over) \d+\.5$/.test(m)?
+      [g.mercato,g.mercato.replace(/^(under|over)/i,m.startsWith("under")?"Over":"Under")]:["Vinta","Persa"];
+    var prezzo=quotaGrafica(locale,g);
+    if(prezzo) quote[op[0]]=Number(prezzo.replace(",","."));
+    return {nome:g.partita+" · "+g.mercato,opzioni:op,coperti:[op[0]],quote:quote,
+      fisso:g.stato==="vinta"?op[0]:g.stato==="persa"?op[1]:null};
+  }
+  function creaProvaBC(s,g){
+    var righe=s.gambe.map(function(x){return valoriBC(x,g);});
+    var colonne=righe.reduce(function(n,r){return n*(r.rimborso?1:r.coperti.length);},1);
+    var sistema=!!s.sistema || /sistema/i.test([g.evento,g.etichetta,g.nota].join(" ")) || colonne>1 || s.gambe.some(function(x){return /^(DOPPIA|TRIPLA)$/i.test(x.ruolo||"");});
+    var testo=String(g.nota||"")+" "+String(g.evento||"");
+    var costi=/(\d+)\s*[x×]\s*(\d+[.,]\d{2})\s*€/i.exec(testo);
+    var lunga=/(\d+)\s*-\s*uple/i.exec(testo);
+    var integrale=sistema && colonne>1 && costi && lunga && +lunga[1]===righe.length && +costi[1]===colonne &&
+      Math.round(Number(costi[2].replace(",","."))*colonne*100)===Math.round(g.stake*100) &&
+      !/ridott|integral[ei] parzial/i.test(testo) && (g.gambe||[]).length===righe.length;
+    return {id:legacyCloud(g),data:g.data,evento:g.evento,stake:Number(g.stake),quota:Number(g.quota),bonus:bonusDi(g),
+      sistema:sistema,integrale:!!integrale,colonne:colonne,righe:righe,scelte:righe.map(function(r){return r.fisso||"";}),
+      manuale:"",ora:new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})};
+  }
+  function rientroBC(p,scelte){
+    if(p.sistema && !p.integrale) return null;
+    var prodotto=1, rimborso=false;
+    for(var i=0;i<p.righe.length;i++){
+      var r=p.righe[i], v=scelte[i];
+      if(v && r.coperti.indexOf(v)<0) return 0;
+      if(r.rimborso && v===r.rimborso) rimborso=true;
+      prodotto*=v?r.quote[v]:NaN;
+    }
+    if(scelte.some(function(x){return !x;})) return null;
+    if(rimborso) return p.righe.length===1 && !p.sistema ? p.stake : null;
+    var q=p.sistema?prodotto/p.colonne:p.quota;
+    return q>0 && isFinite(q) ? Math.round((p.stake*q+p.bonus)*100)/100 : null;
+  }
+  function vistaProvaBC(p){
+    var box=el("section",{"class":"bc-panel"});
+    function torna(){provaBC=null;S.liveTab="schedine";disegna();window.scrollTo(0,0);}
+    box.appendChild(el("button",{"class":"bc-back",text:"‹  Torna al Live",onclick:torna}));
+    var g=S.giocate.find(function(x){return legacyCloud(x)===p.id && x.esito==="aperta" && rigaRealeCore(x);});
+    if(!g || g.stake!=p.stake || g.quota!=p.quota || g.data!==p.data){
+      box.appendChild(el("p",{text:"Schedina chiusa o modificata. Riapri il Live per aggiornare."}));return box;
+    }
+    var chiuse=S.giocate.filter(function(x){return x.data===p.data && x.esito!=="aperta" && rigaRealeCore(x);});
+    var base=chiuse.reduce(function(t,x){return t+Number(x.profitto||0);},0)-p.stake;
+    box.appendChild(el("h2",{text:"Netto del "+breve(p.data)}));
+    box.appendChild(el("p",{"class":"bc-hint",text:p.evento+" · "+euro(p.stake)+" · fotografia delle "+p.ora}));
+    box.appendChild(el("p",{text:"Simulazione privata. Le altre aperte sono escluse. Nessuna modifica alla cassa."}));
+    function voce(a,v){
+      return el("div",{"class":"bc-between bc-row"},[el("span",{text:a}),el("strong",{text:segnato(v),style:{color:v<0?"var(--rosso)":"var(--verde)"}})]);
+    }
+    box.appendChild(voce("Già chiuse",base+p.stake));
+    function ridisegna(){var y=window.scrollY;disegna();window.scrollTo(0,y);}
+    p.righe.forEach(function(r,i){
+      var riga=el("div",{"class":"bc-row"},[el("strong",{text:r.nome})]);
+      if(r.fisso) riga.appendChild(el("span",{"class":"bc-fixed",text:" · Finale · "+r.fisso}));
+      else riga.appendChild(el("div",{"class":"bc-opts"},r.opzioni.map(function(v){
+        return el("button",{text:v,"aria-pressed":p.scelte[i]===v?"true":"false",onclick:function(){
+          p.scelte[i]=p.scelte[i]===v?"":v;p.manuale="";ridisegna();
+        }});
+      })));
+      box.appendChild(riga);
+    });
+    var automatico=rientroBC(p,p.scelte);
+    var risultato=el("div",{"class":"bc-result","aria-live":"polite"});
+    function aggiorna(){
+      var n=p.manuale.trim(), valore=n?(/^\d{1,8}([.,]\d{1,2})?$/.test(n)?Number(n.replace(",",".")):null):automatico;
+      risultato.textContent=valore==null?"Stima non disponibile": "Rientro "+euro(valore)+" · Netto "+segnato(base+valore);
+    }
+    box.appendChild(el("p",{"class":"bc-hint",text:p.sistema&&!p.integrale?"Sistema con colonne non verificabili. Inserisci il rientro dello scenario a mano.": "Scegli tutti gli esiti. Quote registrate. Rimborso automatico solo sul pari DNB in singola. Bonus registrato "+euro(p.bonus)+"."}));
+    box.appendChild(el("label",{text:"Rientro lordo ipotetico, bonus incluso (€)"},[
+      el("input",{inputmode:"decimal",placeholder:"Facoltativo · sostituisce la stima",value:p.manuale,oninput:function(){p.manuale=this.value;aggiorna();}})
+    ]));
+    aggiorna();box.appendChild(risultato);
+    if(!p.manuale && p.integrale && automatico!==null){
+      p.righe.forEach(function(r,i){
+        if(!r.fisso && !r.rimborso && r.coperti.length>1) r.coperti.forEach(function(v){
+          if(v===p.scelte[i]) return;
+          var alt=p.scelte.slice();alt[i]=v;
+          var n=rientroBC(p,alt);
+          if(n!=null) box.appendChild(voce(r.nome+" · "+v,base+n));
+        });
+      });
+    }
+    box.appendChild(voce("Se perdi la schedina",base));
+    box.appendChild(el("button",{"class":"bc-open",text:"Ripristina",onclick:function(){
+      p.scelte=p.righe.map(function(r){return r.fisso||"";});p.manuale="";ridisegna();
+    }}));
+    return box;
+  }
+  function calendarioBC(chiuse){
+    var mesi=Array.from(new Set(chiuse.map(function(g){return String(g.data).slice(0,7);}).filter(function(d){return /^\d{4}-\d\d$/.test(d);}))).sort();
+    if(!mesi.length) return null;
+    var mese=mesi.indexOf(S.meseCalendario)>=0?S.meseCalendario:mesi[mesi.length-1];
+    var dati=chiuse.filter(function(g){return g.data.slice(0,7)===mese;});
+    var blocco=el("section",{"class":"bc-panel"});
+    var indice=mesi.indexOf(mese);
+    function freccia(i){
+      return el("button",{text:i<0?"‹":"›","aria-label":i<0?"Mese precedente":"Mese successivo",disabled:!mesi[indice+i],onclick:function(){
+        S.meseCalendario=mesi[indice+i];disegna();
+      }});
+    }
+    var data=new Date(mese+"-01T12:00:00");
+    blocco.appendChild(el("div",{"class":"bc-between bc-month"},[freccia(-1),el("strong",{text:data.toLocaleDateString("it-IT",{month:"long",year:"numeric"})}),freccia(1)]));
+    var r=riassumi(dati);
+    blocco.appendChild(el("p",{"class":"bc-hint",text:r.n+" chiuse · "+segnato(r.profitto)+" · ROI "+r.roi.toFixed(1)+"% · esclusi Codici"}));
+    var griglia=el("div",{"class":"bc-grid"},["Lu","Ma","Me","Gi","Ve","Sa","Do"].map(function(v){return el("small",{text:v});}));
+    var dettaglio=el("p",{"class":"bc-hint","aria-live":"polite",text:"Tocca un giorno per leggere il netto."});
+    var giorni=new Date(data.getFullYear(),data.getMonth()+1,0).getDate();
+    for(var j=0;j<(data.getDay()+6)%7;j++) griglia.appendChild(el("span"));
+    for(let i=1;i<=giorni;i++){
+      let record=riassumi(dati.filter(function(g){return Number(g.data.slice(-2))===i;}));
+      let label=i+" · "+record.n+" chiuse · "+segnato(record.profitto);
+      griglia.appendChild(el("button",{text:String(i),disabled:!record.n,"aria-label":label,
+        "class":record.profitto>0?"bc-green":record.profitto<0?"bc-red":"",
+        onclick:function(){dettaglio.textContent=label;}}));
+    }
+    blocco.appendChild(griglia);blocco.appendChild(dettaglio);
+    return blocco;
+  }
+  function esploraBC(serie){
+    var fine=serie.length-1;
+    var lettura=el("output",{text:breve(serie[fine].data)+" · "+segnato(serie[fine].valore)});
+    return el("div",{"class":"bc-explore"},[el("input",{type:"range",min:"0",max:String(fine),value:String(fine),
+      "aria-label":"Scorri i risultati cumulati per giornata",oninput:function(){
+        var x=serie[Number(this.value)];lettura.textContent=breve(x.data)+" · "+segnato(x.valore);
+      }}),lettura]);
+  }
+  function temaBC(){
+    var nero=false;
+    try{nero=localStorage.getItem("bc-oled")==="1";}catch(_){}
+    function applica(){
+      if(document.documentElement) document.documentElement.setAttribute("data-oled",nero?"1":"0");
+    }
+    applica();
+    return el("button",{"class":"bc-open","aria-pressed":String(nero),text:nero?"OLED attivo · Torna al blu":"Attiva nero OLED",onclick:function(){
+      nero=!nero;applica();
+      try{localStorage.setItem("bc-oled",nero?"1":"0");}catch(_){}
+      this.setAttribute("aria-pressed",String(nero));this.textContent=nero?"OLED attivo · Torna al blu":"Attiva nero OLED";
+    }});
+  }
+
   function tabellone(schedine){
     var area=el("section",{"aria-label":"Partite in diretta"});
     var pista=el("div",{"class":"bc-track"}), ids=[];
@@ -2196,8 +2458,12 @@ header.bc-head-live{display:block;padding:0 10px;border:0}
         pista.appendChild(el("article",{"class":"bc-slide"},[
           el("div",{"class":"bc-title",text:etichettaLive(s).testo}),
           el("span",{"class":"bc-clock",text:minuto}),
-          el("div",{"class":"bc-score"},[scudo(nomi[0]),el("strong",{text:String(g.punteggio||"–").replace(/^(\d+)-(\d+)$/,"$1 – $2")}),scudo(nomi[1])]),
-          el("span",{"class":"bc-market",text:g.mercato||"–"})
+          el("div",{"class":"bc-score"},[scudo(nomi[0]),el("strong",{"class":cambioBC(g),text:String(g.punteggio||"–").replace(/^(\d+)-(\d+)$/,"$1 – $2")}),scudo(nomi[1])]),
+          tempoBC(g),
+          el("div",{"class":"bc-clue"},[
+            el("b",{text:(g.mercato||"–")+" · "+statoGrafico(g.stato)[0]}),
+            el("div",{text:indizioBC(g,nomi)})
+          ])
         ]));
       });
     });
@@ -2224,6 +2490,7 @@ header.bc-head-live{display:block;padding:0 10px;border:0}
   }
 
   function disegna(){
+    if(S.vista!=="live") provaBC=null;
     var c = conti();
     var a = andamento(c.chiuse);
     var app = document.getElementById("app");
@@ -2251,7 +2518,7 @@ header.bc-head-live{display:block;padding:0 10px;border:0}
             "onclick":function(){ S.vista=v[0]; disegna(); window.scrollTo(0,0); }});
         }));
     app.appendChild(el("header",{"class":live?"bc-head-live":codiciInTesta?"due-book":"un-book"},[
-      el("div",{"class":"bc-brand"},[el("b",{"aria-hidden":"true",text:"BC"}),el("span",{text:"BET CORE"}),live?linkTesta:el("small",{text:"v"+VERSIONE})]),
+      el("div",{"class":"bc-brand"},[el("img",{src:"./icon-192.png",alt:""}),el("span",{text:"BET CORE"}),live?linkTesta:el("small",{text:"v"+VERSIONE})]),
       live ? null : bookTesta(codiciInTesta?"Sportium":"Cassa",c,"book-sx"),
       !live && codiciInTesta ? bookTesta("Sportbet",ccTesta,"book-dx") : null,
       S.vista==="registro" ? sintesiOggi() : live && S.liveTab!=="oggi" ? sintesiOggi(realeTot) : null,
@@ -2280,7 +2547,7 @@ header.bc-head-live{display:block;padding:0 10px;border:0}
       nav.appendChild(el("button",{
         "class": (S.vista===v[0] ? "on" : "")+(v[0]==="nuova" ? " nav-nuova" : ""),
         "text":v[1],"data-vista":v[0],
-        "onclick": function(){ S.vista=v[0]; disegna(); window.scrollTo(0,0); if(v[0]==="live") liveSeVecchio(20000); if(v[0]==="registro" && CLOUD.user) liveSeVecchio(300000); }
+        "onclick": function(){ provaBC=null; S.vista=v[0]; disegna(); window.scrollTo(0,0); if(v[0]==="live") liveSeVecchio(20000); if(v[0]==="registro" && CLOUD.user) liveSeVecchio(300000); }
       }));
     });
     app.appendChild(nav);
@@ -2623,7 +2890,7 @@ header.bc-head-live{display:block;padding:0 10px;border:0}
       await leggiMuti();
     }catch(e){ LIVE.errore="Live non aggiornato: "+(e.message||String(e)); }
     LIVE.caricando=false;
-    if(S.vista==="live"){ var y=window.scrollY; disegna(); window.scrollTo(0,y); }
+    if(S.vista==="live" && !provaBC){ var y=window.scrollY; disegna(); window.scrollTo(0,y); }
   }
   function liveSeVecchio(ms){ if(Date.now()-LIVE.ultimo>ms) caricaLive(); }
   // Campanella (v4.69, 28/11/2026, idea di Carmine): sulle partite che non
@@ -2904,6 +3171,10 @@ header.bc-head-live{display:block;padding:0 10px;border:0}
 
   function vistaLive(){
     var pag=el("div",{"class":"pag bc-live"});
+    if(provaBC){
+      pag.appendChild(vistaProvaBC(provaBC));
+      return pag;
+    }
     // Due schede nel Live (v4.74, 12/12/2026): le schedine aperte e le
     // giocate del metodo ancora da giocare oggi, per fascia oraria.
     var schede=el("div",{"class":"filtri"});
@@ -2980,6 +3251,11 @@ header.bc-head-live{display:block;padding:0 10px;border:0}
           campanellaGamba(s,g)
         ]));
       });
+      if(locale && locale.esito==="aperta" && rigaRealeCore(locale) && s.gambe.length){
+        box.appendChild(el("button",{"class":"bc-open",text:"Simula risultato  →",onclick:function(){
+          provaBC=creaProvaBC(s,locale);disegna();window.scrollTo(0,0);
+        }}));
+      }
       pag.appendChild(box);
     });
     if(senza.length){
@@ -4284,6 +4560,7 @@ header.bc-head-live{display:block;padding:0 10px;border:0}
 
   function vistaDati(){
     var pag=el("div",{"class":"pag"});
+    pag.appendChild(temaBC());
     pag.appendChild(el("div",{"class":"scheda"},[
       el("div",{"class":"scheda-top"},[el("span",{"class":"serif scheda-nome","text":"Backup e trasferimento dati"})]),
       el("div",{"style":{padding:"16px"}},[
@@ -4656,6 +4933,8 @@ header.bc-head-live{display:block;padding:0 10px;border:0}
     // A confronto (v4.60, 15/11/2026): le origini in una tabella sola, con
     // quanto manca alle 20 giocate sotto cui i numeri sono indicativi. Il
     // dettaglio di ciascuna si apre toccando la riga.
+    var calendario=calendarioBC(chiuse);
+    if(calendario) pag.appendChild(calendario);
     var confronto = [];
     var tabella = el("div",{"class":"confronto","style":{display:"none"}});
     pag.appendChild(tabella);
@@ -4783,6 +5062,7 @@ header.bc-head-live{display:block;padding:0 10px;border:0}
       tabella.appendChild(el("div",{"class":"confronto-testa"},[
         el("span",{"text":"Origine"}),el("span",{"text":"Gioc."}),el("span",{"text":"Vinte"}),el("span",{"text":"ROI"}),el("span",{"text":"Risultato"})
       ]));
+      confronto.sort(function(a,b){return Number(!!b.r.n)-Number(!!a.r.n) || b.r.roi-a.r.roi;});
       confronto.forEach(function(x){
         var r=x.r, n=r.n, aperta=String(S.rendAperta||"")===x.id;
         var colore = !n ? "#8C9BA8" : r.profitto>=0 ? "#4FB286" : "#D4635F";
@@ -4928,6 +5208,7 @@ header.bc-head-live{display:block;padding:0 10px;border:0}
 
   try{
     carica();
+    temaBC();
     vistaDaIndirizzo();
     disegna();
     void initCloud();

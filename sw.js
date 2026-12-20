@@ -1,5 +1,5 @@
-const CACHE='bet-core-v4-84-stadio';
-const ASSETS=['./','./index.html','./stadium.webp','./market-taxonomy.js?v=20261021a','./market-metrics.js?v=20261021a','./sync-merge.js?v=20261021a','./receipt-parser.js?v=20261021a','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const CACHE='bet-core-v4-85-live';
+const ASSETS=['./','./index.html','./stadium.webp','./market-taxonomy.js?v=20261021a','./market-metrics.js?v=20261021a','./sync-merge.js?v=20261021a','./receipt-parser.js?v=20261021a','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-192.png?v=485','./icon-512.png?v=485'];
 
 // Aggiornamento (v4.58, 07/11/2026). Prima la versione nuova prendeva il
 // posto della vecchia da sola, mentre l'app era aperta, e la pagina restava
@@ -18,7 +18,7 @@ self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise
 // cache HTTP del browser (GitHub Pages la tiene 10 minuti): altrimenti, dopo
 // l'aggiornamento, poteva tornare per un po' l'index.html vecchio.
 self.addEventListener('fetch',e=>{
-  if(e.request.method!=='GET') return;
+  if(e.request.method!=='GET' || e.request.cache==='no-store' && new URL(e.request.url).hostname==='site.api.espn.com') return;
   const stesso=new URL(e.request.url).origin===self.location.origin;
   const rete=stesso ? fetch(e.request.url,{cache:'no-cache',credentials:'same-origin'}) : fetch(e.request);
   e.respondWith(rete.then(r=>{
@@ -35,6 +35,7 @@ self.addEventListener('push',e=>{
   const titolo=d.titolo||'BET Core';
   e.waitUntil(self.registration.showNotification(titolo,{
     body:d.testo||'',
+    ...(/^gol-/.test(d.tag||'') ? {actions:[{action:'live',title:'Apri Live'}]} : {}),
     icon:'./icon-192.png',
     badge:'./icon-192.png',
     tag:d.tag||undefined,
@@ -44,7 +45,8 @@ self.addEventListener('push',e=>{
 });
 self.addEventListener('notificationclick',e=>{
   e.notification.close();
-  const url=new URL((e.notification.data&&e.notification.data.url)||'./index.html',self.registration.scope).href;
+  const target=e.action==='live'?'./index.html?vista=live':(e.notification.data&&e.notification.data.url)||'./index.html';
+  const url=new URL(target,self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(lista=>{
     for(const c of lista){ if(c.url.startsWith(self.registration.scope)&&'focus' in c){ c.postMessage({tipo:'apri',url}); return c.focus(); } }
     return self.clients.openWindow(url);
