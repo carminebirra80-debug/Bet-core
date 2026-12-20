@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041124">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.92</title>
+<title>Registro BET Core v4.93</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
@@ -783,6 +783,26 @@ html[data-oled="1"] .home488 details{background:black}
 .azioni491 button{margin:0;padding:10px;font-size:14px;border-radius:10px}
 .azioni491 button:only-child{grid-column:1/-1}
 .azioni491 button:disabled{opacity:1;color:var(--tenue2);background:var(--bordo2)}
+/* Guida condivisa fra Guida e Pronostici odierni */
+.metodo493{margin:0 0 24px;border:1px solid var(--bordo);border-radius:16px;background:var(--campo);overflow:hidden}
+.metodo493 .metodo-intro{padding:16px 15px 0}
+.metodo493 .metodo-intro>span{display:block;color:var(--tenue2);font-size:11px;font-weight:700;letter-spacing:.08em;margin-bottom:7px}
+.metodo493 .guida-tit{margin-bottom:8px;line-height:1.15}
+.metodo493 p{margin:0 0 12px;color:var(--tenue2);font-size:14px;line-height:1.55}
+.metodo493 details{border-top:1px solid var(--bordo);padding:0 15px}
+.metodo493 summary,.prono490 .leggi493>summary{display:flex;align-items:center;gap:11px;min-height:50px;cursor:pointer;list-style:none;padding:12px 0;line-height:1.35;font-size:15px}
+.metodo493 summary::-webkit-details-marker,.leggi493>summary::-webkit-details-marker{display:none}
+.metodo493 summary:focus-visible,.leggi493>summary:focus-visible{outline:2px solid var(--oro);outline-offset:-2px}
+.metodo493 summary span{color:var(--oro);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.metodo493 summary::after,.leggi493>summary::after{content:"";flex:none;width:7px;height:7px;margin:0 4px 4px auto;transform:rotate(45deg);border:solid var(--oro);border-width:0 2px 2px 0}
+.metodo493 details[open] summary::after,.leggi493[open]>summary::after{transform:rotate(225deg);margin:4px 4px 0 auto}
+.metodo493 details[open] summary strong,.leggi493>summary{color:var(--oro)}
+.soglia493{background:var(--sfondo);border-radius:12px;padding:6px 12px;margin:0 0 12px}
+.soglia493 div{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:14px;padding:6px 0}
+.soglia493 div+div{border-top:1px solid var(--bordo2)}
+.soglia493 dd{margin:0;font-variant-numeric:tabular-nums;font-weight:700}
+.prono490 .leggi493>summary{font-size:14px;font-weight:700;min-height:44px;padding:9px 2px}
+.leggi493 .metodo493{margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -854,7 +874,7 @@ html[data-oled="1"] .home488 details{background:black}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.92";
+  var VERSIONE = "4.93";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -3715,6 +3735,7 @@ html[data-oled="1"] .home488 details{background:black}
   }
   function sezionePronostici(){
     var box=el("section",{"class":"prono490","aria-label":"Pronostici odierni"});
+    box.appendChild(guidaAnalisi(true));
     function stato(t){box.appendChild(el("p",{role:"status",text:t}));}
     if(!DB || !CLOUD.user){
       stato("Accedi al cloud da Dati per leggere il PDF di Garmin Bet.");
@@ -3877,9 +3898,69 @@ html[data-oled="1"] .home488 details{background:black}
     return pag;
   }
 
+  // La stessa spiegazione è consultabile anche senza sessione cloud o PDF.
+  // Questa sezione descrive il protocollo, senza eseguire analisi o salvare dati.
+  function guidaAnalisi(compatta){
+    var capitoli=[
+      ["Come leggere il listone",
+        "Prima di leggere le percentuali, controlla la data del PDF e quali gare e mercati sono entrati nella classifica. Una partita può avere più stime in tabella anche se la graduatoria ne usa solo alcune.",
+        "Nell’analisi del 20 dicembre 2026 la tabella riportava anche 1X2 e GG. Per ordinare le gare è stata usata solo la percentuale più alta tra Over e Under 2,5 di ogni partita. Il primo posto vale quindi per quel confronto.",
+        "1 indica la vittoria di casa, X il pareggio e 2 la vittoria ospite. GG significa che segnano entrambe, NG che almeno una resta a zero. Over 2,5 richiede almeno 3 gol totali, Under 2,5 al massimo 2. Sul 2–0 escono Under e NG, sul 2–1 Over e GG."],
+      ["Quali dati entrano nell’analisi",
+        "Si identificano gara, campionato, campo e orario. Per le stime si usano i risultati già disponibili al momento indicato nel report. Se lo storico è troppo breve o le squadre sono ambigue, la gara può essere esclusa.",
+        "Si controllano anche assenze, portiere, riposo e formazioni. Una notizia incerta va segnalata. N/D indica un dato non disponibile e non equivale a zero."],
+      ["Come si stimano le probabilità",
+        "Elo aggiorna la forza delle squadre dopo ogni risultato, tenendo conto dell’avversario e del fattore campo. Stima le probabilità di 1, X e 2.",
+        "Dixon-Coles stima i possibili punteggi usando attacco, difesa, fattore campo e risultati recenti. Corregge in particolare i punteggi bassi. Sommando i punteggi con almeno tre gol si ottiene la stima dell’Over 2,5.",
+        "Se disponibili per tutte le gare del campione, i gol attesi (xG) permettono un calcolo separato sulla qualità delle occasioni. Se i modelli divergono, il disaccordo segnala incertezza. Fare la media può nasconderla."],
+      ["Probabilità, quota e soglia",
+        "Prima si fissano le stime, poi si confrontano le quote dello stesso mercato. Una quota indicativa può differire da quella disponibile su Sportium. Per confrontare i bookmaker si toglie il margine da ciascun mercato completo.",
+        "Per un esito senza rimborso, la quota equa è 1 diviso la probabilità stimata. La soglia di pareggio è 1 diviso la quota offerta. Indica quante volte dovrebbe verificarsi l’esito per andare in pari nel lungo periodo.",
+        "Esempio dal report del 20 dicembre 2026"],
+      ["Quali controlli possono cambiare il giudizio",
+        "Quando è previsto il confronto con altre fonti, si distinguono i pronostici identici da quelli soltanto compatibili. Per esempio, una previsione 1X + GG richiede anche che la squadra di casa non perda. Un parere mancante non è un voto contrario.",
+        "Il controllo T−60 avviene circa un’ora prima del calcio d’inizio. A T−25, quando previsto, si ricontrollano formazioni, assenze e quota. Per sapere quali verifiche sono state fatte, guarda gli orari riportati nell’analisi."],
+      ["Sistema, raddoppio e PASS",
+        "Nel sistema una fissa deve riuscire in ogni colonna. Una doppia copre due esiti della stessa gara su colonne diverse. Con tre fisse e una doppia ci sono due colonne. Se salta una fissa, perdono entrambe.",
+        "Il raddoppio è una simulazione separata con uno o due eventi e una quota totale vicina a 2. Se una partita compare anche nel sistema, un solo risultato può compromettere entrambi.",
+        "PASS indica che mancano i requisiti per una proposta ufficiale. Possono mancare dati, verifiche, un prezzo affidabile o un vantaggio che resista a una stima più prudente. Anche una gara in cima alla lista può ricevere PASS.",
+        "SHADOW indica una simulazione senza denaro impegnato. La versione 5.0 è sperimentale e resta separata dalle regole ufficiali di BET CORE."],
+      ["Come si valuta il metodo nel tempo",
+        "Dopo le partite si confrontano gli esiti con le stime fissate prima del calcio d’inizio. Se il modello è ben calibrato, su molte gare stimate intorno al 70% l’esito dovrebbe verificarsi circa 7 volte su 10.",
+        "Una singola vincita o perdita dice poco sull’affidabilità del modello. Il Rendimento di Garmin Bet 2027 riguarda le giocate registrate con quell’origine. Le simulazioni e le gare soltanto osservate si valutano separatamente."]
+    ];
+    var corpo=el("section",{"class":"metodo493","aria-label":"Metodo di analisi Garmin Bet 5.0"},[
+      el("div",{"class":"metodo-intro"},[
+        el("span",{text:"GARMIN BET 5.0  ·  SPERIMENTALE"}),
+        el("h2",{"class":"guida-tit",text:"Come leggere le analisi"}),
+        el("p",{text:"La percentuale stima quanto è probabile un esito. Il verdetto tiene conto anche della quota e dei dati disponibili. Per questo puoi trovare una stima alta accanto a PASS."})
+      ])
+    ]);
+    capitoli.forEach(function(c,i){
+      var voce=el("details",null,[el("summary",null,[
+        el("span",{"aria-hidden":"true",text:String(i+1).padStart(2,"0")}),
+        el("strong",{text:c[0]})
+      ])]);
+      c.slice(1).forEach(function(t){voce.appendChild(el("p",{text:t}));});
+      if(i===3){
+        voce.appendChild(el("dl",{"class":"soglia493"},[
+          ["Over 2,5","75,4%"],["Quota equa","1,33"],["Quota indicativa","1,35"],["Soglia di pareggio","74,1%"]
+        ].map(function(x){return el("div",null,[el("dt",{text:x[0]}),el("dd",{text:x[1]})]);})));
+        voce.appendChild(el("p",{text:"Lo scarto è di appena 1,3 punti percentuali. Basta che il modello sovrastimi la probabilità di 2 punti perché la stima scenda al 73,4%, sotto la soglia. Il report ha indicato PASS."}));
+      }
+      corpo.appendChild(voce);
+    });
+    if(!compatta) return corpo;
+    return el("details",{"class":"leggi493"},[
+      el("summary",{text:"Come leggere le analisi"}),corpo
+    ]);
+  }
+
   function vistaGuida(){
     return el("div",{"class":"pag"},[
-      el("p",{"class":"guida-intro","text":"Registra ogni schedina una sola volta: i campi guidati alimentano cassa, archivio Supabase e debrief giornaliero."}),
+      guidaAnalisi(false),
+      el("h2",{"class":"guida-tit",text:"Usare il registro"}),
+      el("p",{"class":"guida-intro",text:"Registra ogni schedina una sola volta. I dati servono per la cassa, l’archivio e il riepilogo della giornata."}),
       el("div",{"class":"guida-sez"},[
         el("h2",{"class":"guida-tit","text":"Origine"}),
         el("p",{"class":"guida-p","text":"Ogni giocata dice da dove arriva. Veggente: dalle analisi del Veggente. Libera: quando la spingi tu. BET CORE 2027: il progetto BET CORE rivisitato, su Sportium. Muse 2027: le giocate nate con Muse. Garmin Bet 2027: le giocate di Garmin, con rendimento separato. Le vecchie giocate BET Core e OKP restano in Tutte e nel Rendimento come storico. Il Rendimento le tiene separate. Dopo lo screenshot l'app cerca la proposta del Veggente con le stesse partite e chiede conferma: collegata, la proposta risulta giocata nel registro del Veggente."})
