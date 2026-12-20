@@ -149,13 +149,19 @@
   // "vo25" in OCR. Una linea da sola non identifica il segno né la quota.
   function selezioneSportium(righe,totale){
     var testo=compatta(righe.join(" ")).toUpperCase().replace(/^[^A-Z0-9]+/,"");
+    // Il separatore verticale può comparire anche fra linea e segno.
+    // Accetta gli artefatti OCR intorno alla quota solo dopo OVER/UNDER.
+    var gol=testo.match(/^(?:[UV][\/\\]?[O0]|WO)\s*(\d{1,2})\s*[.,]?\s*([05])[\s|!()[\]IL]*(OVER|UNDER)[\s|!()[\]IL]*(\d{1,3}[.,]\d{2,3})?[\s|!()[\].,]*$/);
+    if(gol){
+      var quotaGol=numeroQuota(gol[4]);
+      return {mercato:(gol[3]==="OVER"?"Over ":"Under ")+Number(gol[1])+"."+gol[2],quota:quotaGol>1?quotaGol:null};
+    }
     var prezzo=testo.match(/(?:[|!\[\]]\s*|\s+)(\d{1,3}[.,]\d{2,3})[.,\s|]*$/);
     var q=prezzo?numeroQuota(prezzo[1]):null;
     var base=prezzo?testo.slice(0,prezzo.index).trim():testo;
-    var linea=base.match(/^(?:[UV][\/\\]?[O0]|WO|U\/0)\s*(\d{1,2})\s*[.,]?\s*([05])\s+(OVER|UNDER)$/);
-    var mercato=linea ? (linea[3]==="OVER"?"Over ":"Under ")+Number(linea[1])+"."+linea[2] : pulisciMercato(righe,totale);
-    if(!linea && /^(?:[UV][\/\\]?[O0]|WO)\s*\d/.test(testo) && !/\b(?:OVER|UNDER)\b/.test(testo)) mercato="";
-    return {mercato:mercato,quota:q>1 && (linea || /[|!\[\]]/.test(prezzo[0]) || /\d[.,]\d\s+(OVER|UNDER)\b/.test(base)) ? q : null};
+    var mercato=pulisciMercato(righe,totale);
+    if(/^(?:[UV][\/\\]?[O0]|WO)\s*\d/.test(testo) && !/\b(?:OVER|UNDER)\b/.test(testo)) mercato="";
+    return {mercato:mercato,quota:q>1 && (/[|!\[\]]/.test(prezzo[0]) || /\d[.,]\d\s+(OVER|UNDER)\b/.test(base)) ? q : null};
   }
 
   function parseSportium(testo){

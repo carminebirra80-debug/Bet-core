@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041124">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.91</title>
+<title>Registro BET Core v4.92</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
@@ -769,6 +769,9 @@ html[data-oled="1"] .home488 details{background:black}
 .bozza491 p.warn491,.gara491 b{color:var(--oro)}
 .gara491{border-top:1px solid var(--bordo);padding:9px 0;font-size:14px}
 .gara491 span{margin:3px 0 0;color:var(--testo)}
+.gara491 input{width:76px;flex:none;min-height:44px;border-radius:10px;padding:8px 4px;color:var(--oro);font-size:16px;text-align:center;font-weight:700}
+.gara491 input[aria-invalid=true]{border-color:var(--oro)}
+.bozza491 .warn491:empty{display:none}
 .cifre491,.scelte491,.azioni491{display:grid;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 12px}
 .cifre491{background:var(--campo);border-radius:10px;text-align:center;padding:10px 3px;font-variant-numeric:tabular-nums}
 .cifre491 span{margin:0 0 4px}
@@ -779,15 +782,15 @@ html[data-oled="1"] .home488 details{background:black}
 .azioni491{grid-template-columns:auto 1fr;margin:0}
 .azioni491 button{margin:0;padding:10px;font-size:14px;border-radius:10px}
 .azioni491 button:only-child{grid-column:1/-1}
-.azioni491 button:disabled{opacity:.5}
+.azioni491 button:disabled{opacity:1;color:var(--tenue2);background:var(--bordo2)}
 </style>
 </head>
 <body>
 <div id="app"><div class="bc-start"><img src="./icon-192.png" alt="BET CORE"></div></div>
-<script src="./market-taxonomy.js?v=20261220a"></script>
-<script src="./market-metrics.js?v=20261220a"></script>
-<script src="./sync-merge.js?v=20261220a"></script>
-<script src="./receipt-parser.js?v=20261220a"></script>
+<script src="./market-taxonomy.js?v=20261220b"></script>
+<script src="./market-metrics.js?v=20261220b"></script>
+<script src="./sync-merge.js?v=20261220b"></script>
+<script src="./receipt-parser.js?v=20261220b"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4"></script>
 
 <script>
@@ -851,7 +854,7 @@ html[data-oled="1"] .home488 details{background:black}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.91";
+  var VERSIONE = "4.92";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -3576,7 +3579,7 @@ html[data-oled="1"] .home488 details{background:black}
     if(r.eventi.length===1 && r.eventi[0].quota && Math.abs(r.eventi[0].quota-r.quota)>.00501) return "Quota totale diversa dalla singola selezione. Verifica la schedina.";
     var prodotto=r.quota;
     if(r.eventi.length>1){
-      if(r.eventi.some(function(x){return !(x.quota>1);})) return "Controlla le quote delle singole partite in Modifica.";
+      if(r.eventi.some(function(x){return !(x.quota>1);})) return "Inserisci le quote mancanti accanto alle partite.";
       prodotto=r.eventi.reduce(function(p,x){return p*x.quota;},1);
       if(Math.abs(prodotto-r.quota)>.00501) return "Le quote delle partite non corrispondono alla quota totale.";
     }
@@ -3626,14 +3629,26 @@ html[data-oled="1"] .home488 details{background:black}
       if(!b.errore) box.appendChild(el("div",{"class":"ricevuta-progresso"},[el("span",{style:{width:b.progresso+"%"}})]));
       return box;
     }
-    var esistente=trovaGiocataRicevuta(r), problema=verificaLive(r);
+    var esistente=trovaGiocataRicevuta(r);
     var giorno=r.data?r.data.split("-").reverse().join("/"):"Data da verificare";
     box.appendChild(el("p",{text:r.bookmaker+" · "+giorno+" "+(r.orarioIngresso||"").slice(11,16)+" · "+(r.eventi.length>1?"Multipla":"Singola")}));
     function prezzo(n){return n>1?String(n.toFixed(2)).replace(".",","):"—";}
     r.eventi.forEach(function(x){
+      var quota=el("b",{text:prezzo(r.eventi.length===1?r.quota:x.quota)});
+      if(!esistente && r.eventi.length>1){
+        quota=el("input",{type:"text",inputmode:"decimal",autocomplete:"off",placeholder:"Quota",maxlength:"7",
+          "aria-label":"Quota "+x.evento,"aria-invalid":String(!(x.quota>1)),
+          value:x.quota>1?x.quota.toFixed(Number(x.quota.toFixed(2))!==x.quota?3:2).replace(".",","):"",
+          oninput:function(){
+            var valore=this.value.trim().replace(",",".");
+            x.quota=/^\d{1,3}(?:\.\d{1,3})?$/.test(valore) && Number(valore)>1?Number(valore):null;
+            this.setAttribute("aria-invalid",String(!x.quota));
+            aggiornaConferma();
+          }});
+      }
       box.appendChild(el("div",{"class":"line488 gara491"},[
         el("div",null,[el("strong",{text:x.evento}),el("span",{text:x.mercato||"Mercato da verificare"})]),
-        el("b",{text:prezzo(r.eventi.length===1?r.quota:x.quota)})]));
+        quota]));
     });
     box.appendChild(el("div",{"class":"cifre491"},[
       ["Puntata",r.stake?euro(r.stake):"—"],["Quota",prezzo(r.quota)],["Se vince",r.vincitaPotenziale?euro(r.vincitaPotenziale):"—"]
@@ -3644,17 +3659,24 @@ html[data-oled="1"] .home488 details{background:black}
       box.appendChild(el("button",{"class":"secondario",text:"Apri Registro",onclick:function(){bozzaLive=null;S.vista="registro";disegna();window.scrollTo(0,0);}}));
       return box;
     }
-    var conferma=el("button",{"class":"principale",text:"Conferma e registra",disabled:!b.origine || registroBC.privato,
+    var avviso=el("p",{"class":"warn491",role:"status"});
+    var conferma=el("button",{"class":"principale",text:"Conferma e registra",
       onclick:function(){usaBozzaLive(b,false);}});
+    function aggiornaConferma(){
+      var problema=verificaLive(r);
+      avviso.textContent=problema || (!b.origine?"Scegli l’origine della giocata per confermare.":"");
+      conferma.disabled=!!problema || !b.origine || registroBC.privato;
+    }
     var origine=selectGuidato([["","Scegli origine"]].concat(ORIGINI.map(function(o){return [o.id,o.nome];})),b.origine,
-      function(v){b.origine=v;conferma.disabled=!v || registroBC.privato;});
+      function(v){b.origine=v;aggiornaConferma();});
     origine.setAttribute("aria-label","Origine della giocata");
     var quando=selectGuidato([["PRE","Pre-partita"],["LIVE","In diretta"]],b.quando,function(v){b.quando=v;});
     quando.setAttribute("aria-label","Quando hai giocato");
     box.appendChild(el("div",{"class":"scelte491"},[origine,quando]));
     if(registroBC.privato) box.appendChild(el("div",{"class":"line488"},[el("p",{text:"Mostra gli importi per confermare."}),occhioBC()]));
-    if(problema) box.appendChild(el("p",{"class":"warn491",role:"alert",text:problema}));
-    box.appendChild(el("div",{"class":"azioni491"},[el("button",{"class":"secondario",text:"Modifica",onclick:function(){usaBozzaLive(b,true);}}),problema?null:conferma]));
+    aggiornaConferma();
+    box.appendChild(avviso);
+    box.appendChild(el("div",{"class":"azioni491"},[el("button",{"class":"secondario",text:"Modifica",onclick:function(){usaBozzaLive(b,true);}}),conferma]));
     return box;
   }
 
