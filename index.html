@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041124">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.93</title>
+<title>Registro BET Core v4.94</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
@@ -807,10 +807,10 @@ html[data-oled="1"] .home488 details{background:black}
 </head>
 <body>
 <div id="app"><div class="bc-start"><img src="./icon-192.png" alt="BET CORE"></div></div>
-<script src="./market-taxonomy.js?v=20261220b"></script>
-<script src="./market-metrics.js?v=20261220b"></script>
-<script src="./sync-merge.js?v=20261220b"></script>
-<script src="./receipt-parser.js?v=20261220b"></script>
+<script src="./market-taxonomy.js?v=20261220c"></script>
+<script src="./market-metrics.js?v=20261220c"></script>
+<script src="./sync-merge.js?v=20261220c"></script>
+<script src="./receipt-parser.js?v=20261220c"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4"></script>
 
 <script>
@@ -874,7 +874,7 @@ html[data-oled="1"] .home488 details{background:black}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.93";
+  var VERSIONE = "4.94";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -1269,7 +1269,7 @@ html[data-oled="1"] .home488 details{background:black}
     return canvas;
   }
 
-  async function creaRicevutaAltoContrasto(file){
+  async function creaRicevutaAltoContrasto(file,badge){
     var sorgente=await caricaSorgenteRicevuta(file);
     var w=sorgente.width||sorgente.naturalWidth,h=sorgente.height||sorgente.naturalHeight;
     var scala=Math.min(1.5,2600/Math.max(w,h));
@@ -1281,6 +1281,12 @@ html[data-oled="1"] .home488 details{background:black}
     var immagine=ctx.getImageData(0,0,canvas.width,canvas.height),px=immagine.data;
     var scura=luminositaMedia(px)<110;
     for(var i=0;i<px.length;i+=4){
+      // Il canale verde separa le cifre bianche dal rosso dei badge Sportium.
+      if(badge && scura){
+        var grigio=Math.round(Math.max(0,Math.min(255,(209-px[i+1])/0.55)));
+        px[i]=px[i+1]=px[i+2]=grigio;px[i+3]=255;
+        continue;
+      }
       var luce=px[i]*.299+px[i+1]*.587+px[i+2]*.114;
       var v=(luce>=89)!==scura?255:0; px[i]=v;px[i+1]=v;px[i+2]=v;px[i+3]=255;
     }
@@ -1342,6 +1348,23 @@ html[data-oled="1"] .home488 details{background:black}
         var letturaContrasto=await worker.recognize(contrasto);
         var alternativa=leggiTestoRicevuta(letturaContrasto&&letturaContrasto.data?letturaContrasto.data.text:"");
         if(punteggioRicevuta(alternativa)>punteggioRicevuta(risultato)) risultato=alternativa;
+      }
+      if(risultato.bookmaker==="Sportium" && !risultato.sistema &&
+         risultato.eventi.some(function(x){return !x.quota || !x.mercato;})){
+        faseLettura="Lettura dei segni e delle quote Sportium";
+        ultimo=-1;avanza(1,faseLettura);
+        var badge=await worker.recognize(await creaRicevutaAltoContrasto(file,true));
+        var nuovo=leggiTestoRicevuta(badge.data.text);
+        // Integra solo le selezioni, senza sostituire ADM, importi o identità.
+        if(nuovo.bookmaker==="Sportium" && nuovo.eventi.length===risultato.eventi.length &&
+           nuovo.eventi.every(function(x,i){
+             var prima=risultato.eventi[i];
+             return x.evento.toUpperCase()===prima.evento.toUpperCase() && x.quota>1 && x.mercato &&
+               (!prima.quota || prima.quota===x.quota);
+           }) && Math.abs(nuovo.eventi.reduce(function(p,x){return p*x.quota;},1)-risultato.quota)<=.00501){
+          risultato.eventi=nuovo.eventi;
+          risultato.avvisi=risultato.avvisi.filter(function(a){return !/^Mercato non riconosciuto per /.test(a);});
+        }
       }
       // Importo e bonus Sportbet (18/10/2026): nel ticket da telefono il
       // riquadro "Importo / Bonus" si legge solo a testo sparso (psm 11).

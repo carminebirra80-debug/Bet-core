@@ -149,6 +149,15 @@
   // "vo25" in OCR. Una linea da sola non identifica il segno né la quota.
   function selezioneSportium(righe,totale){
     var testo=compatta(righe.join(" ")).toUpperCase().replace(/^[^A-Z0-9]+/,"");
+    // Sportium mobile mostra prima il nome del mercato, poi la scelta nel badge.
+    // Una semplice etichetta GOAL/NO GOAL non equivale a NO GOAL.
+    var famiglia=testo.match(/^(GOAL\s*\/\s*NO\s*GOAL|ESITO\s+FINALE\s+1X2)\b(.*)$/);
+    if(famiglia && !/[+&]/.test(famiglia[2])){
+      var scelta=famiglia[2].match(/^[\s|!(\[]*(NO\s*GOAL|GOAL|1|X|2)(?:[\s|!I\[\]()]+(\d{1,3}[.,]\d{2,3}))?[\s|!)\].]*$/);
+      if(!scelta || /^G/.test(famiglia[1])!==/GOAL$/.test(scelta[1])) return {mercato:"",quota:null};
+      var valore=numeroQuota(scelta[2]);
+      return {mercato:scelta[1].replace(/^NO\s*GOAL$/,"NO GOAL"),quota:valore>1?valore:null};
+    }
     // Il separatore verticale può comparire anche fra linea e segno.
     // Accetta gli artefatti OCR intorno alla quota solo dopo OVER/UNDER.
     var gol=testo.match(/^(?:[UV][\/\\]?[O0]|WO)\s*(\d{1,2})\s*[.,]?\s*([05])[\s|!()[\]IL]*(OVER|UNDER)[\s|!()[\]IL]*(\d{1,3}[.,]\d{2,3})?[\s|!()[\].,]*$/);
