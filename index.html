@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041124">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.88</title>
+<title>Registro BET Core v4.89</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
@@ -812,7 +812,7 @@ html[data-oled="1"] .home488 details{background:black}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.88";
+  var VERSIONE = "4.89";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -3322,7 +3322,23 @@ html[data-oled="1"] .home488 details{background:black}
   async function caricaOggi(){
     OGGI.stato="loading";
     try{
-      var r=await DB.rpc("proposte_oggi");
+      var r, timer;
+      try{
+        var sess=(await DB.auth.getSession()).data.session;
+        if(sess){
+          var ctrl=new AbortController();
+          timer=setTimeout(function(){ ctrl.abort(); },6000);
+          var risposta=await fetch(SUPABASE_URL+"/functions/v1/chiusure/oggi",{
+            method:"POST",signal:ctrl.signal,cache:"no-store",
+            headers:{Authorization:"Bearer "+sess.access_token,apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:"{}"});
+          if(risposta.ok){
+            var dati=await risposta.json();
+            if(dati && Array.isArray(dati.giocate)) r={data:dati};
+          }
+        }
+      }catch(_){ /* La RPC resta disponibile anche senza tracciamento. */ }
+      finally{clearTimeout(timer);}
+      if(!r) r=await DB.rpc("proposte_oggi");
       if(r.error) throw r.error;
       OGGI.dati=r.data||null; OGGI.stato="ok";
     }catch(e){ OGGI.stato="errore"; }
@@ -3369,6 +3385,19 @@ html[data-oled="1"] .home488 details{background:black}
       });
     });
     return out;
+  }
+  function testoFonteQuota(g){
+    if(!g.quota) return "Quota non disponibile";
+    var t=g.traccia;
+    if(!t || t.quota!==Number(g.quota)) return "Quota indicativa · fonte da verificare";
+    var fonte=t.fonte==="Sportbet"?"Sportbet":"Riferimento";
+    var etichetta={ricavata:"quota ricavata",orario_incoerente:"ora incoerente",
+      senza_orario:"ora non disponibile",dopo_inizio:"dopo il calcio d’inizio",senza_kickoff:"inizio da verificare"};
+    if((t.stato==="pre" || t.stato==="riferimento") && t.letta && isFinite(Date.parse(t.letta))){
+      return fonte+(t.stato==="pre"?" · rilevata il ":" · registro del ")+new Date(t.letta).toLocaleString("it-IT",{
+        timeZone:"Europe/Rome",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+    }
+    return fonte+" · "+(etichetta[t.stato]||"prezzo indicativo");
   }
   function sezioneOggi(){
     var box=el("div",{"class":"oggi"});
@@ -3446,6 +3475,7 @@ html[data-oled="1"] .home488 details{background:black}
             el("span",{"class":"oggi-etich"},etichette.map(function(e){
               return el("span",{"class":"live-etich","text":e[0],"style":{color:e[1],borderColor:e[1]}}); }))
           ]),
+          el("div",{"class":"oggi-fonte","style":{color:"var(--tenue)",fontSize:"13px",marginTop:"6px"},"text":testoFonteQuota(g)}),
           aperta ? el("div",{"class":"oggi-nota"},righe.map(function(r){
             return el("p",null,[r[0]?el("span",{"class":"oggi-nota-k","text":r[0]+" "}):null, el("span",{"text":r[1]})]);
           })) : null
@@ -3453,7 +3483,7 @@ html[data-oled="1"] .home488 details{background:black}
       });
     });
     box.appendChild(el("p",{"class":"campione","style":{marginTop:"16px"},
-      "text":"Giocate del Veggente di oggi non ancora iniziate: voto A e B CONCORDE (le altre B restano fuori). Tocca una giocata per leggere il perché, dalla nota dello scandaglio. La quota è quella dello scandaglio: controlla il prezzo su Sportium e Sportbet prima di giocare."+
+      "text":"Sono mostrate le proposte A e B CONCORDE ancora da iniziare. Tocca una partita per i dettagli. Gli orari sono italiani. Le quote registrate possono essere cambiate."+
         (iniziate?" Già iniziate: "+iniziate+".":"")}));
     return box;
   }
@@ -5622,8 +5652,8 @@ html[data-oled="1"] .home488 details{background:black}
         ]));
       });
     });
-    box.appendChild(el("p",{"class":"campione","text":"La cifra a destra è il prezzo contro la chiusura: quanto la quota presa sta sopra (+) o sotto (\u2212) il prezzo giusto di DraftKings un attimo prima del fischio, senza margine. "+
-      "Vinte contro attese: se le gambe vincono più di quanto dava il mercato, c'è abilità nella scelta. Mercato verso: quante volte la quota si è accorciata sulla giocata (solo 1X2 e Over/Under). "+
+    box.appendChild(el("p",{"class":"campione","text":"Il confronto usa la quota registrata e la chiusura DraftKings senza margine. Alcune quote sono indicative e alcuni mercati sono stimati dal modello. "+
+      "Lo scarto fra vittorie e attese può dipendere dal caso. La variazione di mercato riguarda solo 1X2 e Over/Under. "+
       "Dal 01/11/2026, codici esclusi. Sotto le 100 gambe i numeri sono indicativi."}));
     return box;
   }

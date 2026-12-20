@@ -369,7 +369,7 @@ function leggiQuote(pc: any, quando: "open" | "close"): Quote | null {
 async function quoteEspn(id: number): Promise<any | null> {
   const chiave = "espn-q:" + id;
   const c = await cacheLeggi(chiave).catch(() => null);
-  if (c && c.dati && c.dati.fin) return c.dati;
+  if (c?.dati?.fin && c.dati.chiusura) return c.dati;
   try {
     const r = await fetch(`${ESPN_SUMMARY}?event=${id}`, {
       headers: { "User-Agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/129 Mobile Safari/537.36", Accept: "application/json" },
@@ -379,7 +379,7 @@ async function quoteEspn(id: number): Promise<any | null> {
     const pc = (j?.pickcenter || [])[0] || null;
     const d = { fin: !!j?.header?.competitions?.[0]?.status?.type?.completed, fonte: pc?.provider?.name || null,
       apertura: leggiQuote(pc, "open"), chiusura: leggiQuote(pc, "close") };
-    if (d.fin) await cacheScrivi(chiave, d);
+    if (d.fin && d.chiusura) await cacheScrivi(chiave, d).catch(() => null);
     return d;
   } catch (_) {
     return c ? c.dati : null;
@@ -466,15 +466,87 @@ function abbinaPerOra(evento: string, kickoff: string | null, partite: any[]) {
   return migliore;
 }
 function giornoDi(iso: string | null | undefined) { return iso ? (oraRoma(iso) || "").slice(0, 10) || null : null; }
+// 4.89. La prima osservazione in archivio non è l'ora di lettura sul book.
+// Una voce per versione di prezzo, mai aggiornamenti su un'osservazione esistente.
+const CAMPI_QUOTA = "id,data,kickoff,quota_sportbet,quota_rif,quota_letta_at,fonte_quota,quota_ricavata";
+function tracciaQuota(g: any, visto: string) {
+  const sb = Number(g.quota_sportbet) > 1;
+  const quota = sb ? Number(g.quota_sportbet) : Number(g.quota_rif);
+  const fonte = sb ? "Sportbet" : "riferimento";
+  const ora = Date.parse(g.quota_letta_at || "");
+  const inizio = Date.parse(g.kickoff || "");
+  const stato = !(quota > 1) ? "assente" : g.quota_ricavata ? "ricavata" :
+    !Number.isFinite(ora) ? (sb ? "senza_orario" : "riferimento") :
+    ora > Date.parse(visto) ? "orario_incoerente" :
+    !Number.isFinite(inizio) ? "senza_kickoff" : ora >= inizio ? "dopo_inizio" : sb ? "pre" : "riferimento";
+  return { fonte, quota: quota > 1 ? quota : null, stato,
+    letta: Number.isFinite(ora) ? new Date(ora).toISOString() : null };
+}
+async function registraQuote(righe: any[]) {
+  const visto = new Date().toISOString();
+  const dati = righe.map((g) => {
+    const t = tracciaQuota(g, visto);
+    return { chiave: ["bc489", g.id, t.fonte, t.quota, t.letta, t.stato, g.quota_rif, g.kickoff, g.fonte_quota].join(":"),
+      aggiornato: visto, dati: { ...t, id: g.id, prima_osservazione: visto,
+        kickoff: g.kickoff, riferimento: g.quota_rif, fonte_riferimento: g.fonte_quota } };
+  }).filter((x) => x.dati.quota != null);
+  for (let i = 0; i < dati.length; i += 200) {
+    await rest("live_cache?on_conflict=chiave", { method: "POST",
+      headers: { Prefer: "resolution=ignore-duplicates" }, body: JSON.stringify(dati.slice(i,i+200)) });
+  }
+  return dati.length;
+}
+
+// Stesso perimetro di proposte_oggi: autorizzazione e selezione tramite
+// la RPC originale in contesto utente. Nessun id deciso dal chiamante.
+async function proposteConFonte(req: Request) {
+  const auth = req.headers.get("authorization") || "";
+  const anon = Deno.env.get("SUPABASE_ANON_KEY");
+  if (!anon || !/^Bearer \S+$/i.test(auth)) return json({errore:"Accesso richiesto"},401);
+  const headers = { apikey: anon, Authorization: auth, "Content-Type":"application/json" };
+  const utente = await fetch(URL_DB+"/auth/v1/user", { headers });
+  if (!utente.ok || !(await utente.json())?.id) return json({errore:"Sessione scaduta"},401);
+  const risposta = await fetch(URL_DB+"/rest/v1/rpc/proposte_oggi", {method:"POST", headers, body:"{}"});
+  if (!risposta.ok) return json({errore:"Proposte non disponibili"},502);
+  const elenco = await risposta.json();
+  const ids = (elenco?.giocate || []).map((g: any) => String(g.id)).filter((id: string) => /^\d+$/.test(id));
+  if (ids.length) {
+    const righe = await rest("veggente_giocate?id=in.("+ids.join(",")+")&select="+CAMPI_QUOTA);
+    const visto = new Date().toISOString();
+    const mappa = new Map<string,any>(righe.map((g: any) => [String(g.id),g]));
+    for (const voce of elenco.giocate) {
+      const dato = mappa.get(String(voce.id));
+      if (!dato) continue;
+      const t = tracciaQuota(dato, visto);
+      if (t.quota === Number(voce.quota)) voce.traccia = t;
+    }
+    await registraQuote(righe).catch(() => console.error("Tracciamento quote non disponibile"));
+  }
+  return json(elenco);
+}
+
+async function pagine(percorso: string) {
+  const tutte: any[] = [];
+  for (let offset=0; ; offset+=500) {
+    const righe = await rest(percorso+"&limit=500&offset="+offset) || [];
+    tutte.push(...righe);
+    if (righe.length < 500) return tutte;
+  }
+}
+const RIPROVA = new Set(["non_trovata", "non_finita", "senza_quote"]);
+
 async function chiusure(giorni: number, massimo: number) {
   const oggi = oggiRoma();
   const dal = new Date(new Date(oggi + "T12:00:00Z").getTime() - giorni * 86400000).toISOString().slice(0, 10);
-  const fatti = new Set((await rest(`quote_chiusura?data=gte.${dal}&select=fonte,rif`) || []).map((r: any) => r.fonte + "|" + r.rif));
-  const vg = await rest(`veggente_giocate?data=gte.${dal}&esito=in.(WIN,LOSE)&select=id,data,partita,mercato,kickoff,quota_rif,quota_sportbet&order=data.asc`) || [];
-  const pk = await rest(`picks?tipo=eq.reale&stato_core=eq.ufficiale&data=gte.${dal}&esito=in.(Vinta,Persa)&origine=neq.CODICI` +
-    `&select=id,data,evento,mercato,gambe,quota,origine&order=data.asc`) || [];
+  const esistenti = await pagine(`quote_chiusura?data=gte.${dal}&select=fonte,rif,stato,evento,mercato,data,aggiornato,espn_id&order=fonte.asc,rif.asc`);
+  const precedenti = new Map<string,any>(esistenti.map((r) => [r.fonte+"|"+r.rif,r]));
+  const vg = await pagine(`veggente_giocate?data=gte.${dal}&data=lte.${oggi}&select=${CAMPI_QUOTA},partita,mercato,esito&order=data.asc,id.asc`);
+  const pk = await pagine(`picks?tipo=eq.reale&stato_core=eq.ufficiale&data=gte.${dal}&esito=in.(Vinta,Persa)&origine=neq.CODICI` +
+    `&select=id,data,evento,mercato,gambe,quota,origine&order=data.asc,id.asc`);
+  const tracciate = await registraQuote(vg).catch(() => { console.error("Tracciamento quote non disponibile"); return null; });
   const cand: any[] = [];
   for (const g of vg) {
+    if (g.esito !== "WIN" && g.esito !== "LOSE") continue;
     cand.push({ fonte: "veggente", rif: String(g.id), giorno: giornoDi(g.kickoff) || g.data, evento: g.partita, mercato: g.mercato, kickoff: g.kickoff || null,
       quota: Number(g.quota_sportbet || g.quota_rif) || null });
   }
@@ -484,12 +556,24 @@ async function chiusure(giorni: number, massimo: number) {
       evento: x.evento, mercato: x.mercato, quota: Number(x.quota) || null }));
     else if (squadre(p.evento)) cand.push({ fonte: "pick", rif: p.id + ":0", giorno: p.data, evento: p.evento, mercato: p.mercato, quota: Number(p.quota) || null });
   }
-  const daFare = cand.filter((c) => !fatti.has(c.fonte + "|" + c.rif)).slice(0, massimo);
+  const nuove: any[] = [], recuperi: any[] = [];
+  for (const c of cand) {
+    const prima = precedenti.get(c.fonte+"|"+c.rif);
+    if (!prima) nuove.push(c);
+    else if (RIPROVA.has(prima.stato) && prima.evento === c.evento && prima.mercato === c.mercato &&
+             prima.data === c.giorno && Date.now()-Date.parse(prima.aggiornato) >= GIORNO_TTL_MS) {
+      recuperi.push({...c, prima});
+    }
+  }
+  const daFare = nuove.concat(recuperi).slice(0, massimo);
+  const aggiorna = new Set(daFare.filter(c => c.prima && c.prima.stato !== "senza_quote")
+    .flatMap(c => giorniEspn(c.giorno)));
   const giorniE = [...new Set(daFare.flatMap((c) => giorniEspn(c.giorno)))];
   const perGiorno: Record<string, any[]> = {};
   for (const g of giorniE) {
     const c = await cacheLeggi("espn:" + g).catch(() => null);
-    const vecchia = !c || c.eta > GIORNO_TTL_MS && (c.dati || []).some((f: any) => !FINITE.has(f.stato) && !NULLE.has(f.stato));
+    const vecchia = !c || !c.dati?.length || (c.eta > GIORNO_TTL_MS &&
+      (aggiorna.has(g) || c.dati.some((f: any) => !FINITE.has(f.stato) && !NULLE.has(f.stato))));
     perGiorno[g] = c ? c.dati : [];
     if (vecchia) { try { perGiorno[g] = await scaricaEspn(g); } catch (_) { /* resta la cache */ } }
   }
@@ -504,6 +588,7 @@ async function chiusure(giorni: number, massimo: number) {
   }
   const vecchio = (g: string) => g < new Date(new Date(oggi + "T12:00:00Z").getTime() - 2 * 86400000).toISOString().slice(0, 10);
   const righe: any[] = [];
+  let recuperate = 0;
   const conta: Record<string, number> = {};
   for (const { c, f } of abbinate) {
     const r: any = { fonte: c.fonte, rif: c.rif, data: c.giorno, evento: c.evento, mercato: c.mercato, quota: c.quota,
@@ -529,21 +614,39 @@ async function chiusure(giorni: number, massimo: number) {
         }
       }
     }
+    if (c.prima) {
+      // Un fallimento non cancella mai un esito. Concorrenza protetta
+      // dal filtro sullo stato e sulla versione letta. Quota originale intatta.
+      if (r.stato !== "ok" || (c.prima.espn_id && String(c.prima.espn_id)!==String(r.espn_id))) continue;
+      const patch = { ...r };
+      for (const k of ["fonte","rif","quota","data","evento","mercato"]) delete patch[k];
+      const aggiornate = await rest(`quote_chiusura?fonte=eq.${r.fonte}&rif=eq.${encodeURIComponent(r.rif)}` +
+        `&stato=eq.${c.prima.stato}&aggiornato=eq.${encodeURIComponent(c.prima.aggiornato)}&select=rif`,
+        { method:"PATCH", headers:{Prefer:"return=representation"}, body:JSON.stringify(patch) });
+      recuperate += aggiornate?.length || 0;
+      continue;
+    }
     conta[r.stato] = (conta[r.stato] || 0) + 1;
     righe.push(r);
   }
+  let inserite = 0;
   for (let i = 0; i < righe.length; i += 200) {
-    await rest("quote_chiusura?on_conflict=fonte,rif", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" },
+    const nuoveRighe = await rest("quote_chiusura?on_conflict=fonte,rif&select=rif", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=representation" },
       body: JSON.stringify(righe.slice(i, i + 200)) });
+    inserite += nuoveRighe?.length || 0;
   }
-  return { dal, candidate: cand.length, gia_fatte: cand.length - cand.filter((c) => !fatti.has(c.fonte + "|" + c.rif)).length,
-    in_questo_giro: daFare.length, salvate: righe.length, per_stato: conta,
-    restano: Math.max(0, cand.filter((c) => !fatti.has(c.fonte + "|" + c.rif)).length - daFare.length) };
+  return { dal, candidate: cand.length, gia_fatte: cand.length - nuove.length - recuperi.length,
+    in_questo_giro: daFare.length, salvate: inserite + recuperate, per_stato: conta, recuperate,
+    riprovate: daFare.filter(c => c.prima).length, tracciate,
+    restano: nuove.length + recuperi.length - daFare.length };
 }
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
+    if (req.method === "POST" && new URL(req.url).pathname.endsWith("/chiusure/oggi")) {
+      return await proposteConFonte(req).catch(() => json({errore:"Tracciamento non disponibile"},502));
+    }
     const segreto = await rest("rpc/live_segreto_prova", { method: "POST", body: "{}" });
     if (!segreto || (req.headers.get("x-live-prova") || "") !== segreto) return json({ errore: "Non autorizzato." }, 401);
     const qs = new URL(req.url).searchParams;

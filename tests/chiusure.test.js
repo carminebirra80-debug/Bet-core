@@ -39,16 +39,29 @@ const picks=[
     gambe:[{evento:"Elche vs Siviglia",mercato:"2 DNB",quota:1.4},{evento:"Elche vs Siviglia",mercato:"X2",quota:1.3,data:"2026-12-11"}]},
 ];
 
+class Orologio extends Date {
+  static now(){return Date.parse("2026-12-12T12:00:00Z");}
+  constructor(...a){super(...(a.length?a:[Orologio.now()]));}
+}
+let vecchie=null,patches=[],tracce=[];
 let scritte=null, urlPicks="";
 async function fetchFinto(url,init){
   const u=String(url);
   const ok=(d)=>new Response(d===undefined?"":JSON.stringify(d),{status:200});
   if(u.includes("rpc/live_segreto_prova")) return ok("segreto");
   if(u.includes("/rest/v1/quote_chiusura")){
-    if(init&&init.method==="POST"){ scritte=JSON.parse(init.body); return ok(); }
+    if(init&&init.method==="POST"){ assert.ok(!vecchie,"non reinserire le chiusure"); scritte=JSON.parse(init.body); return ok(scritte); }
+    if(init?.method==="PATCH"){patches.push([u,JSON.parse(init.body)]);return ok([{rif:"test"}]);}
+    if(vecchie) return ok(vecchie);
     return ok([{fonte:"veggente",rif:"99"}]);
   }
-  if(u.includes("/rest/v1/veggente_giocate")) return ok(giocate);
+  if(u.includes("/rest/v1/veggente_giocate")) return ok(giocate.filter(g=>!u.includes("id=in.")||g.id===1).map(g=>({...g,esito:"WIN"})));
+  if(u.includes("/auth/v1/user")) return ok({id:"utente"});
+  if(u.includes("/rpc/proposte_oggi")) return ok({giocate:[{id:1,quota:1.95}]});
+  if(u.includes("live_cache?on_conflict=")){
+    assert.equal(init.headers.Prefer,"resolution=ignore-duplicates");
+    tracce.push(...JSON.parse(init.body)); return ok();
+  }
   if(u.includes("/rest/v1/picks?")){ urlPicks=u; return ok(picks); }
   if(u.includes("/rest/v1/live_cache")) return init&&init.method==="POST" ? ok() : ok([]);
   if(u.includes("/summary?event=401882773")) return ok(riepilogo);
@@ -59,7 +72,7 @@ async function fetchFinto(url,init){
 
 let gestore=null;
 const sandbox={Deno:{env:{get:()=>"https://finto.supabase.co"},serve:h=>{gestore=h;}},
-  fetch:fetchFinto,Response,Request,URL,Intl,Date,JSON,Math,Number,String,Object,Array,RegExp,Set,Map,Promise,
+  fetch:fetchFinto,Response,Request,URL,Intl,Date:Orologio,JSON,Math,Number,String,Object,Array,RegExp,Set,Map,Promise,
   isNaN,isFinite,Infinity,encodeURIComponent,console};
 vm.runInNewContext(sorgente,sandbox,{filename:"chiusure-index.js"});
 
@@ -95,5 +108,28 @@ vm.runInNewContext(sorgente,sandbox,{filename:"chiusure-index.js"});
   assert.equal(per["veggente|8"].vinta,true);
   assert.equal(per["veggente|9"],undefined,"orario diverso: nessun abbinamento (giorno recente, si riprova)");
   assert.equal(j.salvate,scritte.length);
+  vecchie=scritte.map(x=>({...x,aggiornato:"2026-12-11T23:00:00Z",
+    stato:({1:"senza_quote",2:"non_trovata",3:"non_finita"})[x.rif]||x.stato}));
+  const replica=await sandbox.chiusure(30,250);
+  assert.equal(replica.recuperate,3);
+  assert.equal(patches.length,3);
+  for(const [url,dati] of patches){
+    assert.match(url,/&rif=eq\.[123]&stato=eq\..+&aggiornato=eq\./);
+    assert.equal(dati.stato,"ok"); assert.ok(!("quota" in dati));
+  }
+  const adesso="2026-12-12T12:00:00.000Z",g=giocate[0];
+  assert.equal(sandbox.tracciaQuota(g,adesso).stato,"senza_orario");
+  assert.equal(sandbox.tracciaQuota({...g,quota_letta_at:g.kickoff},adesso).stato,"dopo_inizio");
+  assert.equal(sandbox.tracciaQuota({...g,quota_letta_at:"2026-12-11T19:00Z"},adesso).stato,"pre");
+  assert.equal(sandbox.tracciaQuota({quota_rif:1.5},adesso).stato,"riferimento");
+  const rif=sandbox.tracciaQuota({quota_rif:1.55,quota_letta_at:"2026-12-11T19:00Z",kickoff:g.kickoff},adesso);
+  assert.equal(rif.stato,"riferimento");
+  assert.equal(rif.letta,"2026-12-11T19:00:00.000Z");
+  assert.equal(sandbox.tracciaQuota({...g,quota_ricavata:true},adesso).stato,"ricavata");
+  assert.ok(tracce.some(t=>t.dati.id===1 && t.dati.letta===null && t.dati.prima_osservazione===adesso));
+  const oggi="https://finto.supabase.co/functions/v1/chiusure/oggi";
+  assert.equal((await gestore(new Request(oggi,{method:"POST"}))).status,401);
+  const el=await gestore(new Request(oggi,{method:"POST",headers:{authorization:"Bearer prova"}}));
+  assert.equal((await el.json()).giocate[0].traccia.fonte,"Sportbet");
   console.log("chiusure: ok ("+scritte.length+" righe)");
 })().catch(e=>{ console.error(e); process.exit(1); });
