@@ -44,4 +44,10 @@ assert.equal(trovata("Sabah Masazir vs Borussia Dortmund"),"Sabah FK - Borussia 
 assert.equal(trovata("Slavia Praga vs Slovan Bratislava"),null);
 assert.equal(trovata("Panathinaikos vs AEK Atene"),null);
 
+// Sportium abbrevia il nome. Manteniamo il controllo su entrambe le squadre.
+tabellone.push(partita(7,"Schalke 04","Borussia Mönchengladbach"));
+assert.equal(trovata("Schalke vs Borussia Mgladbach"),"Schalke 04 - Borussia Mönchengladbach");
+assert.equal(trovata("Schalke vs Borussia M'Gladbach"),"Schalke 04 - Borussia Mönchengladbach");
+assert.equal(trovata("Schalke vs Borussia Dortmund"),null);
+assert.equal(trovata("Sabah FK vs Borussia Mgladbach"),null);
 console.log("live-nomi: ok");

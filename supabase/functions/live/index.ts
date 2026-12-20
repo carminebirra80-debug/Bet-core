@@ -181,6 +181,7 @@ const ALIAS: Record<string, string> = {
   "eintracht francoforte": "eintracht frankfurt", "real betis": "betis", "atletico madrid": "atletico madrid",
   "atletico": "atletico madrid", "inter": "inter", "internazionale": "inter", "milan": "ac milan",
   "man utd": "manchester united", "man united": "manchester united", "man city": "manchester city",
+  "schalke": "schalke 04", "borussia mgladbach": "borussia monchengladbach", "borussia m gladbach": "borussia monchengladbach",
   "nottingham": "nottingham forest", "dortmund": "borussia dortmund", "gladbach": "borussia monchengladbach",
   "sporting lisbona": "sporting cp", "lisbona": "sporting cp", "marsiglia": "marseille", "lione": "lyon",
   "nizza": "nice", "tolosa": "toulouse", "amburgo": "hamburg", "stoccarda": "stuttgart", "magonza": "mainz",
