@@ -163,7 +163,8 @@ function ultimeInviate(calls,table){
   await new Promise(resolve=>setTimeout(resolve,5));
   const app=document.getElementById("app");
   const cassaInAlto=()=>app.children[0].textContent;
-  assert.ok(cassaInAlto().includes("€55,00"),"cassa principale attesa 50 + 5: "+cassaInAlto().slice(0,40));
+  clickNav(app,"Cassa");
+  assert.ok(findElement(app,x=>x.className==="cassa-book"&&x.attributes["data-book"]==="PRINCIPALE").textContent.startsWith("Sportium€55,00"),"cassa principale attesa 50 + 5");
 
   // Registrare un codice: tre campi e +. La puntata parte da 1 €.
   clickNav(app,"Codici");

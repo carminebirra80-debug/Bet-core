@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041124">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.87</title>
+<title>Registro BET Core v4.88</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
@@ -681,6 +681,66 @@ header.bc-fin-head .bc-brand{padding:3px 0;gap:6px}
 .bc-fin .confronto-valori span:nth-child(4),.bc-fin .confronto-valori span:nth-child(5){font-weight:700}
 html[data-oled="1"] .bc-fin :is(.bc-tile,.cassa-book,.confronto,.verdetto-soldi,.grafico){background:#000}
 @media(max-width:360px){header.bc-fin-head{padding-inline:8px}.bc-fin-head .bc-brand>span{font-size:20px}.bc-fin-head .testa-voce{font-size:12px}.bc-fin-head .bc-brand small{padding-inline:4px}}
+/* 4.88 · Registro */
+.bc-fin-head .gear488{position:relative;margin-left:6px}
+.gear488 summary,.home488 summary{list-style:none;cursor:pointer}
+.gear488 summary::-webkit-details-marker,.home488 summary::-webkit-details-marker{display:none}
+.gear488 summary{font:26px/40px system-ui;width:40px;text-align:center}
+.gear488>div{position:absolute;top:100%;right:0;z-index:10;padding:10px;width:210px;background:#10263d;border:1px solid var(--bordo);border-radius:14px;box-shadow:0 10px 24px #0008}
+.gear488 .testa-link{display:grid;margin:0}
+.gear488 button{min-height:44px;width:100%;margin:0}
+.home488 h1{margin-bottom:8px}
+.top488,.line488,.score488{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.top488>div:first-child{min-width:0}
+.hero488 .line488{justify-content:flex-start;font-size:clamp(13px,3.8vw,16px)}
+.occhio488{background:none;color:inherit;padding:5px;display:grid;place-items:center;min-height:40px}
+.occhio488[aria-pressed=true],.score488 b{color:var(--oro)}
+.total488{font-size:clamp(28px,8.7vw,44px);line-height:1.15;letter-spacing:-.04em}
+.mini488{width:34%;flex:none;text-align:center;color:var(--tenue2);font-size:14px}
+.mini488 svg{display:block;width:100%;height:44px}
+.split488{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #536880;margin-top:12px;padding-top:9px;color:var(--tenue2);font-size:13px;text-align:center}
+.split488>div+div{border-left:1px solid var(--bordo)}
+.split488 strong{display:block;font-size:clamp(15px,4.5vw,22px);color:var(--testo);letter-spacing:-.03em}
+.home488 .bc-banner{display:flex;justify-content:space-between;align-items:flex-end;width:100%;margin:0;padding:0 12px 10px;height:94px;color:white;text-shadow:0 2px 6px black;font-size:22px;text-transform:none}
+.home488 .bc-banner small{font-size:14px}
+.home488 .filters488{display:flex;gap:7px;margin:10px 0}
+.filters488 select,.filters488 button{min-width:0;width:auto;border-radius:22px;background:var(--sfondo);color:var(--tenue2);font:inherit;font-size:13px;border:1px solid #45617c;padding:0 9px;min-height:40px}
+.filters488 select{flex:1}
+.filters488 .on{background:var(--oro);color:#071322;font-weight:700}
+.home488 .da-chiudere{background:none;border:0;margin:0;padding:0}
+.home488 details{background:linear-gradient(115deg,#112a43,#091829);border:1px solid #37516a;border-radius:13px;margin:8px 0;overflow-wrap:anywhere}
+.home488 summary{padding:13px;display:block;font-size:14px;color:var(--tenue2)}
+.home488 summary:after{display:none}
+.home488 .line488 strong,.score488 strong{font-size:17px;color:var(--testo)}
+.home488 .line488 b{white-space:nowrap;font-size:12px}
+.score488{border-top:1px solid var(--bordo);margin-top:10px;padding-top:8px;color:white}
+.score488 span{flex:1}
+.home488 .giorno-testa{padding:0;align-items:center}
+.home488 .giorno-testa .etich{font:600 14px var(--lettura);color:white;letter-spacing:0;text-transform:none}
+.home488 .giorno-testa:after{content:"›";font-size:20px;line-height:1}
+.home488 details[open]>summary .giorno-testa:after{transform:rotate(90deg)}
+.home488 .giorno-tot{margin-left:auto;font-size:15px}
+.home488 ul{padding:0 12px}
+.home488 li.voce{padding-inline:0}
+.home488 h2{color:var(--oro);font:italic 700 24px var(--sport);text-transform:uppercase;margin:16px 0 6px}
+html[data-oled="1"] .home488 details{background:black}
+.priv488 [data-soldi],.priv488 textarea{-webkit-text-security:disc}
+.priv488 [data-soldi]::placeholder{color:transparent}
+.priv488 .giorno-tot,.priv488 .esito,.priv488 .ris-cifra{color:var(--tenue2)!important}
+@media(max-width:360px){.filters488 select,.filters488 button{font-size:12px;padding:0 6px}.home488 .bc-banner{font-size:19px}.split488{font-size:12px}}
+ .filters488 select{
+  appearance:none;-webkit-appearance:none;color-scheme:dark;padding-right:22px;text-overflow:ellipsis;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position:right 13px center,right 8px center;background-size:5px 5px;background-repeat:no-repeat
+}
+.filters488 select.on{background-color:var(--oro)}
+.filters488 option{background:var(--campo);color:var(--testo)}
+.home488 .hero488 .line488 strong{font-size:clamp(12px,3.8vw,16px)}
+.home488 .ticket488>summary .line488 b::after{content:" ›"}
+.home488 .ticket488[open]>summary .line488 b::after{content:" ⌄"}
+.home488 .ticket488 .bc-notes summary{padding:7px}
+.home488 .ticket488 .bc-notes p{padding:0 7px}
+@supports not (-webkit-text-security:disc){.priv488 [data-soldi],.priv488 textarea{color:transparent;text-shadow:none}}
 </style>
 </head>
 <body>
@@ -752,7 +812,7 @@ html[data-oled="1"] .bc-fin :is(.bc-tile,.cassa-book,.confronto,.verdetto-soldi,
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.87";
+  var VERSIONE = "4.88";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -2303,9 +2363,17 @@ html[data-oled="1"] .bc-fin :is(.bc-tile,.cassa-book,.confronto,.verdetto-soldi,
       return el("span",{title:statoGrafico(st)[0],style:{backgroundColor:st && st!=="da_iniziare"?statoGrafico(st)[1]:"var(--bordo)"}});
     }));
   }
+  function liveRegistroBC(g){
+    if(g.esito!=="aperta" || !LIVE.dati || !Array.isArray(LIVE.dati.schedine) ||
+       LIVE.errore || LIVE.avvisoFonte || !LIVE.ultimo || Date.now()-LIVE.ultimo>=300000)return null;
+    var id=legacyCloud(g);
+    var corrispondenti=LIVE.dati.schedine.filter(function(x){
+      return x.legacy_id!=null && String(x.legacy_id)===id && Array.isArray(x.gambe);
+    });
+    return corrispondenti.length===1?corrispondenti[0]:null;
+  }
   function elencoRegistroBC(g){
-    var s=g.esito==="aperta" && LIVE.dati && !LIVE.errore && !LIVE.avvisoFonte && LIVE.ultimo && Date.now()-LIVE.ultimo<300000 ?
-      LIVE.dati.schedine.find(function(x){return x.legacy_id && String(x.legacy_id)===legacyCloud(g);}) : null;
+    var s=liveRegistroBC(g);
     var righe=g.gambe.map(function(x){
       var p=s && s.gambe.filter(function(y){return y.partita===x.evento && !(x.data && y.data && x.data!==y.data);});
       var unica=p && p.length===1 && g.gambe.filter(function(z){return z.evento===x.evento;}).length===1;
@@ -2481,7 +2549,7 @@ html[data-oled="1"] .bc-fin :is(.bc-tile,.cassa-book,.confronto,.verdetto-soldi,
     }
     box.appendChild(el("p",{"class":"bc-hint",text:p.sistema&&!p.integrale?"Sistema con colonne non verificabili. Inserisci il rientro dello scenario a mano.": "Scegli tutti gli esiti. Quote registrate. Rimborso automatico solo sul pari DNB in singola. Bonus registrato "+euro(p.bonus)+"."}));
     box.appendChild(el("label",{text:"Rientro lordo ipotetico, bonus incluso (€)"},[
-      el("input",{inputmode:"decimal",placeholder:"Facoltativo · sostituisce la stima",value:p.manuale,oninput:function(){p.manuale=this.value;aggiorna();}})
+      el("input",{"data-soldi":"1",inputmode:"decimal",placeholder:"Facoltativo · sostituisce la stima",value:p.manuale,oninput:function(){p.manuale=this.value;aggiorna();}})
     ]));
     aggiorna();box.appendChild(risultato);
     if(!p.manuale && p.integrale && automatico!==null){
@@ -2597,11 +2665,107 @@ html[data-oled="1"] .bc-fin :is(.bc-tile,.cassa-book,.confronto,.verdetto-soldi,
     return area;
   }
 
+  // 4.88 · Preferenze di sola visualizzazione, locali al dispositivo.
+  var registroBC={book:"",aperti:new Set(),privato:false};
+  try{registroBC.privato=localStorage.getItem("bc-privacy")==="1";}catch(_){}
+  function occhioBC(){
+    var nascosto=registroBC.privato;
+    var b=el("button",{type:"button","class":"occhio488","aria-label":nascosto?"Mostra importi":"Nascondi importi",
+      "aria-pressed":String(nascosto),onclick:function(){
+        registroBC.privato=!nascosto;
+        try{localStorage.setItem("bc-privacy",nascosto?"0":"1");}catch(_){}
+        disegna();
+      }});
+    b.innerHTML='<svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 11Q13 -6 25 11Q13 28 1 11Z"/><circle cx="13" cy="11" r="4"/>'+(nascosto?'<path d="M3 21L23 1"/>':'')+'</svg>';
+    return b;
+  }
+  // Agisce sul testo già reso, mai sui valori per conteggi, salvataggi o export.
+  function oscuraBC(n){
+    function maschera(t){
+      return t.replace(/[+−-]?€\s*[+-]?\d[\d.,]*|[+−-]?\d[\d.,]*\s*€/g,"••••");
+    }
+    if(n.nodeType===3){
+      var t=maschera(n.data);
+      if(t!==n.data)n.data=t;
+    }else if(n.nodeType===1){
+      ["aria-label","title","placeholder"].forEach(function(k){
+        var v=n.getAttribute(k);
+        if(v && v!==maschera(v))n.setAttribute(k,maschera(v));
+      });
+      for(var c=n.firstChild;c;c=c.nextSibling)oscuraBC(c);
+    }
+  }
+  var vedettaBC;
+  function privacyBC(app){
+    if(vedettaBC)vedettaBC.disconnect();
+    if(!registroBC.privato || !app.nodeType)return;
+    oscuraBC(app);
+    if(typeof MutationObserver==="undefined")return;
+    if(!vedettaBC)vedettaBC=new MutationObserver(function(cambi){
+      cambi.forEach(function(m){
+        if(m.type==="childList")m.addedNodes.forEach(oscuraBC);
+        else oscuraBC(m.target);
+      });
+    });
+    vedettaBC.observe(app,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["aria-label","title","placeholder"]});
+  }
+
+  function saldoRegistroBC(a,b){
+    var risultato=soldiDiOggi().risultato;
+    var graf=graficoSaldoBC(true);
+    return el("div",{"class":"bc-tile hero488"},[
+      el("div",{"class":"top488"},[
+        el("div",null,[
+          el("div",{"class":"line488"},[el("strong",{text:"Saldo complessivo"}),occhioBC()]),
+          el("strong",{"class":"total488 tab",text:euro(a.bankroll+b.bankroll)})
+        ]),
+        graf?el("div",{"class":"mini488"},[graf,el("small",{text:"Ultimi 7 giorni"})]):null
+      ]),
+      el("div",{"class":"split488 tab"},[
+        ["Disponibile",euro(a.disponibile+b.disponibile)],["In gioco",euro(a.impegnato+b.impegnato)],
+        ["Oggi",segnato(risultato),risultato<0?"var(--rosso)":risultato>0?"var(--verde)":""]
+      ].map(function(k){return el("div",null,[el("span",{text:k[0]}),el("strong",{text:k[1],style:{color:registroBC.privato?"":k[2]||""}})]);}))
+    ]);
+  }
+  function piegaBC(id,classe,righe,corpo){
+    var nodo=el("details",{"class":classe,open:registroBC.aperti.has(id)?"":null},[el("summary",null,righe),corpo]);
+    nodo.addEventListener("toggle",function(){
+      if(nodo.open)registroBC.aperti.add(id);else registroBC.aperti.delete(id);
+    });
+    return nodo;
+  }
+  function schedaRegistroBC(g,dettaglio){
+    var s=liveRegistroBC(g),righe=s && s.gambe && s.gambe.length?s.gambe:(g.gambe||[]);
+    var attive=righe.filter(function(x){return /^(1H|2H|HT|ET|BT|P|LIVE|INT)$/.test(x.stato_partita);});
+    var conteggi={},nomi={vinta:"vinte",persa:"perse",rimborsata:"rimborsate",live:"live",attesa:"in attesa",altre:"da verificare"};
+    righe.forEach(function(x){
+      var st=x.stato||x.esito;
+      var k=attive.indexOf(x)>=0?"live":!st||st==="da_iniziare"?"attesa":["vinta","persa","rimborsata"].indexOf(st)>=0?st:"altre";
+      conteggi[k]=(conteggi[k]||0)+1;
+    });
+    var riepilogo=Object.keys(nomi).filter(function(k){return conteggi[k];}).map(function(k){
+      return conteggi[k]+" "+(conteggi[k]===1?({vinta:"vinta",persa:"persa",rimborsata:"rimborsata"}[k]||nomi[k]):nomi[k]);
+    }).join(" · ");
+    var prima=attive[0], multi=g.tipoSchedina==="MULTIPLA";
+    var titolo=multi?infoOrigine(origineDi(g)).nome:g.evento||infoOrigine(origineDi(g)).nome;
+    var tipo=g.etichetta || (multi?(/sistema/i.test(g.evento||"")?"Sistema":"Multipla"):g.mercato||"Singola");
+    return piegaBC("s"+g.id,"ticket488",[
+      el("span",{"class":"line488"},[el("strong",{text:titolo}),
+        el("b",{text:prima?"● LIVE":"Dettagli",style:{color:prima?"var(--live)":"var(--oro)"}})]),
+      el("span",{text:tipo+" · "+(g.bookmaker||"Sportium")+" · "+(rigaRealeCore(g)?euro(g.stake):"Simulazione")}),
+      avanzamentoBC(righe),
+      righe.length>1?el("span",{text:riepilogo}):null,
+      prima?el("span",{"class":"score488"},[
+        el("b",{text:prima.stato_partita==="HT"?"INT":prima.minuto!=null?prima.minuto+"′":"Live"}),
+        el("span",{text:prima.partita}),el("strong",{text:prima.punteggio||"—"})]):null
+    ],el("ul",null,[dettaglio]));
+  }
   function disegna(){
     if(S.vista!=="live") provaBC=null;
     var c = conti();
 
     var app = document.getElementById("app");
+    app.className=registroBC.privato?"priv488":"";
     while(app.firstChild) app.removeChild(app.firstChild);
 
     // In alto anche il saldo Sportbet dei codici (17/10/2026), su una riga
@@ -2625,7 +2789,19 @@ html[data-oled="1"] .bc-fin :is(.bc-tile,.cassa-book,.confronto,.verdetto-soldi,
           return el("button",{"type":"button","class":"testa-voce"+(S.vista===v[0]?" on":""),"text":v[1],"data-vista":v[0],
             "onclick":function(){ S.vista=v[0]; disegna(); window.scrollTo(0,0); }});
         }));
-    if(S.vista==="cassa" || S.vista==="tipster"){
+    if(S.vista==="registro"){
+      app.appendChild(el("header",{"class":"bc-fin-head"},[
+        el("div",{"class":"bc-brand"},[
+          el("img",{src:"./icon-192.png",alt:""}),el("span",{text:"BET CORE"}),
+          el("small",{text:"v"+VERSIONE,style:{marginLeft:"auto"}}),
+          el("details",{"class":"gear488"},[
+            el("summary",{"aria-label":"Impostazioni",text:"⚙︎"}),
+            el("div",null,[linkTesta,temaBC()])
+          ])
+        ]),
+        S.errore?el("p",{"class":"errore",text:S.errore}):null
+      ]));
+    }else if(S.vista==="cassa" || S.vista==="tipster"){
       app.appendChild(el("header",{"class":"bc-fin-head"},[
         el("div",{"class":"bc-brand"},[el("img",{src:"./icon-192.png",alt:""}),el("span",{text:"BET CORE"}),linkTesta,el("small",{text:"v"+VERSIONE})]),
         S.errore?el("p",{"class":"errore",text:S.errore}):null
@@ -2634,7 +2810,7 @@ html[data-oled="1"] .bc-fin :is(.bc-tile,.cassa-book,.confronto,.verdetto-soldi,
       el("div",{"class":"bc-brand"},[el("img",{src:"./icon-192.png",alt:""}),el("span",{text:"BET CORE"}),live?linkTesta:el("small",{text:"v"+VERSIONE})]),
       live ? null : bookTesta(codiciInTesta?"Sportium":"Cassa",c,"book-sx"),
       !live && codiciInTesta ? bookTesta("Sportbet",ccTesta,"book-dx") : null,
-      S.vista==="registro" ? sintesiOggi() : live && S.liveTab!=="oggi" ? sintesiOggi(realeTot) : null,
+      live && S.liveTab!=="oggi" ? sintesiOggi(realeTot) : null,
       live ? null : el("div",{"class":"testa-fondo"},[
         el("p",{"class":"sotto tab testa-totale"},[
           el("span",{"text":codiciInTesta?"Risultato reale dei due book ":"Risultato reale "}),
@@ -2661,13 +2837,18 @@ html[data-oled="1"] .bc-fin :is(.bc-tile,.cassa-book,.confronto,.verdetto-soldi,
     app.appendChild(nav);
 
     if(S.vista==="nuova") app.appendChild(vistaNuova(c));
-    else if(S.vista==="registro") app.appendChild(vistaRegistro());
+    else if(S.vista==="registro") app.appendChild(vistaRegistro(c,ccTesta));
     else if(S.vista==="cassa") app.appendChild(vistaCassa(c));
     else if(S.vista==="codici") app.appendChild(vistaCodici());
     else if(S.vista==="dati") app.appendChild(vistaDati());
     else if(S.vista==="guida") app.appendChild(vistaGuida(c));
     else if(S.vista==="live") app.appendChild(vistaLive());
     else app.appendChild(vistaTipster(c));
+    if(registroBC.privato && app.querySelector && app.querySelector("[data-soldi]")){
+      app.children[0].appendChild(el("p",{"class":"campione",style:{gridColumn:"1/-1",margin:"0"},
+        text:"Importi nascosti. Per controllarli prima di salvare, usa l’occhio nel Registro."}));
+    }
+    privacyBC(app);
   }
 
   // Modulo ridotto all'essenziale il 14/10/2026, su richiesta di Carmine:
@@ -2729,7 +2910,7 @@ html[data-oled="1"] .bc-fin :is(.bc-tile,.cassa-book,.confronto,.verdetto-soldi,
 
     var inQuota=el("input",{"type":"number","inputmode":"decimal","step":"0.01","placeholder":"2.30","value":f.quota,"class":"tab"});
     inQuota.addEventListener("input",function(){f.quota=this.value;aggiornaEV();aggiornaCassaForm(c);});
-    var inStake=el("input",{"type":"number","inputmode":"decimal","step":"0.5","class":"tab","placeholder":"5.00","value":f.stake});
+    var inStake=el("input",{"data-soldi":"1","type":"number","inputmode":"decimal","step":"0.5","class":"tab","placeholder":"5.00","value":f.stake});
     inStake.id="campo-stake";
     inStake.addEventListener("input",function(){f.stake=this.value;f.toccato=true;aggiornaCassaForm(c);});
     var rigaCassa=el("p",{"class":"avviso","id":"cassa-form","style":{margin:"8px 0 0"}});
@@ -2760,14 +2941,14 @@ html[data-oled="1"] .bc-fin :is(.bc-tile,.cassa-book,.confronto,.verdetto-soldi,
     opzEtichetta.unshift(["","Nessuna"]);
     var inEtichetta=gruppoScelte(opzEtichetta,f.etichetta||"",function(v){ f.etichetta=v; disegna(); },3);
     inEtichetta.id="campo-etichetta";
-    var inIncassato=el("input",{"type":"number","inputmode":"decimal","step":"0.01","placeholder":"solo se diverso da quota \u00D7 puntata","class":"tab","value":f.incassato||""});
+    var inIncassato=el("input",{"data-soldi":"1","type":"number","inputmode":"decimal","step":"0.01","placeholder":"solo se diverso da quota \u00D7 puntata","class":"tab","value":f.incassato||""});
     inIncassato.id="campo-incassato";
     inIncassato.addEventListener("input",function(){f.incassato=this.value;});
     // Live (19/10/2026): giocata fatta a partita in corso. La colonna
     // fase_ingresso nel cloud accetta gia' PRE e LIVE.
     var inFase=selectGuidato([["PRE","Prima della partita"],["LIVE","Live"]],f.faseIngresso==="LIVE"?"LIVE":"PRE",function(v){f.faseIngresso=v;});
     inFase.id="campo-fase";
-    var inBonus=el("input",{"type":"number","inputmode":"decimal","step":"0.01","placeholder":"0.00","class":"tab","value":f.bonus||""});
+    var inBonus=el("input",{"data-soldi":"1","type":"number","inputmode":"decimal","step":"0.01","placeholder":"0.00","class":"tab","value":f.bonus||""});
     inBonus.id="campo-bonus";
     inBonus.addEventListener("input",function(){f.bonus=this.value;aggiornaCassaForm(c);});
 
@@ -2998,7 +3179,7 @@ html[data-oled="1"] .bc-fin :is(.bc-tile,.cassa-book,.confronto,.verdetto-soldi,
       await leggiMuti();
     }catch(e){ LIVE.errore="Live non aggiornato: "+(e.message||String(e)); }
     LIVE.caricando=false;
-    if(S.vista==="live" && !provaBC){ var y=window.scrollY; disegna(); window.scrollTo(0,y); }
+    if((S.vista==="live" && !provaBC) || S.vista==="registro"){ var y=window.scrollY; disegna(); window.scrollTo(0,y); }
   }
   function liveSeVecchio(ms){ if(Date.now()-LIVE.ultimo>ms) caricaLive(); }
   // Campanella (v4.69, 28/11/2026, idea di Carmine): sulle partite che non
@@ -3192,7 +3373,7 @@ html[data-oled="1"] .bc-fin :is(.bc-tile,.cassa-book,.confronto,.verdetto-soldi,
   function sezioneOggi(){
     var box=el("div",{"class":"oggi"});
     var m=soldiDiOggi(), b=budgetGiorno(), resta=b.oggi-m.giocato;
-    var inB=el("input",{"type":"number","inputmode":"decimal","class":"tab oggi-budget","step":"5","value":b.oggi,
+    var inB=el("input",{"data-soldi":"1","type":"number","inputmode":"decimal","class":"tab oggi-budget","step":"5","value":b.oggi,
       "aria-label":"Budget di oggi"});
     inB.addEventListener("change",function(){
       var v=parseFloat(String(this.value).replace(",","."))||0, vv=b.valori;
@@ -3442,14 +3623,15 @@ html[data-oled="1"] .bc-fin :is(.bc-tile,.cassa-book,.confronto,.verdetto-soldi,
     disegna();
   }
 
-  function vistaRegistro(){
-    var wrap = el("div");
-
-    if(S.giocate.some(function(g){return !g.osservata && g.esito==="aperta";})){
-      wrap.appendChild(el("button",{"class":"bc-banner",type:"button",text:"Schedine aperte",
-        onclick:function(){document.querySelector('nav [data-vista="live"]').click();}},
-        [el("small",{text:"Apri Live  →"})]));
-    }
+  function vistaRegistro(c,cc){
+    var wrap=el("div",{"class":"pag bc-fin home488"},[
+      el("h1",{text:"Registro"}),saldoRegistroBC(c,cc)
+    ]);
+    var banner=el("button",{"class":"bc-banner",type:"button",onclick:function(){
+      S.liveTab="schedine";
+      document.querySelector('nav [data-vista="live"]').click();
+    }});
+    wrap.appendChild(banner);
     var scadute = apertePromemoria(2);
     if(scadute.length){
       wrap.appendChild(el("div",{"class":"promemoria"},[
@@ -3457,25 +3639,32 @@ html[data-oled="1"] .bc-fin :is(.bc-tile,.cassa-book,.confronto,.verdetto-soldi,
           ? "Hai 1 giocata aperta da piu di 2 giorni. Sara finita: chiudila."
           : "Hai "+scadute.length+" giocate aperte da piu di 2 giorni. Saranno finite: chiudile."}),
         el("button",{"text":"Mostra solo quelle","onclick":function(){
-          S.filtro = "scadute"; disegna();
+          S.filtro = "scadute"; registroBC.book=""; disegna();
         }})
       ]));
     }
 
-    var filtri = el("div",{"class":"filtri"});
-    var opzioni = [["tutti","Tutte"]];
-    ORIGINI.forEach(function(o){ opzioni.push([o.id,o.nome]); });
-    opzioni.push(["CODICI","Codici"]);
-    if(scadute.length) opzioni.push(["scadute","Da chiudere"]);
-    if(!opzioni.some(function(o){ return o[0]===S.filtro; })) S.filtro="tutti";
-    opzioni.forEach(function(o){
-      filtri.appendChild(el("button",{
-        "class":"chip"+(S.filtro===o[0]?" on":""), "text":o[1],
-        "onclick":function(){ S.filtro=o[0]; disegna(); }
-      }));
-    });
-    wrap.appendChild(filtri);
-
+    var libri=Array.from(new Set(S.giocate.map(function(g){return g.bookmaker||"Sportium";}))).sort();
+    var origini=[["tutti","Tipster"]];
+    ORIGINI.concat(ORIGINI_STORICHE).forEach(function(o){origini.push([o.id,o.nome]);});
+    origini.push(["CODICI","Codici"]);
+    if(scadute.length)origini.push(["scadute","Da chiudere"]);
+    if(!origini.some(function(o){return o[0]===S.filtro;}))S.filtro="tutti";
+    if(libri.indexOf(registroBC.book)<0)registroBC.book="";
+    function filtro(opzioni,valore,cambia){
+      var select=el("select",{"aria-label":opzioni[0][1],"class":valore===opzioni[0][0]?"":"on",
+        onchange:function(){cambia(this.value);disegna();}},opzioni.map(function(o){
+          return el("option",{value:o[0],text:o[1]});
+        }));
+      select.value=valore;
+      return select;
+    }
+    wrap.appendChild(el("div",{"class":"filters488"},[
+      el("button",{type:"button",text:"Tutte","class":S.filtro==="tutti"&&!registroBC.book?"on":"",
+        onclick:function(){S.filtro="tutti";registroBC.book="";disegna();}}),
+      filtro([["","Bookmaker"]].concat(libri.map(function(b){return [b,b];})),registroBC.book,function(v){registroBC.book=v;}),
+      filtro(origini,S.filtro,function(v){S.filtro=v;})
+    ]));
     var idScadute = {};
     scadute.forEach(function(g){ idScadute[g.id] = true; });
     // 15-20 codici al giorno intaserebbero il registro: compaiono solo col
@@ -3484,6 +3673,9 @@ html[data-oled="1"] .bc-fin :is(.bc-tile,.cassa-book,.confronto,.verdetto-soldi,
       : S.filtro==="scadute" ? S.giocate.filter(function(g){ return idScadute[g.id]; })
       : S.giocate.filter(function(g){ return origineDi(g)===S.filtro; });
 
+    if(registroBC.book)visibili=visibili.filter(function(g){return (g.bookmaker||"Sportium")===registroBC.book;});
+
+
     // Registro: sempre le pick più recenti in cima, anche dopo download dal cloud.
     visibili.sort(function(a,b){
       if(a.data!==b.data) return a.data>b.data ? -1 : 1;
@@ -3491,6 +3683,13 @@ html[data-oled="1"] .bc-fin :is(.bc-tile,.cassa-book,.confronto,.verdetto-soldi,
       return bi.localeCompare(ai,undefined,{numeric:true});
     });
 
+    var daChiudere = visibili.filter(function(g){ return g.esito==="aperta"; });
+    banner.appendChild(el("span",{text:"Schedine aperte · "+daChiudere.length}));
+    banner.appendChild(el("small",{text:"Apri Live ›"}));
+    if(!visibili.length && S.giocate.length){
+      wrap.appendChild(el("p",{"class":"campione",text:"Nessuna schedina con questi filtri."}));
+      return wrap;
+    }
     if(!visibili.length){
       wrap.appendChild(el("div",{"class":"vuoto"},[
         el("h2",{"class":"serif","text":"Registro vuoto"}),
@@ -3624,12 +3823,10 @@ html[data-oled="1"] .bc-fin :is(.bc-tile,.cassa-book,.confronto,.verdetto-soldi,
       ]);
     }
 
-    var daChiudere = visibili.filter(function(g){ return g.esito==="aperta"; });
     if(daChiudere.length){
-      wrap.appendChild(el("section",{"class":"da-chiudere"},[
-        el("p",{"class":"etich","text":"Da chiudere \u00B7 "+daChiudere.length}),
-        el("ul",null,daChiudere.map(voceRegistro))
-      ]));
+      wrap.appendChild(el("section",{"class":"da-chiudere"},daChiudere.map(function(g){
+        return schedaRegistroBC(g,voceRegistro(g));
+      })));
     }
     var giorni = [], perGiorno = {};
     visibili.forEach(function(g){
@@ -3638,15 +3835,16 @@ html[data-oled="1"] .bc-fin :is(.bc-tile,.cassa-book,.confronto,.verdetto-soldi,
       if(!perGiorno[d]){ perGiorno[d] = []; giorni.push(d); }
       perGiorno[d].push(g);
     });
+    if(giorni.length)wrap.appendChild(el("h2",{text:"Storico"}));
     giorni.forEach(function(d){
       var contano = perGiorno[d].filter(contaNelGiorno);
       var tot = contano.reduce(function(a,g){ return a+(Number(g.profitto)||0); },0);
-      wrap.appendChild(el("div",{"class":"giorno-testa"},[
-        el("span",{"class":"etich","text":giornoBreve(d)}),
+      var testaGiorno=el("div",{"class":"giorno-testa"},[
+        el("span",{"class":"etich","text":d===oggi()?"Oggi":d===piuGiorni(oggi(),-1)?"Ieri":giornoBreve(d)}),
         contano.length ? el("span",{"class":"tab giorno-tot","style":{color: tot>0.004 ? "#4FB286" : tot<-0.004 ? "#D4635F" : "#8C9BA8"},
-          "text":"giornata "+segnato(tot)}) : null
-      ]));
-      wrap.appendChild(el("ul",null,perGiorno[d].map(voceRegistro)));
+          "text":segnato(tot)}) : null
+      ]);
+      wrap.appendChild(piegaBC("g"+d,"day488",[testaGiorno],el("ul",null,perGiorno[d].map(voceRegistro))));
     });
     return wrap;
   }
@@ -4087,8 +4285,8 @@ html[data-oled="1"] .bc-fin :is(.bc-tile,.cassa-book,.confronto,.verdetto-soldi,
     return {pagina:pagina,sezioni:sezioni,monta:monta};
   }
 
-  function graficoSaldoBC(){
-    var delta={}, fine=oggi(), periodo=pannelliBC.saldo;
+  function graficoSaldoBC(mini){
+    var delta={}, fine=oggi(), periodo=mini?"7G":pannelliBC.saldo;
     function aggiungi(data,v){
       if(!/^\d{4}-\d\d-\d\d$/.test(data)||data>fine) return;
       delta[data]=(delta[data]||0)+(Number(v)||0);
@@ -4123,6 +4321,7 @@ html[data-oled="1"] .bc-fin :is(.bc-tile,.cassa-book,.confronto,.verdetto-soldi,
     linea+=" H300";
     var curva=el("div",{role:"img","aria-label":"Saldo da "+euro(primo.v)+" a "+euro(valore)+", minimo "+euro(min)+", massimo "+euro(max)});
     curva.innerHTML='<svg viewBox="0 0 306 76" aria-hidden="true"><defs><linearGradient id="saldoOro" x2="0" y2="1"><stop stop-color="#ffd873" stop-opacity=".35"/><stop offset="1" stop-color="#ffd873" stop-opacity="0"/></linearGradient></defs><path d="'+linea+' V76 H0 Z" fill="url(#saldoOro)"/><path d="'+linea+'" fill="none" stroke="#ffd873" stroke-width="2"/><circle cx="300" cy="'+y(valore)+'" r="3" fill="#ffd873"/></svg>';
+    if(mini)return curva;
     return el("div",{"class":"bc-tile"},[
       el("strong",{text:"Andamento saldo"}),
       scelteBC(["7G","30G","90G","Tutto"],periodo,function(p){pannelliBC.saldo=p;},"bc-period"),
@@ -4143,7 +4342,7 @@ html[data-oled="1"] .bc-fin :is(.bc-tile,.cassa-book,.confronto,.verdetto-soldi,
   function schedaBook(cassa, k){
     var nome=NOMI_BOOK[cassa], liberi=cent(k.bankroll-k.impegnato);
     var idCampo="saldo-sito-"+cassa.toLowerCase();
-    var inSito=el("input",{"type":"text","inputmode":"decimal","class":"tab","id":idCampo,
+    var inSito=el("input",{"data-soldi":"1","type":"text","inputmode":"decimal","class":"tab","id":idCampo,
       "placeholder":euro(liberi).replace("€",""),"autocomplete":"off"});
     inSito.value=CASSA_UI.sito[cassa]||"";
     // Una sola ridisegnata: Invio fa solo uscire dal campo, e il "change"
@@ -4316,7 +4515,7 @@ html[data-oled="1"] .bc-fin :is(.bc-tile,.cassa-book,.confronto,.verdetto-soldi,
         "onclick":function(){ CASSA_UI.modulo=!CASSA_UI.modulo; disegna(); }})
     ]));
     if(CASSA_UI.modulo){
-      var inImporto = el("input",{"type":"number","inputmode":"decimal","step":"10","class":"tab","placeholder":"10.00","id":"movimento-importo"});
+      var inImporto = el("input",{"data-soldi":"1","type":"number","inputmode":"decimal","step":"10","class":"tab","placeholder":"10.00","id":"movimento-importo"});
       var inDataV = el("input",{"type":"date","value":oggi(),"aria-label":"Data del movimento"});
       var registraMovimento = function(tipo){
         var v = parseFloat(inImporto.value);
@@ -4534,7 +4733,7 @@ html[data-oled="1"] .bc-fin :is(.bc-tile,.cassa-book,.confronto,.verdetto-soldi,
 
   // Tetto ai versamenti del mese: un'impostazione, sta in Dati.
   function schedaTetto(){
-    var inBudget = el("input",{"type":"number","inputmode":"decimal","class":"tab","id":"tetto-mese",
+    var inBudget = el("input",{"data-soldi":"1","type":"number","inputmode":"decimal","class":"tab","id":"tetto-mese",
       "step":"10","value":S.budgetMese});
     inBudget.addEventListener("change",function(){
       S.budgetMese = parseFloat(this.value)||0; CLOUD.settingsDirty=true; salva(); disegna();
@@ -4995,7 +5194,7 @@ html[data-oled="1"] .bc-fin :is(.bc-tile,.cassa-book,.confronto,.verdetto-soldi,
     var letta=CODOCR.stato==="pronto"?CODOCR.risultato:null;
     var inQuota=el("input",{"type":"number","inputmode":"decimal","step":"0.01","placeholder":letta&&letta.sistema?"Quota?":"Quota","class":"tab",
       "value":letta&&letta.quota?String(letta.quota):""});
-    var inPuntata=el("input",{"type":"number","inputmode":"decimal","step":"0.5","class":"tab",
+    var inPuntata=el("input",{"data-soldi":"1","type":"number","inputmode":"decimal","step":"0.5","class":"tab",
       "value":String(letta&&letta.stake?letta.stake:ultimaPuntataCodici())});
     function aggiungi(){
       if(aggiungiCodice(inCodice.value,inQuota.value,inPuntata.value,letta)){
@@ -5056,7 +5255,7 @@ html[data-oled="1"] .bc-fin :is(.bc-tile,.cassa-book,.confronto,.verdetto-soldi,
       g.cloudDirty=true; CODBONUS=null; salva(); disegna();
     }
     function rigaBonus(g){
-      var inB=el("input",{"type":"number","inputmode":"decimal","step":"0.01","class":"tab","placeholder":"Bonus \u20AC","value":bonusDi(g)?String(bonusDi(g)):""});
+      var inB=el("input",{"data-soldi":"1","type":"number","inputmode":"decimal","step":"0.01","class":"tab","placeholder":"Bonus \u20AC","value":bonusDi(g)?String(bonusDi(g)):""});
       inB.addEventListener("keydown",function(e){ if(e&&e.key==="Enter") salvaBonus(g,inB.value); });
       return el("div",{"class":"codici-bonus"},[inB,
         el("button",{"class":"principale","text":"OK","onclick":function(){ salvaBonus(g,inB.value); }}),

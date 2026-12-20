@@ -101,7 +101,9 @@ vm.runInNewContext(html.slice(html.lastIndexOf("<script>")+8,html.lastIndexOf("<
 (async()=>{
   await new Promise(r=>setTimeout(r,5));
   const app=document.getElementById("app");
-  const inAlto=app.children[0].textContent;
+  assert.equal(findElement(app,x=>x.className==="total488 tab").textContent,"€77,50");
+  clickNav(app,"Cassa");
+  const inAlto=findElement(app,x=>x.className==="cassa-book"&&x.attributes["data-book"]==="PRINCIPALE").textContent;
   // Principale: 50 versati + 5 (Sportium) + 3 (Sportbet del 16/10) - 10 prelevati = 48.
   assert.ok(inAlto.includes("\u20AC48,00"),"cassa principale senza le giocate Sportbet dal 17/10: "+inAlto.slice(0,60));
   clickNav(app,"Codici");

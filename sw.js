@@ -1,4 +1,4 @@
-const CACHE='bet-core-v4-87-fin';
+const CACHE='bet-core-v4-88-home';
 const ASSETS=['./','./fonts/BarlowCondensed_700Bold_Italic.woff','./fonts/Inter_400Regular.woff','./fonts/Inter_700Bold.woff','./index.html','./stadium.webp','./market-taxonomy.js?v=20261021a','./market-metrics.js?v=20261021a','./sync-merge.js?v=20261021a','./receipt-parser.js?v=20261021a','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-192.png?v=485','./icon-512.png?v=485'];
 
 // Aggiornamento (v4.58, 07/11/2026). Prima la versione nuova prendeva il

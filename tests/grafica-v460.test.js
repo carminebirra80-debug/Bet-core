@@ -139,7 +139,7 @@ if(caso(1)){
   assert.equal(barra().tagName,"NAV");
   assert.equal(barra().children.map(x=>x.textContent).join(","),"Registro,Live,Nuova,Codici,Cassa,Rendimento",
     "sei schede nella barra, Nuova al centro");
-  assert.equal(tutti(testa(),x=>x.tagName==="BUTTON").map(x=>x.textContent).join(","),"Dati,Guida","Dati e Guida stanno nell'intestazione");
+  assert.equal(tutti(testa(),x=>x.tagName==="BUTTON").map(x=>x.textContent).join(","),"Dati,Guida,Attiva nero OLED","Dati e Guida stanno nell'intestazione");
   vai("dati");
   assert.ok(app.textContent.includes("Backup e trasferimento dati"),"Dati si apre dall'intestazione");
   assert.ok(classe(trova(testa(),x=>x.textContent==="Dati"&&x.tagName==="BUTTON"),"on"),"la voce aperta e' segnata");
@@ -154,12 +154,14 @@ if(caso(1)){
 if(caso(2)){
   vai("registro");
   // Sportium: 100 versati -10 +10,50 +3,50 -5 +5,20 = 104,20. Sportbet: 20 +5,50 -5 +7,50 +4,10 = 32,10.
-  assert.ok(testa().textContent.includes("€104,20+€4,20risultato reale"),"cassa Sportium in alto: "+testa().textContent.slice(0,80));
-  assert.ok(testa().textContent.includes("Sportbet · codici€32,10"),"saldo Sportbet in alto: "+testa().textContent);
-  assert.ok(testa().textContent.includes("€5,00 in gioco · €99,20 liberi"),"in gioco e liberi restano: "+testa().textContent);
+  assert.equal(trova(app,x=>classe(x,"total488")).textContent,"€136,30");
+  const split=trova(app,x=>classe(x,"split488"));
+  assert.ok(split.textContent.includes("Disponibile€131,30In gioco€5,00"),split.textContent);
   assert.ok(!testa().textContent.includes("dal massimo documentato"),"fuori dalla Cassa l'intestazione resta corta");
   vai("cassa");
-  assert.ok(testa().textContent.includes("↓ €10,00 dal massimo documentato di €114,20"),"in Cassa c'e' la distanza dal massimo: "+testa().textContent);
+  assert.ok(app.textContent.includes("€10,00 dal massimo documentato di €114,20"));
+  assert.ok(app.textContent.includes("Sportium€104,20"));
+  assert.ok(app.textContent.includes("Sportbet€32,10"));
 }
 
 // 3. Registro per giornata.
@@ -167,13 +169,13 @@ if(caso(3)){
   vai("registro");
   const daChiudere=trova(app,x=>classe(x,"da-chiudere"));
   assert.ok(daChiudere,"riquadro delle giocate aperte mancante");
-  assert.ok(daChiudere.textContent.startsWith("Da chiudere · 1"),daChiudere.textContent.slice(0,40));
+  assert.ok(trova(app,x=>classe(x,"bc-banner")).textContent.startsWith("Schedine aperte · 1"),daChiudere.textContent.slice(0,40));
   assert.ok(daChiudere.textContent.includes("Tenerife - Ceuta"),"l'aperta sta nel riquadro in cima");
   assert.equal(tutti(daChiudere,x=>x.tagName==="BUTTON").map(x=>x.textContent).join(","),"Vinta,Persa,Rimb.,Modifica,Elimina",
     "un'aperta ha subito i tasti per chiuderla");
   const giorni=tutti(app,x=>classe(x,"giorno-testa")).map(x=>x.textContent);
-  assert.deepEqual(giorni,["Dom 08/11giornata -€4,50","Sab 07/11giornata -€5,00","Lun 02/11giornata +€10,50",
-    "Dom 01/11giornata +€3,50","Dom 25/10giornata +€2,50","Dom 18/10giornata +€5,20"],"giorni col loro totale, dal piu' recente");
+  assert.deepEqual(giorni,["Dom 08/11-€4,50","Sab 07/11-€5,00","Lun 02/11+€10,50",
+    "Dom 01/11+€3,50","Dom 25/10+€2,50","Dom 18/10+€5,20"],"giorni col loro totale, dal piu' recente");
   assert.ok(!giorni.some(x=>x.includes("14/11")),"l'aperta non compare anche fra i giorni");
   assert.ok(!app.textContent.includes("Codice 771204"),"i codici restano fuori da Tutte, e dal totale della giornata");
   const riga=()=>trova(app,x=>x.tagName==="LI"&&x.textContent.includes("Bologna - Napoli"));
