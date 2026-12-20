@@ -153,7 +153,8 @@ vm.runInNewContext(html.slice(html.lastIndexOf("<script>")+8,html.lastIndexOf("<
   const versSportbet=findElement(app,x=>x.tagName==="LI"&&x.className==="vers"&&x.textContent.includes("versamento · Sportbet"));
   assert.ok(findElement(versSportbet,x=>x.tagName==="BUTTON"&&x.textContent==="Sposta in Sportium"),"da Sportbet il tasto porta verso Sportium");
   findElement(riga,x=>x.tagName==="BUTTON"&&x.textContent==="Sposta in Sportbet").listeners.click();
-  assert.ok(app.children[0].textContent.includes("\u20AC58,00"),"la principale torna a 58: "+app.children[0].textContent.slice(0,60));
+  const principale=findElement(app,x=>x.className==="cassa-book"&&x.attributes["data-book"]==="PRINCIPALE");
+  assert.ok(principale.textContent.startsWith("Sportium€58,00"),"la principale torna a 58: "+principale.textContent.slice(0,60));
   const mov=JSON.parse(storage["registro-tipster-v1"]).versamenti.find(v=>v.tipoMovimento==="prelievo");
   assert.equal(mov.cassa,"CODICI","il prelievo e' ora nella cassa Sportbet");
   assert.equal(mov.cloudDirty,true,"la correzione va al cloud");

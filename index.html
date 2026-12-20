@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041124">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.86</title>
+<title>Registro BET Core v4.87</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
@@ -620,6 +620,67 @@ html,body{font-family:var(--lettura)}
   .bc-head-live .bc-day strong{font-size:14px}
   .bc-markets .mese-riga{font-size:12px}
 }
+/* 4.87 · Cassa e Rendimento */
+header.bc-fin-head{display:block;padding:0 16px;border:0}
+.bc-fin-head .bc-brand{border:0}
+.bc-fin-head .testa-link{margin-left:auto;font-style:normal}
+.bc-fin-head .testa-voce{padding:0 4px;color:var(--oro)}
+.bc-fin.pag{padding:4px 14px 28px}
+.bc-fin h1{font:italic 700 36px/1.1 var(--sport);text-transform:uppercase;color:var(--oro);margin:0 0 10px}
+.bc-tabs487,.bc-period{display:flex;margin:8px 0 14px;border-bottom:1px solid var(--bordo2)}
+.bc-tabs487 button,.bc-period button{flex:1 1 auto;padding:0 3px;min-height:44px;background:transparent;color:var(--tenue2);font:inherit;font-size:clamp(12px,3.55vw,16px);border:0}
+.bc-tabs487 [aria-pressed=true]{box-shadow:inset 0 -3px var(--oro);color:white;font-weight:700}
+.bc-period{border:1px solid var(--bordo2);border-radius:11px;margin:10px 0;flex-wrap:wrap}
+.bc-period button{min-height:38px;border-radius:9px;font-size:clamp(11px,3.15vw,14px)}
+.bc-period [aria-pressed=true]{background:var(--oro);color:#071524;font-weight:700}
+.bc-fin .bc-tile,.bc-fin .cassa-book,.bc-fin .confronto,.bc-fin .verdetto-soldi,.bc-fin .grafico{
+ background:linear-gradient(115deg,#112a43,#091829);border:1px solid #37516a;border-radius:14px;padding:14px;margin:0 0 10px;overflow-wrap:anywhere}
+.bc-fin .confronto{padding:0;overflow:hidden}
+.bc-fin .bc-total{font-size:clamp(32px,10vw,50px);display:block;text-align:center;padding:6px 0 12px}
+.bc-split,.bc-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bc-split{text-align:center;border-top:1px solid var(--bordo2);padding-top:10px;font-size:14px}
+.bc-split span+span{border-left:1px solid var(--bordo2)}
+.bc-split b,.bc-kpis b{display:block;font-size:clamp(19px,5.6vw,28px);margin-top:5px}
+.bc-kpis .bc-tile{margin:0;font-size:14px;padding:12px}
+.bc-kpis b{font-size:clamp(21px,6.1vw,30px);letter-spacing:-.04em}
+.bc-fin .cassa-book{padding:0}
+.bc-fin summary{padding:12px 14px;cursor:pointer;list-style:none}
+.bc-fin summary:after{content:"›";color:var(--oro);font-size:22px}
+.bc-fin details[open] summary:after{transform:rotate(90deg)}
+.bc-fin .cassa-book-cifra{margin-left:auto;font:700 17px var(--lettura)}
+.bc-fin .bc-control{padding:0 14px 12px}
+.bc-ends{display:flex;justify-content:space-between;font-size:12px;color:var(--tenue2);gap:8px}
+.bc-fin .tetto-riga{flex-wrap:wrap;gap:6px}
+.bc-fin .tetto:first-child{margin:0;border:0;padding:0}
+.bc-fin .tetto:first-child .etich{font:700 16px var(--lettura);letter-spacing:0;text-transform:none;color:white}
+.bc-fin .barra{height:8px;border-radius:6px}
+.bc-fin .confronto-nome{color:white!important;font:700 14px var(--lettura)}
+.bc-fin .confronto-campione{font-size:11px;color:var(--tenue2)}
+.bc-fin .confronto-campione .barra{height:3px}
+.bc-fin .confronto-testa,.bc-fin .confronto-valori{display:grid;grid-template-areas:"nome numero netto roi";grid-template-columns:minmax(0,1fr) 14% 26% 18%;align-items:center;font-size:13px;letter-spacing:0;text-transform:none}
+.bc-fin .confronto-testa{font-size:12px}
+.bc-fin .confronto-testa span:nth-child(3),.bc-fin .confronto-valori span:nth-child(3){display:none}
+.bc-fin .confronto-valori span:nth-child(2){display:block}
+.bc-fin .confronto-testa span:nth-child(5),.bc-fin .confronto-valori span:nth-child(5){grid-area:netto;font-size:inherit}
+.bc-fin .confronto-valori span:nth-child(4)::before{content:none}
+.bc-fin .confronto-valori span:nth-child(4){font-weight:700}
+@media(max-width:360px){.bc-fin.pag{padding-inline:9px}.bc-fin .confronto-testa,.bc-fin .confronto-riga{padding-inline:7px}.bc-fin .confronto-valori,.bc-fin .confronto-nome{font-size:12px}}
+header.bc-fin-head .bc-brand{padding:3px 0;gap:6px}
+.bc-fin-head .bc-brand small{margin-left:4px}
+.bc-fin .bc-budget .tetto:first-child .etich{font:400 12px var(--lettura);color:var(--tenue2);order:3;flex-basis:100%}
+.bc-fin .bc-budget .avviso{margin:6px 0 0}
+.bc-fin .bc-budget strong{font-size:15px}
+.bc-fin .bc-budget .tetto-riga{margin-bottom:6px}
+.bc-fin .bc-tile{padding:11px 13px}
+.bc-fin .bc-total{line-height:1.15}
+.bc-fin .bc-split{padding-top:6px}
+.bc-fin .bc-split b{line-height:1.2}
+.bc-fin summary{padding:7px 13px}
+.bc-fin .ris-riga{padding:0 0 12px}
+.bc-fin .freschi{padding:12px 0 0}
+.bc-fin .confronto-valori span:nth-child(4),.bc-fin .confronto-valori span:nth-child(5){font-weight:700}
+html[data-oled="1"] .bc-fin :is(.bc-tile,.cassa-book,.confronto,.verdetto-soldi,.grafico){background:#000}
+@media(max-width:360px){header.bc-fin-head{padding-inline:8px}.bc-fin-head .bc-brand>span{font-size:20px}.bc-fin-head .testa-voce{font-size:12px}.bc-fin-head .bc-brand small{padding-inline:4px}}
 </style>
 </head>
 <body>
@@ -691,7 +752,7 @@ html,body{font-family:var(--lettura)}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.86";
+  var VERSIONE = "4.87";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -2539,7 +2600,7 @@ html,body{font-family:var(--lettura)}
   function disegna(){
     if(S.vista!=="live") provaBC=null;
     var c = conti();
-    var a = andamento(c.chiuse);
+
     var app = document.getElementById("app");
     while(app.firstChild) app.removeChild(app.firstChild);
 
@@ -2564,7 +2625,12 @@ html,body{font-family:var(--lettura)}
           return el("button",{"type":"button","class":"testa-voce"+(S.vista===v[0]?" on":""),"text":v[1],"data-vista":v[0],
             "onclick":function(){ S.vista=v[0]; disegna(); window.scrollTo(0,0); }});
         }));
-    app.appendChild(el("header",{"class":live?"bc-head-live":codiciInTesta?"due-book":"un-book"},[
+    if(S.vista==="cassa" || S.vista==="tipster"){
+      app.appendChild(el("header",{"class":"bc-fin-head"},[
+        el("div",{"class":"bc-brand"},[el("img",{src:"./icon-192.png",alt:""}),el("span",{text:"BET CORE"}),linkTesta,el("small",{text:"v"+VERSIONE})]),
+        S.errore?el("p",{"class":"errore",text:S.errore}):null
+      ]));
+    }else app.appendChild(el("header",{"class":live?"bc-head-live":codiciInTesta?"due-book":"un-book"},[
       el("div",{"class":"bc-brand"},[el("img",{src:"./icon-192.png",alt:""}),el("span",{text:"BET CORE"}),live?linkTesta:el("small",{text:"v"+VERSIONE})]),
       live ? null : bookTesta(codiciInTesta?"Sportium":"Cassa",c,"book-sx"),
       !live && codiciInTesta ? bookTesta("Sportbet",ccTesta,"book-dx") : null,
@@ -2576,11 +2642,6 @@ html,body{font-family:var(--lettura)}
         ]),
         linkTesta
       ]),
-      S.vista!=="cassa" ? null : a.drawdown > 0.004
-        ? el("p",{"class":"sotto tab testa-massimo","style":{color:"#C8873A"},
-            "text":"\u2193 "+euro(a.drawdown)+" dal massimo documentato di "+euro(a.picco)+
-                   " ("+a.pct.toFixed(0)+"%)"})
-        : (c.chiuse.length ? el("p",{"class":"sotto tab testa-massimo","text":"sei al massimo storico"}) : null),
       c.disponibile < -0.004 ? el("p",{"class":"errore avviso-sotto-zero",
         text:(codiciInTesta?"Sportium":"La cassa")+" sotto zero: manca un versamento? Registralo in Cassa."}) : null,
       S.errore ? el("p",{"class":"errore","text":S.errore}) : null
@@ -4003,6 +4064,82 @@ html,body{font-family:var(--lettura)}
     salva(); disegna();
   }
 
+  // Stato locale della presentazione, escluso da salvataggi e sincronizzazione.
+  var pannelliBC={cassa:"Riepilogo",tipster:"Tipster",saldo:"7G"};
+  function scelteBC(nomi,attivo,cambia,classe){
+    return el("div",{"class":classe||"bc-tabs487"},nomi.map(function(nome){
+      return el("button",{type:"button",text:nome,"aria-pressed":String(nome===attivo),
+        onclick:function(){ cambia(nome); disegna(); }});
+    }));
+  }
+  function schedeBC(vista,titolo,nomi){
+    var pagina=el("div",{"class":"pag bc-fin"}),
+        barra=scelteBC(nomi,pannelliBC[vista],function(nome){pannelliBC[vista]=nome;});
+    pagina.appendChild(el("h1",{text:titolo}));
+    var sezioni=nomi.map(function(nome){
+      return el("section",{"aria-label":nome,style:{display:nome===pannelliBC[vista]?"":"none"}});
+    });
+    function monta(){
+      pagina.appendChild(barra);
+      sezioni.forEach(function(s){pagina.appendChild(s);});
+      return pagina;
+    }
+    return {pagina:pagina,sezioni:sezioni,monta:monta};
+  }
+
+  function graficoSaldoBC(){
+    var delta={}, fine=oggi(), periodo=pannelliBC.saldo;
+    function aggiungi(data,v){
+      if(!/^\d{4}-\d\d-\d\d$/.test(data)||data>fine) return;
+      delta[data]=(delta[data]||0)+(Number(v)||0);
+    }
+    ["PRINCIPALE","CODICI"].forEach(function(book){
+      conCassa(book,function(){
+        movimentiCassa().forEach(function(v){aggiungi(v.data,importoCassa(v));});
+        chiuseTutte().filter(rigaRealeCore).forEach(function(g){aggiungi(g.data,g.profitto);});
+      });
+    });
+    var date=Object.keys(delta).sort();
+    if(!date.length) return null;
+    var inizio=periodo==="Tutto"?date[0]:piuGiorni(fine,1-parseInt(periodo,10));
+    var valore=0, punti=[];
+    date.forEach(function(d){
+      valore+=delta[d];
+      if(d<inizio) punti=[{d:inizio,v:valore}];
+      else if(d===inizio) punti=[{d:d,v:valore}];
+      else {
+        if(!punti.length) punti.push({d:inizio,v:0});
+        punti.push({d:d,v:valore});
+      }
+    });
+    var primo=punti[0], min=primo.v,max=min;
+    punti.forEach(function(p){min=Math.min(min,p.v);max=Math.max(max,p.v);});
+    function y(v){return max===min?36:4+64*(max-v)/(max-min);}
+    var durata=Date.parse(fine)-Date.parse(inizio);
+    var linea="M0 "+y(primo.v);
+    punti.slice(1).forEach(function(p){
+      linea+=" H"+(300*(Date.parse(p.d)-Date.parse(inizio))/durata)+" V"+y(p.v);
+    });
+    linea+=" H300";
+    var curva=el("div",{role:"img","aria-label":"Saldo da "+euro(primo.v)+" a "+euro(valore)+", minimo "+euro(min)+", massimo "+euro(max)});
+    curva.innerHTML='<svg viewBox="0 0 306 76" aria-hidden="true"><defs><linearGradient id="saldoOro" x2="0" y2="1"><stop stop-color="#ffd873" stop-opacity=".35"/><stop offset="1" stop-color="#ffd873" stop-opacity="0"/></linearGradient></defs><path d="'+linea+' V76 H0 Z" fill="url(#saldoOro)"/><path d="'+linea+'" fill="none" stroke="#ffd873" stroke-width="2"/><circle cx="300" cy="'+y(valore)+'" r="3" fill="#ffd873"/></svg>';
+    return el("div",{"class":"bc-tile"},[
+      el("strong",{text:"Andamento saldo"}),
+      scelteBC(["7G","30G","90G","Tutto"],periodo,function(p){pannelliBC.saldo=p;},"bc-period"),
+      curva,el("div",{"class":"bc-ends tab"},[el("span",{text:breve(inizio)+" · "+euro(primo.v)}),el("span",{text:"Oggi · "+euro(valore)})])
+    ]);
+  }
+
+  function numeriBC(r){
+    var colore=r.profitto>0?"var(--verde)":r.profitto<0?"var(--rosso)":"inherit";
+    return el("div",{"class":"bc-kpis"},[
+      ["Profitto netto",r.n?segnato(r.profitto):"—",colore],
+      ["ROI",r.giocato?(r.roi>0?"+":"")+r.roi.toFixed(1).replace(".",",")+"%":"—",colore],
+      ["Giocate chiuse",String(r.n)],["Vinte",r.n?Math.round(100*r.vinte/r.n)+"%":"—"]
+    ].map(function(k){
+      return el("div",{"class":"bc-tile"},[el("strong",{text:k[0]}),el("b",{"class":"tab",style:{color:k[2]||"inherit"},text:k[1]})]);
+    }));
+  }
   function schedaBook(cassa, k){
     var nome=NOMI_BOOK[cassa], liberi=cent(k.bankroll-k.impegnato);
     var idCampo="saldo-sito-"+cassa.toLowerCase();
@@ -4020,8 +4157,16 @@ html,body{font-family:var(--lettura)}
     inSito.addEventListener("change",controlla);
     inSito.addEventListener("keydown",function(e){ if(e && e.key==="Enter"){ e.preventDefault(); inSito.blur(); } });
 
+    function scheda(){
+      var aperta=pannelliBC[cassa];
+      var d=el("details",{"class":"cassa-book","data-book":cassa,open:aperta?"":null},[
+        figli[0],el("div",{"class":"bc-control"},figli.slice(1))
+      ]);
+      d.addEventListener("toggle",function(){pannelliBC[cassa]=d.open;});
+      return d;
+    }
     var figli=[
-      el("div",{"class":"cassa-book-top"},[
+      el("summary",{"class":"cassa-book-top"},[
         el("span",{"class":"cassa-book-nome","text":nome}),
         el("span",{"class":"serif tab cassa-book-cifra","text":euro(k.bankroll)})
       ]),
@@ -4033,7 +4178,7 @@ html,body{font-family:var(--lettura)}
     if(!aperto){
       figli.push(el("button",{"type":"button","class":"cassa-apri-controllo","text":"Confronta col saldo del sito",
         "onclick":function(){ CASSA_UI.controllo[cassa]=true; disegna(); }}));
-      return el("div",{"class":"cassa-book","data-book":cassa},figli);
+      return scheda();
     }
     figli.push(el("div",{"class":"cassa-controllo"},[
       el("div",{"style":{flex:"1"}},[
@@ -4066,30 +4211,34 @@ html,body{font-family:var(--lettura)}
     }else if(CASSA_UI.sito[cassa]){
       figli.push(el("p",{"class":"cassa-esito no","text":"Scrivi solo la cifra, per esempio 56,81."}));
     }
-    return el("div",{"class":"cassa-book","data-book":cassa},figli);
+    return scheda();
   }
 
   function vistaCassa(c){
-    var pag = el("div",{"class":"pag"});
+    var vista=schedeBC("cassa","Cassa",["Riepilogo","Movimenti","Storico"]);
+    var pag=vista.sezioni[0];
     var cc = conCassa("CODICI",conti);
     var codiciAttivi = conCassa("CODICI",movimentiCassa).length || cc.chiuse.length || cc.aperte.length;
     if(!codiciAttivi) CASSA_UI.book="PRINCIPALE";
 
-    // 1. La cassa: quanto c'e' sui book, come vanno i soldi, quanto hai versato nel mese.
-    pag.appendChild(el("p",{"class":"etich cassa-sez","style":{marginTop:"0"},"text":codiciAttivi?"Quanto hai sui book":"Quanto hai in cassa"}));
+    var totale=c.bankroll+cc.bankroll, inGioco=c.impegnato+cc.impegnato;
+    pag.appendChild(el("div",{"class":"bc-tile"},[
+      el("strong",{text:"Saldo complessivo"}),
+      el("b",{"class":"bc-total tab",text:euro(totale)}),
+      el("div",{"class":"bc-split tab"},["Disponibile","In gioco"].map(function(label,i){
+        return el("span",null,[el("span",{text:label}),el("b",{text:euro(i?inGioco:totale-inGioco)})]);
+      }))
+    ]));
     pag.appendChild(schedaBook("PRINCIPALE",c));
-    if(codiciAttivi){
-      pag.appendChild(schedaBook("CODICI",cc));
-      var totale=c.bankroll+cc.bankroll, inGioco=c.impegnato+cc.impegnato;
-      pag.appendChild(el("div",{"class":"cassa-totali"},[
-        el("div",null,[el("span",{"class":"etich","text":"Totale"}),el("span",{"class":"tab","style":{fontWeight:"600"},"text":euro(totale)})]),
-        el("div",null,[el("span",{"class":"etich","text":"In gioco"}),el("span",{"class":"tab","text":euro(inGioco)})]),
-        el("div",null,[el("span",{"class":"etich","text":"Liberi"}),el("span",{"class":"tab","text":euro(totale-inGioco)})])
-      ]));
-    }
-
-    var graf = graficoRisultato(c.chiuse.concat(cc.chiuse));
-    if(graf) pag.appendChild(graf);
+    if(codiciAttivi) pag.appendChild(schedaBook("CODICI",cc));
+    var saldo=graficoSaldoBC();
+    var graf=graficoRisultato(c.chiuse.concat(cc.chiuse));
+    if(graf) vista.sezioni[2].appendChild(graf);
+    var a=andamento(c.chiuse);
+    if(c.chiuse.length || a.drawdown>0.004) vista.sezioni[2].appendChild(el("p",{"class":"campione tab",
+      text:(codiciAttivi?"Sportium · ":"")+(a.drawdown>0.004
+        ? euro(a.drawdown)+" dal massimo documentato di "+euro(a.picco)+" ("+a.pct.toFixed(0)+"%)"
+        : "Sei al massimo storico")}));
 
     // Soldi veri e budget del mese in una sola scheda. Il risultato delle
     // giocate (il metodo) resta nello storico, mese per mese.
@@ -4102,8 +4251,24 @@ html,body{font-family:var(--lettura)}
     var barraM = el("div",{"class":"barra"});
     barraM.appendChild(el("div",{"class":"barra-piena","style":{
       width: Math.min(100, S.budgetMese>0 ? (mese/S.budgetMese)*100 : 0)+"%",
-      background: mese >= S.budgetMese ? "#D4635F" : "#C8873A"
+      background: mese >= S.budgetMese ? "var(--rosso)" : "var(--oro)"
     }}));
+    pag.appendChild(el("div",{"class":"bc-tile bc-budget"},[
+      el("div",{"class":"tetto"},[
+        el("div",{"class":"tetto-riga"},[
+          el("strong",{text:"Budget mensile"}),
+          el("span",{"class":"etich","text":codiciAttivi?"Versato questo mese dal conto · Sportium + Sportbet":"Versato questo mese dal conto"}),
+          el("span",{"class":"tab","style":{fontSize:"12px",
+            color: mese >= S.budgetMese ? "var(--rosso)" : "var(--tenue2)"},
+            "text": euro(mese)+" di "+euro(S.budgetMese)})
+        ]),
+        barraM,
+        el("p",{"class":"avviso","text": mese >= S.budgetMese
+          ? "Budget del mese esaurito. Il prossimo versamento dal conto lo supera."+notaFondo
+          : "Restano "+euro(restaMese)+" di budget questo mese."+notaFondo})
+      ]),
+    ]));
+    if(saldo) pag.appendChild(saldo);
     pag.appendChild(el("div",{"class":"ris verdetto-soldi"},[
       el("div",{"class":"ris-riga"},[
         el("div",{"class":"ris-top"},[
@@ -4115,18 +4280,6 @@ html,body{font-family:var(--lettura)}
             (Math.abs(rettT)>=0.005?". Comprende "+segnato(rettT)+" di rettifiche e bonus":"")+
             ". Dice come vanno i soldi: rendimento sul versato "+(realeT>=0?"+":"")+((realeT/versT)*100).toFixed(1)+"%."
           : "Registra il primo versamento per iniziare."})
-      ]),
-      el("div",{"class":"tetto"},[
-        el("div",{"class":"tetto-riga"},[
-          el("span",{"class":"etich","text":codiciAttivi?"Versato questo mese dal conto · Sportium + Sportbet":"Versato questo mese dal conto"}),
-          el("span",{"class":"tab","style":{fontSize:"12px",
-            color: mese >= S.budgetMese ? "#D4635F" : "#8C9BA8"},
-            "text": euro(mese)+" di "+euro(S.budgetMese)})
-        ]),
-        barraM,
-        el("p",{"class":"avviso","text": mese >= S.budgetMese
-          ? "Budget del mese esaurito. Il prossimo versamento dal conto lo supera."+notaFondo
-          : "Restano "+euro(restaMese)+" di budget questo mese."+notaFondo})
       ]),
       // Da dove arrivano i soldi (v4.68): conto in banca o fondo vincite.
       (function(){
@@ -4144,6 +4297,15 @@ html,body{font-family:var(--lettura)}
         ]);
       })()
     ]));
+
+    pag=vista.sezioni[1];
+    if(codiciAttivi){
+      pag.appendChild(el("div",{"class":"cassa-totali"},[
+        el("div",null,[el("span",{"class":"etich","text":"Totale"}),el("span",{"class":"tab","style":{fontWeight:"600"},"text":euro(totale)})]),
+        el("div",null,[el("span",{"class":"etich","text":"In gioco"}),el("span",{"class":"tab","text":euro(inGioco)})]),
+        el("div",null,[el("span",{"class":"etich","text":"Liberi"}),el("span",{"class":"tab","text":euro(totale-inGioco)})])
+      ]));
+    }
 
     // 2. Movimenti: il modulo si apre solo quando serve.
     var book = CASSA_UI.book;
@@ -4231,6 +4393,7 @@ html,body{font-family:var(--lettura)}
       pag.appendChild(el("p",{"class":"avviso","text":"Nessun movimento registrato."}));
     }
 
+    pag=vista.sezioni[2];
     // 3. Storico: un elenco solo, per mesi o per giorni.
     var mesi = codiciAttivi ? riepilogoMensileDueCasse() : riepilogoMensile();
     var giorni = codiciAttivi ? riepilogoGiornalieroDueCasse() : riepilogoGiornaliero();
@@ -4246,7 +4409,8 @@ html,body{font-family:var(--lettura)}
       else disegnaStoricoGiorni(pag, giorni, mesi, codiciAttivi);
     }
 
-    return pag;
+    if(!mesi.length && !giorni.length) pag.appendChild(el("p",{"class":"campione",text:"Nessun movimento o giocata nello storico."}));
+    return vista.monta();
   }
 
   // Mese per mese: giocate, movimenti e saldo a fine mese separati.
@@ -4948,40 +5112,43 @@ html,body{font-family:var(--lettura)}
     pag.appendChild(el("div",{"class":"gruppo","style":{marginTop:"28px"}},[
       el("p",{"class":"avviso","style":{margin:"0 0 10px"},"text":"Versamenti, prelievi, spostamenti e bonus Sportbet si registrano nella scheda Cassa, sezione Movimenti."}),
       el("button",{"type":"button","class":"secondario","text":"Vai ai movimenti Sportbet","onclick":function(){
-        CASSA_UI.book="CODICI"; CASSA_UI.modulo=true; S.vista="cassa"; disegna(); window.scrollTo(0,0); }})
+        CASSA_UI.book="CODICI"; CASSA_UI.modulo=true; pannelliBC.cassa="Movimenti"; S.vista="cassa"; disegna(); window.scrollTo(0,0); }})
     ]));
     return pag;
   }
 
   function vistaTipster(c){
-    var pag = el("div",{"class":"pag"});
-    var dal = S.rendPeriodo==="tutto" ? "" : INIZIO_VEGGENTE;
-    function nelPeriodo(g){ return !dal || g.data>=dal; }
-
-    var periodi = el("div",{"class":"filtri"});
-    [["veggente","Dal "+breve(INIZIO_VEGGENTE)],["tutto","Tutto lo storico"]].forEach(function(o){
-      var attivo = (S.rendPeriodo||"veggente")===o[0];
-      periodi.appendChild(el("button",{"class":"chip"+(attivo?" on":""),"text":o[1],
-        "onclick":function(){ S.rendPeriodo=o[0]; disegna(); }}));
-    });
-    pag.appendChild(periodi);
-
+    var vista=schedeBC("tipster","Rendimento",["Tipster","Mercati","Calendario","Analisi"]);
+    var pag=vista.sezioni[0], fine=oggi();
+    var periodi={"Oggi":fine,"7G":piuGiorni(fine,-6),"30G":piuGiorni(fine,-29),
+      "Mese":fine.slice(0,7)+"-01","Anno":fine.slice(0,4)+"-01-01","Tutto":""};
+    var iniziale="Dal "+breve(INIZIO_VEGGENTE);
+    periodi[iniziale]=INIZIO_VEGGENTE;
+    var periodo=S.rendPeriodo||iniziale, dal=periodi[periodo];
+    function nelPeriodo(g){ return (!dal || g.data>=dal) && (periodo==="Tutto" || periodo===iniziale || g.data<=fine); }
     // Le schede per origine contano le giocate di entrambe le casse: dal
     // 17/10/2026 una libera o una Veggente su Sportbet sta nella cassa
     // Sportbet, ma resta una libera o una Veggente. I codici hanno la loro.
     var cs = conCassa("CODICI",conti);
     var chiuse = c.chiuse.concat(cs.chiuse.filter(function(g){ return origineDi(g)!=="CODICI"; })).filter(nelPeriodo);
     var aperte = c.aperte.concat(cs.aperte.filter(function(g){ return origineDi(g)!=="CODICI"; }));
-    if(!chiuse.length){
-      pag.appendChild(el("p",{"text":"I numeri compaiono appena chiudi la prima giocata.",
-        "style":{fontSize:"14px",color:"#6D7F8E",textAlign:"center",padding:"32px 0"}}));
+    var tutte=c.chiuse.concat(cs.chiuse).filter(nelPeriodo);
+    if(pannelliBC.tipster!=="Analisi"){
+      vista.pagina.appendChild(scelteBC(Object.keys(periodi),periodo,function(p){S.rendPeriodo=p;},"bc-period"));
+      vista.pagina.appendChild(numeriBC(riassumi(pannelliBC.tipster==="Tipster"?tutte:chiuse)));
     }
+
+    function vuoto(sezione){
+      sezione.appendChild(el("p",{"class":"campione",text:"Nessuna giocata chiusa nel periodo."}));
+    }
+    if(!tutte.length) vuoto(pag);
 
     // A confronto (v4.60, 15/11/2026): le origini in una tabella sola, con
     // quanto manca alle 20 giocate sotto cui i numeri sono indicativi. Il
     // dettaglio di ciascuna si apre toccando la riga.
     var calendario=calendarioBC(chiuse);
-    if(calendario) pag.appendChild(calendario);
+    if(calendario) vista.sezioni[2].appendChild(calendario);
+    else vuoto(vista.sezioni[2]);
     var confronto = [];
     var tabella = el("div",{"class":"confronto","style":{display:"none"}});
     pag.appendChild(tabella);
@@ -5079,7 +5246,7 @@ html,body{font-family:var(--lettura)}
     // Solo i codici (v4.60): dal 17/10 nella cassa Sportbet ci sono anche
     // libere e Veggente, che hanno gia' la loro riga qui sopra e finivano
     // contate due volte.
-    var codiciChiusi = conCassa("CODICI",function(){ return conti().chiuse; })
+    var codiciChiusi = cs.chiuse
       .filter(function(g){ return origineDi(g)==="CODICI"; }).filter(nelPeriodo);
     if(codiciChiusi.length){
       var tc = riassumi(codiciChiusi);
@@ -5107,7 +5274,7 @@ html,body{font-family:var(--lettura)}
     if(confronto.length){
       tabella.style.display="";
       tabella.appendChild(el("div",{"class":"confronto-testa"},[
-        el("span",{"text":"Origine"}),el("span",{"text":"Gioc."}),el("span",{"text":"Vinte"}),el("span",{"text":"ROI"}),el("span",{"text":"Risultato"})
+        el("span",{"text":"Tipster"}),el("span",{"text":"Gioc."}),el("span",{"text":"Vinte"}),el("span",{"text":"ROI"}),el("span",{"text":"Netto"})
       ]));
       confronto.sort(function(a,b){return Number(!!b.r.n)-Number(!!a.r.n) || b.r.roi-a.r.roi;});
       confronto.forEach(function(x){
@@ -5131,6 +5298,9 @@ html,body{font-family:var(--lettura)}
       tabella.appendChild(el("p",{"class":"confronto-nota","text":"Tocca un nome per vedere singole, multiple e ultimi 30 giorni."}));
     }
 
+    pag=vista.sezioni[1];
+    pag.appendChild(el("p",{"class":"campione",text:"Mercati delle giocate ufficiali chiuse, esclusi i Codici."}));
+    if(!chiuse.length) vuoto(pag);
     function righeOrdinate(gruppi){
       return Object.keys(gruppi).map(function(k){ var r=gruppi[k].calcola(); r.nome=gruppi[k].nome; return r; });
     }
@@ -5197,8 +5367,8 @@ html,body{font-family:var(--lettura)}
         riga:conteggioVinte(r),
         destra:r.attesa==null?"Quote mancanti":"Attese "+r.attesa.toFixed(0)+"%"}; });
 
-    pag.appendChild(sezioneChiusura());
-    return pag;
+    vista.sezioni[3].appendChild(sezioneChiusura());
+    return vista.monta();
   }
 
   // Contro la quota di chiusura (v4.73, 12/12/2026). Ogni mattina il server
