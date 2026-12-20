@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041124">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.85</title>
+<title>Registro BET Core v4.86</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
@@ -573,6 +573,53 @@ header.bc-head-live{display:block;padding:0 10px;border:0}
 .bc-explore input{min-width:0;flex:1;accent-color:var(--oro);height:34px;margin:0;padding:0}
 html[data-oled="1"]{--sfondo:#000;--campo:#070809;--bordo:#313942;--bordo2:#20252a}
 html[data-oled="1"] :is(body,header,nav,.book-testa,.bc-day,.live-sch,.da-chiudere,.scheda,.bc-panel){background:#000}
+/* 4.86 · A+B */
+@font-face{font-family:Inter;src:url("./fonts/Inter_400Regular.woff") format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url("./fonts/Inter_700Bold.woff") format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:"Barlow Condensed";src:url("./fonts/BarlowCondensed_700Bold_Italic.woff") format("woff");font-style:italic;font-weight:700;font-display:swap}
+:root{--lettura:Inter,system-ui,sans-serif;--sport:"Barlow Condensed","Arial Narrow",sans-serif}
+html,body{font-family:var(--lettura)}
+.tab,.book-cifra,.bc-day strong,.bc-price,.bc-result,.bc-right{font-variant-numeric:tabular-nums lining-nums}
+.pag>p.etich,.pag .cassa-sez.etich,.guida-tit,.scheda-nome,.bc-panel h2,.da-chiudere>.etich,.bc-title,.bc-banner,.bc-brand>span,.live-sch-nome,.bc-score strong,.bc-live .live-riga:not(.da_iniziare) .live-punt{
+  font-family:var(--sport);font-style:italic;font-weight:700;letter-spacing:.012em;line-height:1.16;text-transform:uppercase;overflow-wrap:anywhere}
+.pag>p.etich,.pag .cassa-sez.etich,.guida-tit,.scheda-nome,.bc-panel h2,.da-chiudere>.etich,.bc-title,.bc-banner,.live-sch-nome{color:var(--oro);font-size:clamp(19px,5.3vw,23px)}
+.bc-brand>span{font-size:23px}
+.bc-score strong{font-size:clamp(36px,10.5vw,54px);padding-right:.08em}
+.bc-live .live-riga:not(.da_iniziare) .live-punt{font-size:clamp(20px,5.4vw,25px)}
+.bc-banner small,.bc-score>span,.live-partita,.bc-leg strong,.book-cifra,.bc-day strong,.live-serve,.bc-price,.campione{font-family:var(--lettura);font-style:normal;text-transform:none;letter-spacing:normal}
+.bc-banner small,.live-partita,.bc-score>span,.bc-price,.bc-leg strong,.book-cifra,.bc-day strong{font-weight:700}
+.campione,.confronto-nota{color:var(--tenue2);font-size:12px;line-height:1.55;padding:10px 12px}
+.bc-markets{border-top:1px solid var(--oro)}
+.bc-markets .mese:first-child{border-top:none}
+.bc-markets .mese-top,.bc-markets .mese-riga{align-items:baseline;gap:3px 8px;flex-wrap:wrap}
+.bc-markets .mese-top{font-weight:700;font-size:clamp(15px,4.2vw,18px)}
+.bc-markets .mese-top .tab,.confronto-valori>span:last-child{font-weight:700;font-variant-numeric:tabular-nums}
+.bc-markets .mese-riga{color:var(--tenue2);font-size:clamp(12px,3.3vw,14px)}
+.bc-markets .mese-top span:last-child,.bc-markets .mese-riga span:last-child{margin-left:auto;text-align:right}
+.confronto-nome{overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere;font-weight:700;line-height:1.3}
+.confronto-testa,.confronto-valori{grid-template-columns:2fr .65fr .85fr .85fr 1.25fr;gap:6px}
+.confronto-valori span{min-width:0;overflow-wrap:anywhere}
+.confronto-campione{font-size:12px;flex-wrap:wrap}
+.confronto-campione .barra{min-width:44px}
+@media(max-width:600px){
+  .confronto-testa,.confronto-valori>span:nth-child(2){display:none}
+  .confronto-valori{grid-template-columns:minmax(0,1fr) minmax(0,40%);grid-template-areas:"nome netto" "vinte roi";gap:5px 8px}
+  .confronto-nome{grid-area:nome}
+  .confronto-valori>span:nth-child(5){grid-area:netto;font-size:16px}
+  .confronto-valori>span:nth-child(3){grid-area:vinte;text-align:left;color:var(--tenue2)}
+  .confronto-valori>span:nth-child(3)::before{content:"Vinte "}
+  .confronto-valori>span:nth-child(4){grid-area:roi}
+  .confronto-valori>span:nth-child(4)::before{content:"ROI ";color:var(--tenue2)}
+  .confronto-riga{padding:12px}
+  .bc-live .live-partita{font-size:clamp(13px,3.65vw,15px)}
+  nav button{padding-inline:2px;font-size:clamp(10px,2.65vw,12px)}
+}
+@media(max-width:365px){
+  .confronto-riga{padding:10px 8px}
+  .confronto-nome,.confronto-valori>span:nth-child(5){font-size:14px}
+  .bc-head-live .bc-day strong{font-size:14px}
+  .bc-markets .mese-riga{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -644,7 +691,7 @@ html[data-oled="1"] :is(body,header,nav,.book-testa,.bc-day,.live-sch,.da-chiude
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.85";
+  var VERSIONE = "4.86";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -5073,15 +5120,15 @@ html[data-oled="1"] :is(body,header,nav,.book-testa,.bc-day,.live-sch,.da-chiude
             el("span",{"text":n?String(n):"\u2014"}),
             el("span",{"text":n?r.vinte+"/"+n:"\u2014"}),
             el("span",{"style":{color:colore},"text":n?(r.roi>=0?"+":"")+r.roi.toFixed(0)+"%":"\u2014"}),
-            el("span",{"style":{color:colore,fontWeight:"700"},"text":n?segnato(r.profitto):"\u2014"})
+            el("span",{"style":{color:colore,fontWeight:"700"},"text":n?nettoMercato(r.profitto):"\u2014"})
           ]),
           n<SOGLIA_CAMPIONE ? el("span",{"class":"confronto-campione"},[
             el("span",{"class":"barra"},[el("span",{"class":"barra-piena","style":{display:"block",width:Math.round((n/SOGLIA_CAMPIONE)*100)+"%",background:"#C8873A"}})]),
-            el("span",{"text":n+" di "+SOGLIA_CAMPIONE+" per giudicare"})
+            el("span",{"text":"Campione insufficiente · "+n+"/"+SOGLIA_CAMPIONE})
           ]) : null
         ]));
       });
-      tabella.appendChild(el("p",{"class":"confronto-nota","text":"Tocca un'origine per singole, multiple e ultimi 30 giorni."}));
+      tabella.appendChild(el("p",{"class":"confronto-nota","text":"Tocca un nome per vedere singole, multiple e ultimi 30 giorni."}));
     }
 
     function righeOrdinate(gruppi){
@@ -5090,13 +5137,13 @@ html[data-oled="1"] :is(body,header,nav,.book-testa,.bc-day,.live-sch,.da-chiude
     function sezione(titolo,righe,nota,descrivi){
       if(!righe.length) return;
       pag.appendChild(el("p",{"class":"etich","style":{marginTop:"24px","marginBottom":"10px"},"text":titolo}));
-      var lista=el("div");
+      var lista=el("div",{"class":"bc-markets"});
       righe.forEach(function(r){
         var d=descrivi(r);
         lista.appendChild(el("div",{"class":"mese"},[
           el("div",{"class":"mese-top"},[
             el("span",{"text":r.nome}),
-            el("span",{"class":"tab","style":{fontWeight:"600",color:d.positivo?"#4FB286":"#D4635F"},"text":d.valore})
+            el("span",{"class":"tab","style":{fontWeight:"700",color:d.positivo?"var(--verde)":"var(--rosso)"},"text":d.valore})
           ]),
           el("div",{"class":"mese-riga"},[el("span",{"text":d.riga}),el("span",{"class":"tab","text":d.destra})])
         ]));
@@ -5114,12 +5161,18 @@ html[data-oled="1"] :is(body,header,nav,.book-testa,.bc-day,.live-sch,.da-chiude
       if(!famiglie[k]) famiglie[k]={nome:etichettaFamiglia(g),giocate:[],calcola:function(){return riassumi(this.giocate);}};
       famiglie[k].giocate.push(g);
     });
-    sezione("Per tipo di mercato",
+    function conteggioVinte(r){
+      return r.vinte+(r.vinte===1?" vinta su ":" vinte su ")+r.n;
+    }
+    function nettoMercato(n){
+      return (n<0?"−":"+")+Math.abs(n).toFixed(2).replace(".",",")+" €";
+    }
+    sezione("Rendimento per mercato",
       righeOrdinate(famiglie).sort(function(a,b){ return b.profitto-a.profitto; }),
-      "Conta le giocate ufficiali chiuse. Con poche giocate per tipo i numeri sono indicativi.",
-      function(r){ return {positivo:r.profitto>=0,valore:segnato(r.profitto),
-        riga:r.vinte+"/"+r.n+(r.n===1?" vinta":" vinte")+" · ROI "+(r.roi>=0?"+":"")+r.roi.toFixed(0)+"%",
-        destra:"quota media "+r.quotaMedia.toFixed(2)}; });
+      "Solo giocate ufficiali chiuse. Con poche giocate i risultati sono indicativi.",
+      function(r){ return {positivo:r.profitto>=0,valore:nettoMercato(r.profitto),
+        riga:conteggioVinte(r)+" · ROI "+(r.roi>=0?"+":"")+r.roi.toFixed(0)+"%",
+        destra:"Quota media "+r.quotaMedia.toFixed(2).replace(".",",")}; });
 
     // Le gambe delle multiple per mercato: quante ne passano. Una gamba non
     // ha una puntata sua, quindi qui si conta la percentuale di gambe vinte
@@ -5137,12 +5190,12 @@ html[data-oled="1"] :is(body,header,nav,.book-testa,.bc-day,.live-sch,.da-chiude
         if(x.quota>1){ b.q+=x.quota; b.nq++; }
       });
     });
-    sezione("Gambe delle multiple per mercato",
+    sezione("Selezioni delle multiple",
       righeOrdinate(perGamba).sort(function(a,b){ return a.hit-b.hit; }),
-      "Gambe con esito segnato. La percentuale attesa è 1 diviso la quota media della gamba: se le gambe passano meno di così, quel mercato fa perdere le multiple.",
-      function(r){ return {positivo:r.attesa==null||r.hit>=r.attesa,valore:r.hit.toFixed(0)+"% passate",
-        riga:r.vinte+"/"+r.n+" gambe vinte",
-        destra:r.attesa==null?"quote mancanti":"attese "+r.attesa.toFixed(0)+"%"}; });
+      "Solo selezioni con esito registrato. La percentuale attesa è stimata dalla quota media disponibile.",
+      function(r){ return {positivo:r.attesa==null||r.hit>=r.attesa,valore:"Successo "+r.hit.toFixed(0)+"%",
+        riga:conteggioVinte(r),
+        destra:r.attesa==null?"Quote mancanti":"Attese "+r.attesa.toFixed(0)+"%"}; });
 
     pag.appendChild(sezioneChiusura());
     return pag;
