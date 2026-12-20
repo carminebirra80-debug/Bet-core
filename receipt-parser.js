@@ -22,7 +22,8 @@
   }
 
   function numeroItaliano(v){
-    var s = String(v || "").replace(/\s/g, "").replace(/\./g, "").replace(",", ".");
+    var s = String(v || "").replace(/\s/g, "");
+    if(!/^\d+\.\d{2}$/.test(s)) s=s.replace(/\./g, "").replace(",", ".");
     var n = Number(s);
     return Number.isFinite(n) ? n : null;
   }
@@ -58,12 +59,12 @@
   function sembraEvento(linea){
     var s = compatta(linea);
     if(s.length < 7 || s.length > 100) return false;
-    if(/\b(?:quota|importo|vincita|giocata|calcio|adm)\b/i.test(s)) return false;
+    if(/\b(?:quota|importo|vincita|giocata|adm)\b/i.test(s)) return false;
     return /\s+v(?:s|\.)?\s+/i.test(s);
   }
 
   function sembraRigaProgramma(linea){
-    return /^\d{1,2}\/\d{1,2}\/\d{4}\s+\d{1,2}[:.]\d{2}\b/.test(compatta(linea));
+    return /^(?:.{1,4} )?\d{1,2}\/\d{1,2}\/\d{4}\s+\d{1,2}[:.]\d{2}\b/.test(compatta(linea));
   }
 
   function rumoreInterfaccia(linea){
@@ -144,6 +145,19 @@
     return {tipo:"ALTRO", componenti:[]};
   }
 
+  // Sul telefono linea e segno sono separati. "U/O 2.5" può diventare
+  // "vo25" in OCR. Una linea da sola non identifica il segno né la quota.
+  function selezioneSportium(righe,totale){
+    var testo=compatta(righe.join(" ")).toUpperCase().replace(/^[^A-Z0-9]+/,"");
+    var prezzo=testo.match(/(?:[|!\[\]]\s*|\s+)(\d{1,3}[.,]\d{2,3})[.,\s|]*$/);
+    var q=prezzo?numeroQuota(prezzo[1]):null;
+    var base=prezzo?testo.slice(0,prezzo.index).trim():testo;
+    var linea=base.match(/^(?:[UV][\/\\]?[O0]|WO|U\/0)\s*(\d{1,2})\s*[.,]?\s*([05])\s+(OVER|UNDER)$/);
+    var mercato=linea ? (linea[3]==="OVER"?"Over ":"Under ")+Number(linea[1])+"."+linea[2] : pulisciMercato(righe,totale);
+    if(!linea && /^(?:[UV][\/\\]?[O0]|WO)\s*\d/.test(testo) && !/\b(?:OVER|UNDER)\b/.test(testo)) mercato="";
+    return {mercato:mercato,quota:q>1 && (linea || /[|!\[\]]/.test(prezzo[0]) || /\d[.,]\d\s+(OVER|UNDER)\b/.test(base)) ? q : null};
+  }
+
   function parseSportium(testo){
     var raw = String(testo || "");
     var righe = righePulite(raw);
@@ -175,9 +189,10 @@
     if(corrente) eventi.push(corrente);
 
     eventi = eventi.map(function(x){
-      var mercato = pulisciMercato(x.righeMercato, quota);
+      var sel = selezioneSportium(x.righeMercato, quota);
+      var mercato = sel.mercato;
       var struttura = tipoMercato(mercato);
-      return {evento:x.evento, mercato:mercato, struttura:struttura};
+      return {evento:x.evento, mercato:mercato, struttura:struttura, quota:sel.quota};
     }).filter(function(x){ return x.evento; });
 
     if(!adm) avvisi.push("Codice ADM non riconosciuto");

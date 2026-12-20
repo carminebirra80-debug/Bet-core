@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041124">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.90</title>
+<title>Registro BET Core v4.91</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
@@ -759,14 +759,35 @@ html[data-oled="1"] .home488 details{background:black}
 .prono490 .pr-page.zoom img{width:185%;cursor:zoom-out}
 .prono490 .pr-hint{text-align:center;margin:8px 0}
 @media(max-width:360px){.prono490 .pr-bar a{font-size:12px;padding:0 7px}.prono490 .pr-bar button{min-width:35px}}
+/* Importazione rapida in Live */
+.scegli491 button,.bozza491 button{min-height:44px;font-weight:700}
+.scegli491 button{width:100%;border:1px solid var(--oro);border-radius:13px;font-size:15px;color:var(--oro);margin:8px 0 6px}
+.bozza491{margin:6px 0 12px;padding:12px 14px;overflow-wrap:anywhere}
+.bozza491>.line488:first-child{color:var(--oro);font-size:17px}
+.bozza491 button:not(.principale){color:var(--testo);font-size:14px}
+.bozza491 p,.bozza491 span{color:var(--tenue2);font-size:13px;margin:0 0 8px;display:block}
+.bozza491 p.warn491,.gara491 b{color:var(--oro)}
+.gara491{border-top:1px solid var(--bordo);padding:9px 0;font-size:14px}
+.gara491 span{margin:3px 0 0;color:var(--testo)}
+.cifre491,.scelte491,.azioni491{display:grid;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 12px}
+.cifre491{background:var(--campo);border-radius:10px;text-align:center;padding:10px 3px;font-variant-numeric:tabular-nums}
+.cifre491 span{margin:0 0 4px}
+.scelte491{grid-template-columns:1.35fr 1fr}
+.scelte491 select{appearance:none;-webkit-appearance:none;color-scheme:dark;background-color:var(--campo);color:var(--testo);
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position:right 13px center,right 8px center;background-size:5px 5px;background-repeat:no-repeat;min-width:0;padding:10px 21px 10px 8px;font-size:14px;min-height:44px}
+.azioni491{grid-template-columns:auto 1fr;margin:0}
+.azioni491 button{margin:0;padding:10px;font-size:14px;border-radius:10px}
+.azioni491 button:only-child{grid-column:1/-1}
+.azioni491 button:disabled{opacity:.5}
 </style>
 </head>
 <body>
 <div id="app"><div class="bc-start"><img src="./icon-192.png" alt="BET CORE"></div></div>
-<script src="./market-taxonomy.js?v=20261021a"></script>
-<script src="./market-metrics.js?v=20261021a"></script>
-<script src="./sync-merge.js?v=20261021a"></script>
-<script src="./receipt-parser.js?v=20261021a"></script>
+<script src="./market-taxonomy.js?v=20261220a"></script>
+<script src="./market-metrics.js?v=20261220a"></script>
+<script src="./sync-merge.js?v=20261220a"></script>
+<script src="./receipt-parser.js?v=20261220a"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4"></script>
 
 <script>
@@ -830,7 +851,7 @@ html[data-oled="1"] .home488 details{background:black}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.90";
+  var VERSIONE = "4.91";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -1140,24 +1161,28 @@ html[data-oled="1"] .home488 details{background:black}
     return possibili.length===1?possibili[0]:null;
   }
 
+  function compilaRicevuta(f,r){
+    if(r.data) f.data=r.data;
+    if(r.orarioIngresso) f.orarioIngresso=r.orarioIngresso;
+    if(r.ticketId) f.ticketId=r.ticketId;
+    if(r.bookmaker) f.bookmaker=r.bookmaker;
+    if(r.quota) f.quota=r.quota.toFixed(2);
+    if(r.stake){f.stake=r.stake.toFixed(2);f.toccato=true;}
+    if(r.bonus>0) f.bonus=String(Math.round(r.bonus*100)/100);
+    if(r.eventi&&r.eventi.length>1){
+      f.tipoSchedina="MULTIPLA";
+      f.evento="Multipla · "+r.eventi.length+" gambe"; f.mercato="MULTIPLA";
+      f.gambe=normalizzaGambe(r.eventi.map(function(x){return {evento:x.evento,mercato:x.mercato,quota:x.quota};}));
+    }else if(r.eventi&&r.eventi.length===1){
+      f.tipoSchedina="SINGOLA";
+      f.evento=r.eventi[0].evento; f.mercato=r.eventi[0].mercato; f.gambe=[];
+    }
+  }
+
   function applicaRicevuta(r){
     var esistente=trovaGiocataRicevuta(r);
     if(esistente){S.editingId=esistente.id;S.form=formDaGiocata(esistente);}
-    if(r.data) S.form.data=r.data;
-    if(r.orarioIngresso) S.form.orarioIngresso=r.orarioIngresso;
-    if(r.ticketId) S.form.ticketId=r.ticketId;
-    if(r.bookmaker) S.form.bookmaker=r.bookmaker;
-    if(r.quota) S.form.quota=r.quota.toFixed(2);
-    if(r.stake){S.form.stake=r.stake.toFixed(2);S.form.toccato=true;}
-    if(r.bonus>0) S.form.bonus=String(Math.round(r.bonus*100)/100);
-    if(r.eventi&&r.eventi.length>1){
-      S.form.tipoSchedina="MULTIPLA";
-      S.form.evento="Multipla · "+r.eventi.length+" gambe"; S.form.mercato="MULTIPLA";
-      S.form.gambe=normalizzaGambe(r.eventi.map(function(x){return {evento:x.evento,mercato:x.mercato,quota:x.quota};}));
-    }else if(r.eventi&&r.eventi.length===1){
-      S.form.tipoSchedina="SINGOLA";
-      S.form.evento=r.eventi[0].evento; S.form.mercato=r.eventi[0].mercato; S.form.gambe=[];
-    }
+    compilaRicevuta(S.form,r);
     OCR.risultato=r; OCR.stato="ready"; OCR.progresso=100;
     OCR.messaggio=esistente
       ? "Collegata alla giocata già presente: controlla e salva la modifica."
@@ -1243,7 +1268,7 @@ html[data-oled="1"] .home488 details{background:black}
   function punteggioRicevuta(r){
     var p=0;
     if(r.ticketId)p+=2;if(r.data)p+=2;if(r.quota)p+=2;if(r.stake)p+=2;
-    (r.eventi||[]).forEach(function(x){if(x.evento)p+=1;if(x.mercato)p+=4;});
+    (r.eventi||[]).forEach(function(x){if(x.evento)p+=1;if(x.mercato)p+=4;if(x.quota>1)p+=2;});
     return p-(r.avvisi||[]).length;
   }
 
@@ -1286,7 +1311,8 @@ html[data-oled="1"] .home488 details{background:black}
         if(punteggioRicevuta(ingrandita)>punteggioRicevuta(risultato)) risultato=ingrandita;
       }
       mancaMercato=(risultato.eventi||[]).some(function(x){return !x.mercato;});
-      if(mancaMercato||(!risultato.quota&&!risultato.sistema)||!risultato.stake){
+      var mancaQuotaGamba=risultato.bookmaker==="Sportium" && (risultato.eventi||[]).some(function(x){return !x.quota;});
+      if(mancaQuotaGamba||mancaMercato||!(risultato.eventi||[]).length||(!risultato.quota&&!risultato.sistema)||!risultato.stake){
         faseLettura="Recupero del mercato ad alto contrasto";
         ultimo=-1;avanza(1,faseLettura);
         var contrasto=await creaRicevutaAltoContrasto(file);
@@ -2779,6 +2805,7 @@ html[data-oled="1"] .home488 details{background:black}
     ],el("ul",null,[dettaglio]));
   }
   function disegna(){
+    if(bozzaLive && (S.vista!=="live" || bozzaLive.uid!==utenteBozza())) bozzaLive=null;
     if(pronosticiPDF && (!inPronostici() || !CLOUD.user || CLOUD.user.id!==pronosticiPDF.uid || pronosticiPDF.oggi!==oggiRomaLive())) chiudiPronostici();
     if(S.vista!=="live") provaBC=null;
     var c = conti();
@@ -3042,8 +3069,9 @@ html[data-oled="1"] .home488 details{background:black}
     n.style.color=oltre?"#D4635F":"";
   }
 
-  function registraForm(){
-    var f=S.form, inEdit=!!S.editingId;
+  function registraForm(){registraFormDaDati(S.form,false);}
+  function registraFormDaDati(f,rapida){
+    var inEdit=!rapida && !!S.editingId;
     var origine=origineValida(f.origine);
     if(!origine){bloccaConErrore("Scegli l'origine: Veggente, Libera, BET CORE 2027, Muse 2027 o Garmin Bet 2027.");return;}
     var gambe=normalizzaGambe(f.gambe);
@@ -3070,7 +3098,7 @@ html[data-oled="1"] .home488 details{background:black}
     }
     var ticket=(f.ticketId||"").trim().toUpperCase();
     if(ticket){
-      var doppio=S.giocate.some(function(x){return String(x.id)!==String(S.editingId||"") && String(x.ticketId||"").toUpperCase()===ticket;});
+      var doppio=S.giocate.some(function(x){return (!inEdit || String(x.id)!==String(S.editingId||"")) && String(x.ticketId||"").toUpperCase()===ticket;});
       if(doppio){bloccaConErrore("Questa ricevuta è già presente nel registro.");return;}
     }
     var s=parseFloat(f.stake)||0;
@@ -3112,6 +3140,9 @@ html[data-oled="1"] .home488 details{background:black}
       dati.id=Date.now();dati.esito="aperta";dati.profitto=0;dati.cloudDirty=true;S.giocate.unshift(dati);
     }
     S.errore=null;salva();
+    if(rapida){
+      bozzaLive=null;LIVE.ultimo=0;S.vista="registro";disegna();window.scrollTo(0,0);return;
+    }
     S.formDettagli=false;S.form=formVuoto(f.data,"io");OCR.stato="idle";OCR.risultato=null;PROP.suggerita=null;PROP.aperto=false;S.vista="registro";disegna();window.scrollTo(0,0);
   }
 
@@ -3201,6 +3232,7 @@ html[data-oled="1"] .home488 details{background:black}
     if((S.vista==="live" && !provaBC && !inPronostici()) || S.vista==="registro"){ var y=window.scrollY; disegna(); window.scrollTo(0,y); }
   }
   function liveSeVecchio(ms){
+    if(bozzaLive) return;
     if(inPronostici()){
       if(pronosticiPDF && pronosticiPDF.oggi!==oggiRomaLive()) disegna();
       return;
@@ -3513,6 +3545,119 @@ html[data-oled="1"] .home488 details{background:black}
   }
 
   // La scheda rimane in memoria soltanto durante la consultazione.
+  // Una bozza locale separata da Nuova. Un risultato tardivo non può
+  // sostituire una nuova lettura, una modifica in corso o i dati di un altro utente.
+  var bozzaLive=null;
+  function utenteBozza(){return CLOUD.user && CLOUD.user.id || "";}
+  async function importaLive(file){
+    if(!file || bozzaLive || OCR.stato==="loading") return;
+    var b=bozzaLive={uid:utenteBozza(),fase:"Lettura sul telefono",progresso:0,origine:"",quando:"PRE"};
+    disegna();
+    try{
+      var r=await ocrRicevuta(file,function(p,fase){
+        if(bozzaLive!==b) return;
+        b.progresso=p;b.fase=fase;disegna();
+      });
+      if(bozzaLive!==b) return;
+      delete r.testoOcr;
+      b.r=r;
+    }catch(e){b.errore="Lettura non riuscita. Riprova con uno screenshot completo e una connessione attiva.";}
+    if(bozzaLive===b) disegna();
+  }
+
+  function verificaLive(r){
+    if(r.data && r.data!==oggiRomaLive()) return "La ricevuta non è di oggi. Verifica la data in Nuova.";
+    if(r.sistema || r.esitoBook && /^(vinta|persa|rimborsata)$/.test(r.esitoBook)) return "Per sistemi o schedine chiuse usa il modulo completo.";
+    if(!r.data || !(r.stake>0) || !(r.quota>1) || !r.eventi.length ||
+       r.eventi.some(function(x){return !x.evento || !x.mercato;})) return "Mancano dati. Completa la ricevuta prima di registrarla.";
+    if(!r.ticketId) return "Codice ricevuta assente. Controlla se la giocata è già nel Registro.";
+    if((r.avvisi||[]).length) return r.avvisi.join(" · ");
+    if(r.bookmaker==="Sportium" && !(r.vincitaPotenziale>0)) return "Rientro non letto. Verifica puntata e quota in Modifica.";
+    if(r.eventi.length===1 && r.eventi[0].quota && Math.abs(r.eventi[0].quota-r.quota)>.00501) return "Quota totale diversa dalla singola selezione. Verifica la schedina.";
+    var prodotto=r.quota;
+    if(r.eventi.length>1){
+      if(r.eventi.some(function(x){return !(x.quota>1);})) return "Controlla le quote delle singole partite in Modifica.";
+      prodotto=r.eventi.reduce(function(p,x){return p*x.quota;},1);
+      if(Math.abs(prodotto-r.quota)>.00501) return "Le quote delle partite non corrispondono alla quota totale.";
+    }
+    if(r.vincitaPotenziale!=null && Math.abs(r.vincitaPotenziale-r.stake*prodotto-bonusDi(r))>.011 &&
+      Math.abs(r.vincitaPotenziale-r.stake*r.quota-bonusDi(r))>.011) return "Importo, quota e rientro non coincidono. Verificali in Modifica.";
+    return "";
+  }
+
+  function usaBozzaLive(b,modifica){
+    if(bozzaLive!==b || b.uid!==utenteBozza() || !b.r) return;
+    var r=b.r;
+    if(trovaGiocataRicevuta(r)) {disegna();return;}
+    if(!modifica && (verificaLive(r) || !b.origine || registroBC.privato)) return;
+    var f=formVuoto(oggiRomaLive(),"io");
+    compilaRicevuta(f,r);
+    f.origine=b.origine; f.faseIngresso=b.quando;
+    if(modifica){
+      var attuale=S.form,vuoto=formVuoto(oggi(),"io");
+      if(S.editingId || OCR.stato==="loading"){bloccaConErrore("Termina prima la modifica o la lettura in Nuova.");return;}
+      if(Object.keys(attuale).some(function(k){return k!=="orarioIngresso" && JSON.stringify(attuale[k])!==JSON.stringify(vuoto[k]);}) &&
+         !window.confirm("Sostituire la bozza non salvata in Nuova con questa ricevuta?")) return;
+      bozzaLive=null;S.form=f;S.formDettagli=false;S.errore=null;PROP.suggerita=null;
+      OCR.stato="ready";OCR.risultato=r;OCR.messaggio="Controlla i dati e registra.";
+      S.vista="nuova";disegna();window.scrollTo(0,0);return;
+    }
+    if(r.vincitaPotenziale>0 && Math.abs(r.vincitaPotenziale-r.stake*r.quota-bonusDi(r))>.005){
+      f.nota="Rientro potenziale sulla ricevuta "+euro(r.vincitaPotenziale);
+    }
+    registraFormDaDati(f,true);
+  }
+
+  function importazioneLive(){
+    var b=bozzaLive;
+    if(!b){
+      var file=el("input",{type:"file",accept:"image/*",hidden:true,onchange:function(){if(this.files[0])void importaLive(this.files[0]);}});
+      return el("div",{"class":"scegli491"},[file,el("button",{type:"button",disabled:OCR.stato==="loading",
+        onclick:function(){file.click();},text:OCR.stato==="loading"?"Lettura in Nuova…":"＋  Importa screenshot"})]);
+    }
+    var box=el("section",{"class":"bc-tile bozza491","aria-label":"Giocata da screenshot"});
+    var r=b.r;
+    function chiudi(){if(bozzaLive===b){bozzaLive=null;disegna();}}
+    box.appendChild(el("div",{"class":"line488"},[
+      el("strong",{text:r?"Controlla la giocata":"Importa screenshot"}),
+      el("button",{type:"button",text:"Annulla",onclick:chiudi})]));
+    if(!r){
+      box.appendChild(el("p",{role:"status",text:b.errore || b.fase+" · "+b.progresso+"%"}));
+      if(!b.errore) box.appendChild(el("div",{"class":"ricevuta-progresso"},[el("span",{style:{width:b.progresso+"%"}})]));
+      return box;
+    }
+    var esistente=trovaGiocataRicevuta(r), problema=verificaLive(r);
+    var giorno=r.data?r.data.split("-").reverse().join("/"):"Data da verificare";
+    box.appendChild(el("p",{text:r.bookmaker+" · "+giorno+" "+(r.orarioIngresso||"").slice(11,16)+" · "+(r.eventi.length>1?"Multipla":"Singola")}));
+    function prezzo(n){return n>1?String(n.toFixed(2)).replace(".",","):"—";}
+    r.eventi.forEach(function(x){
+      box.appendChild(el("div",{"class":"line488 gara491"},[
+        el("div",null,[el("strong",{text:x.evento}),el("span",{text:x.mercato||"Mercato da verificare"})]),
+        el("b",{text:prezzo(r.eventi.length===1?r.quota:x.quota)})]));
+    });
+    box.appendChild(el("div",{"class":"cifre491"},[
+      ["Puntata",r.stake?euro(r.stake):"—"],["Quota",prezzo(r.quota)],["Se vince",r.vincitaPotenziale?euro(r.vincitaPotenziale):"—"]
+    ].map(function(x){return el("div",null,[el("span",{text:x[0]}),el("strong",{text:x[1]})]);})));
+    if(r.bonus>0) box.appendChild(el("p",{text:"Bonus sulla vincita "+euro(r.bonus)}));
+    if(esistente){
+      box.appendChild(el("p",{role:"status",text:"Ricevuta già presente o molto simile. Controlla il Registro prima di inserirla di nuovo."}));
+      box.appendChild(el("button",{"class":"secondario",text:"Apri Registro",onclick:function(){bozzaLive=null;S.vista="registro";disegna();window.scrollTo(0,0);}}));
+      return box;
+    }
+    var conferma=el("button",{"class":"principale",text:"Conferma e registra",disabled:!b.origine || registroBC.privato,
+      onclick:function(){usaBozzaLive(b,false);}});
+    var origine=selectGuidato([["","Scegli origine"]].concat(ORIGINI.map(function(o){return [o.id,o.nome];})),b.origine,
+      function(v){b.origine=v;conferma.disabled=!v || registroBC.privato;});
+    origine.setAttribute("aria-label","Origine della giocata");
+    var quando=selectGuidato([["PRE","Pre-partita"],["LIVE","In diretta"]],b.quando,function(v){b.quando=v;});
+    quando.setAttribute("aria-label","Quando hai giocato");
+    box.appendChild(el("div",{"class":"scelte491"},[origine,quando]));
+    if(registroBC.privato) box.appendChild(el("div",{"class":"line488"},[el("p",{text:"Mostra gli importi per confermare."}),occhioBC()]));
+    if(problema) box.appendChild(el("p",{"class":"warn491",role:"alert",text:problema}));
+    box.appendChild(el("div",{"class":"azioni491"},[el("button",{"class":"secondario",text:"Modifica",onclick:function(){usaBozzaLive(b,true);}}),problema?null:conferma]));
+    return box;
+  }
+
   var pronosticiPDF=null;
   function chiudiPronostici(){
     var p=pronosticiPDF;
@@ -3610,6 +3755,8 @@ html[data-oled="1"] .home488 details{background:black}
         "onclick":function(){ S.liveTab=o[0]; if(o[0]==="oggi") OGGI.quando=0; disegna(); if(o[0]==="schedine") liveSeVecchio(20000); }}));
     });
     pag.appendChild(schede);
+    pag.appendChild(importazioneLive());
+    if(bozzaLive) return pag;
     if(inPronostici()){ pag.appendChild(sezionePronostici()); return pag; }
     if(S.liveTab==="oggi"){ pag.appendChild(sezioneOggi()); return pag; }
     var d=LIVE.dati;

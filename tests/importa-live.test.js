@@ -1,0 +1,87 @@
+"use strict";
+const assert=require("node:assert/strict");
+const fs=require("node:fs"), vm=require("node:vm");
+const P=require("../receipt-parser.js");
+const html=fs.readFileSync(require.resolve("../index.html"),"utf8");
+const ticket=`Giocata del: 17/11/2026 12:00
+ADM: 12345678901234567890
+Scontrino acquistato!
+17/11/2026 16:00 - Calcio - Serie A
+Aurora vs Atletico Verde
+@ vo25 OVER | 1.33.
+17/11/2026 17:00 - Calcio - Serie B
+Sporting Azzurro vs Unione Calcio
+@ U/O 2.5 OVER | 1.42
+Quota totale : 1.89
+Importo pagato: 20,00 €
+Vincita potenziale 37,77 €
+Cashout 17,60 €`;
+const r=P.parseRicevuta(ticket);
+assert.deepEqual(r.eventi.map(x=>[x.mercato,x.quota]),[["Over 2.5",1.33],["Over 2.5",1.42]]);
+assert.equal(r.vincitaPotenziale,37.77);
+assert.equal(P.parseRicevuta(ticket.replace("20,00","20.00")).stake,20);
+assert.equal(P.parseRicevuta(ticket.replace("vo25 OVER","U/O 2,5 UNDER")).eventi[0].mercato,"Under 2.5");
+assert.equal(P.parseRicevuta(ticket.replace("vo25 OVER | 1.33.","U/O 2.5")).eventi[0].mercato,"");
+class Node {
+  constructor(tag){this.tagName=tag;this.children=[];this.style={};this.attr={};this.listeners={};this.textContent="";}
+  setAttribute(k,v){this.attr[k]=v;}
+  addEventListener(k,v){this.listeners[k]=v;}
+  appendChild(n){this.children.push(n);}
+  find(text){return this.textContent===text?this:this.children.map(x=>x.find(text)).find(Boolean);}
+}
+const document={createElement:t=>new Node(t)};
+const localStorage={getItem:()=>null,setItem:()=>{}};
+const window={scrollTo(){},confirm(){return false;},BetCoreReceiptParser:P};
+const ctx={document,window,localStorage,console,Date,JSON,Intl,Math,URL,setTimeout,clearTimeout,navigator:{}};
+const script=html.slice(html.lastIndexOf("<script>")+8,html.indexOf("  try{\n    carica();\n    temaBC();"));
+vm.runInNewContext(script+`
+  oggiRomaLive=()=>"2026-11-17";disegna=()=>{};salva=()=>{};
+  window.test={S,registroBC,verificaLive,importazioneLive,usaBozzaLive,
+    set:b=>{bozzaLive=b;},get:()=>bozzaLive,importaLive,ocr:f=>{ocrRicevuta=f;}};
+})();`,ctx);
+const api=window.test;
+const b={uid:"",r,origine:"GARMIN_BET_2027",quando:"PRE"};
+assert.equal(api.verificaLive(r),"");
+assert.match(api.verificaLive({...r,data:"2026-11-16"}),/oggi/);
+assert.match(api.verificaLive({...r,quota:1.55}),/quota/);
+assert.match(api.verificaLive({...r,stake:200}),/Importo/);
+assert.match(api.verificaLive({...r,eventi:r.eventi.slice(1),quota:1.42}),/Importo/);
+assert.match(api.verificaLive({...r,ticketId:""}),/Codice/);
+assert.ok(api.importazioneLive().find("＋  Importa screenshot"));
+api.set(b);
+assert.ok(api.importazioneLive().find("€37,77"));
+api.importazioneLive().find("Annulla").listeners.click();
+api.usaBozzaLive(b,false);
+assert.equal(api.S.giocate.length,0);
+api.set(b);
+api.registroBC.privato=true;
+api.usaBozzaLive(b,false);
+assert.equal(api.S.giocate.length,0);
+api.registroBC.privato=false;
+api.S.form.nota="Bozza da conservare";
+api.usaBozzaLive(b,true);
+assert.equal(api.S.form.nota,"Bozza da conservare");
+const ok=api.importazioneLive().find("Conferma e registra");
+ok.listeners.click();ok.listeners.click();
+assert.equal(api.S.giocate.length,1);
+assert.equal(api.S.form.nota,"Bozza da conservare");
+const g=api.S.giocate[0];
+assert.equal(g.esito,"aperta");assert.equal(g.profitto,0);assert.equal(g.incassato,null);
+assert.equal(g.quota,1.89);assert.equal(g.stake,20);assert.equal(g.gambe[1].quota,1.42);
+assert.equal(g.tipster,"garmin_bet_2027");assert.equal(g.ticketId,r.ticketId);
+assert.ok(!("testoOcr" in g));
+api.set({...b});
+assert.ok(api.importazioneLive().find("Apri Registro"));
+assert.ok(!api.importazioneLive().find("Conferma e registra"));
+api.usaBozzaLive(api.get(),false);assert.equal(api.S.giocate.length,1);
+api.set(null);
+(async()=>{
+  let end;
+  api.ocr(()=>new Promise(resolve=>{end=resolve;}));
+  const pending=api.importaLive({});
+  api.importazioneLive().find("Annulla").listeners.click();
+  end(r);await pending;
+  assert.equal(api.get(),null);
+  assert.equal(api.S.giocate.length,1);
+  console.log("Importa Live · OCR, importi, conferma, privacy, annullamento e duplicati OK");
+})().catch(err=>{console.error(err);process.exitCode=1;});
