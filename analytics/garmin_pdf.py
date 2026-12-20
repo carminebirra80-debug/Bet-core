@@ -20,6 +20,10 @@ W,H=600,850
 c=Canvas(sys.argv[1],pagesize=(W,H))
 c.setTitle('Garmin Bet | '+d['date'])
 gold,white,muted,blue,line='#FFDB7E','#F5F9FF','#BFCEE0','#10253C','#2C465F'
+red='#FF777D'
+def above70(value):
+    return float(value.strip().removesuffix('%').replace(',','.'))>70
+
 def panel(x,y,w,h,color=blue,r=10):
     c.setFillColor(color)
     c.roundRect(x,H-y-h,w,h,r,fill=1,stroke=0)
@@ -59,12 +63,17 @@ for i,(k,v) in enumerate(zip(['SISTEMA','RADDOPPIO','ESPOSIZIONE'],d['summary'])
     txt(x,197,v,20,'b',gold if i<2 else white,'center',165)
     if i:panel(x-92,161,1,39,line,0)
 txt(26,243,d['section'].upper(),22,'i',gold)
+txt(574,242,'In rosso le stime oltre il 70%',10,'b',red,'right',215)
 notes(d['intro'],262,14)
 for i,card in enumerate(d['cards']):
     y=289+i*126
     panel(25,y,550,117)
+    high=above70(card['values'][0])
+    if high:
+        panel(25,y+9,4,99,red,2)
+        panel(131,y+31,66,21,'#AC233B',6)
     txt(39,y+24,card['time'],12,'b',gold)
-    txt(90,y+24,card['match'],14,'b',width=353)
+    txt(90,y+24,card['match'],14,'b',red if high else white,width=353)
     txt(560,y+24,card['market'],15,'b',gold,'right',110)
     for j,(k,v) in enumerate(zip(['Modello','Quota indicativa','Soglia'],card['values'])):
         x=39+j*181
@@ -91,14 +100,24 @@ for i,(time,match,*values) in enumerate(d['rows']):
     if len(values)!=8: raise ValueError(match)
     y=244+i*22
     if i%2==0:panel(24,y,552,22,'#0D2137',2)
+    high=any(map(above70,values))
+    if high:
+        panel(24,y+1,552,20,'#311D30',3)
+        panel(24,y+1,3,20,red,1)
     txt(31,y+15,time,9,'b',muted)
-    txt(66,y+15,match,10,'b',width=149)
+    txt(66,y+15,match,10,'b',red if high else white,width=149)
     for j,(x,v) in enumerate(zip(xs,values)):
         top=j<6 and v==max(values[j//3*3:j//3*3+3],key=lambda t:float(t.replace(',','.')))
-        txt(x,y+15,v,10.5,'b' if top else 'r',gold if top else white,'center')
+        if above70(v):
+            panel(x-18,y+2,36,18,'#BA2038',5)
+            txt(x,y+15,v,10.5,'b','#FFFFFF','center')
+        else:
+            txt(x,y+15,v,10.5,'b' if top else 'r',gold if top else white,'center')
 for x in [218,344,473]:panel(x,206,1,434,line,0)
-txt(26,662,'In oro il segno più probabile di ciascun modello. GG significa che segnano entrambe.',10,'b',gold,width=546)
-txt(26,679,'O 2,5 indica almeno tre gol. Per Under 2,5 sottrai a 100 la percentuale di O 2,5.',10,'r',muted)
+txt(26,662,'Rosso   Stima oltre il 70%',10,'b',red)
+txt(221,662,'Oro   Segno 1X2 più probabile fino al 70%',10,'b',gold)
+
+txt(26,679,'GG = segnano entrambe. O 2,5 = almeno tre gol. Under 2,5 = 100% meno la stima di O 2,5.',10,'r',muted)
 notes(d['sources'],701,15)
 c.showPage()
 c.save()
