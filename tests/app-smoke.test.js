@@ -143,7 +143,8 @@ function ultimeInviate(calls,table){
   assert.ok(!app.children[1].children.some(x=>x.textContent==="Core"),"la scheda Core non deve esserci");
   assert.ok(!app.children[0].textContent.includes("Versato finora"),"Versato finora non va piu' in alto");
 
-  clickNav(app,"Nuova");
+  clickNav(app,"Live");
+  findElement(app,x=>x.tagName==="BUTTON"&&x.textContent==="Inserisci manualmente").listeners.click();
   assert.ok(app.textContent.includes("Importa ricevuta Sportium"));
   // La probabilità stimata compare solo per le giocate BET Core: è il campo
   // su cui poggiano Brier, log loss e calibrazione del protocollo.

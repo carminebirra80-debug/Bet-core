@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041124">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.97</title>
+<title>Registro BET Core v4.99</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
@@ -67,8 +67,6 @@ nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:#1
   border-top:1px solid var(--bordo);padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1 1 auto;height:56px;padding:0 6px;font-size:12px;color:var(--tenue2);border-top:2px solid transparent}
 nav button.on{color:var(--testo);border-top-color:var(--oro)}
-nav button.nav-nuova{color:var(--oro);font-weight:600}
-nav button.nav-nuova.on{color:var(--oro)}
 
 .guida-intro{font-size:14px;color:var(--tenue2);line-height:1.6;margin:0 0 28px;
   padding-bottom:20px;border-bottom:1px solid var(--bordo2)}
@@ -440,7 +438,6 @@ nav{background:#061427;border-top:1px solid #b19256;box-shadow:0 -6px 22px #0004
 nav button{height:64px;font-size:clamp(10px,2.7vw,12px);padding:0 3px;min-width:0;font-weight:600}
 nav button.on{color:var(--oro)}
 nav button:before{content:"";display:block;width:23px;height:23px;margin:0 auto 4px;background:currentColor;mask:var(--icon) center/contain no-repeat}
-nav .nav-nuova:before{background:var(--oro);width:29px;height:29px;margin-top:-5px}
 .chip.on{background:var(--oro);color:var(--sfondo);font-weight:700}
 .principale,.secondario,input,select,textarea,.live-agg{border-radius:10px}
 .live-partita,.live-sch-nome{white-space:normal;overflow-wrap:anywhere;font-weight:650}
@@ -474,7 +471,6 @@ nav .nav-nuova:before{background:var(--oro);width:29px;height:29px;margin-top:-5
 :root{--coins:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%206a9%204%200%201%200%2018%200a9%204%200%201%200-18%200M3%206v12a9%204%200%200%200%2018%200V6M3%2012a9%204%200%200%200%2018%200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
 nav [data-vista="registro"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%205h2m4%200h12M3%2012h2m4%200h12M3%2019h2m4%200h12%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
 nav [data-vista="live"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M11%2012h2M8%207q-5%205%200%2010M16%207q5%205%200%2010M5%204q-8%208%200%2016M19%204q8%208%200%2016%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
-nav [data-vista="nuova"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%201a11%2011%200%201%200%200%2022a11%2011%200%201%200%200-22M12%206v12M6%2012h12%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
 nav [data-vista="codici"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%204v16M7%204v13M11%204v16M14%204v13M19%204v16M22%204v13%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
 nav [data-vista="cassa"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%206l14-4v4M3%206h18v15H3zM21%2011h-7v5h7%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
 nav [data-vista="tipster"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M4%2020v-6h3v6zM11%2020V9h3v11zM18%2020V4h3v16z%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
@@ -760,8 +756,10 @@ html[data-oled="1"] .home488 details{background:black}
 .prono490 .pr-hint{text-align:center;margin:8px 0}
 @media(max-width:360px){.prono490 .pr-bar a{font-size:12px;padding:0 7px}.prono490 .pr-bar button{min-width:35px}}
 /* Importazione rapida in Live */
+.scegli491{display:flex;gap:8px;flex-wrap:wrap}
+.scegli491 button.manuale{color:inherit;border-color:#51657c;font-size:14px}
 .scegli491 button,.bozza491 button{min-height:44px;font-weight:700}
-.scegli491 button{width:100%;border:1px solid var(--oro);border-radius:13px;font-size:15px;color:var(--oro);margin:8px 0 6px}
+.scegli491 button{flex:1 1 152px;border:1px solid var(--oro);border-radius:13px;font-size:15px;color:var(--oro);margin:8px 0 6px}
 .bozza491{margin:6px 0 12px;padding:12px 14px;overflow-wrap:anywhere}
 .bozza491>.line488:first-child{color:var(--oro);font-size:17px}
 .bozza491 button:not(.principale){color:var(--testo);font-size:14px}
@@ -913,7 +911,7 @@ html[data-oled="1"] .home488 details{background:black}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.97";
+  var VERSIONE = "4.99";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -2955,13 +2953,12 @@ html[data-oled="1"] .home488 details{background:black}
       S.errore ? el("p",{"class":"errore","text":S.errore}) : null
     ]));
 
-    // Schede in basso (v4.60): sei voci a portata di pollice. Dati e Guida
-    // sono nell'intestazione; "Nuova" sta al centro, nell'accento.
+    // Il modulo manuale si apre da Live.
     var nav = el("nav",{"aria-label":"Schede"});
-    [["registro","Registro"],["live","Live"],["nuova","Nuova"],["codici","Codici"],["cassa","Cassa"],
+    [["registro","Registro"],["live","Live"],["codici","Codici"],["cassa","Cassa"],
      ["tipster","Rendimento"]].forEach(function(v){
       nav.appendChild(el("button",{
-        "class": (S.vista===v[0] ? "on" : "")+(v[0]==="nuova" ? " nav-nuova" : ""),
+        "class": (S.vista==="nuova" ? "live" : S.vista)===v[0] ? "on" : "",
         "text":v[1],"data-vista":v[0],
         "onclick": function(){ provaBC=null; S.vista=v[0]; disegna(); window.scrollTo(0,0); if(v[0]==="live") liveSeVecchio(20000); if(v[0]==="registro" && CLOUD.user) liveSeVecchio(300000); }
       }));
@@ -3653,7 +3650,7 @@ html[data-oled="1"] .home488 details{background:black}
   }
 
   function verificaLive(r){
-    if(r.data && r.data!==oggiRomaLive()) return "La ricevuta non è di oggi. Verifica la data in Nuova.";
+    if(r.data && r.data!==oggiRomaLive()) return "La ricevuta non è di oggi. Verifica la data nel modulo manuale.";
     if(r.sistema || r.esitoBook && /^(vinta|persa|rimborsata)$/.test(r.esitoBook)) return "Per sistemi o schedine chiuse usa il modulo completo.";
     if(!r.data || !(r.stake>0) || !(r.quota>1) || !r.eventi.length ||
        r.eventi.some(function(x){return !x.evento || !x.mercato;})) return "Mancano dati. Completa la ricevuta prima di registrarla.";
@@ -3682,9 +3679,9 @@ html[data-oled="1"] .home488 details{background:black}
     f.origine=b.origine; f.faseIngresso=b.quando;
     if(modifica){
       var attuale=S.form,vuoto=formVuoto(oggi(),"io");
-      if(S.editingId || OCR.stato==="loading"){bloccaConErrore("Termina prima la modifica o la lettura in Nuova.");return;}
+      if(S.editingId || OCR.stato==="loading"){bloccaConErrore("Termina prima la modifica o la lettura nel modulo manuale.");return;}
       if(Object.keys(attuale).some(function(k){return k!=="orarioIngresso" && JSON.stringify(attuale[k])!==JSON.stringify(vuoto[k]);}) &&
-         !window.confirm("Sostituire la bozza non salvata in Nuova con questa ricevuta?")) return;
+         !window.confirm("Sostituire la bozza manuale non salvata con questa ricevuta?")) return;
       bozzaLive=null;S.form=f;S.formDettagli=false;S.errore=null;PROP.suggerita=null;
       OCR.stato="ready";OCR.risultato=r;OCR.messaggio="Controlla i dati e registra.";
       S.vista="nuova";disegna();window.scrollTo(0,0);return;
@@ -3700,7 +3697,9 @@ html[data-oled="1"] .home488 details{background:black}
     if(!b){
       var file=el("input",{type:"file",accept:"image/*",hidden:true,onchange:function(){if(this.files[0])void importaLive(this.files[0]);}});
       return el("div",{"class":"scegli491"},[file,el("button",{type:"button",disabled:OCR.stato==="loading",
-        onclick:function(){file.click();},text:OCR.stato==="loading"?"Lettura in Nuova…":"＋  Importa screenshot"})]);
+        onclick:function(){file.click();},text:OCR.stato==="loading"?"Lettura in corso…":"＋  Importa screenshot"}),
+        el("button",{type:"button",class:"manuale",text:S.editingId?"Riprendi modifica":"Inserisci manualmente",
+          onclick:function(){S.vista="nuova";disegna();window.scrollTo(0,0);}})]);
     }
     var box=el("section",{"class":"bc-tile bozza491","aria-label":"Giocata da screenshot"});
     var r=b.r;

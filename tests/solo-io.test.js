@@ -171,7 +171,8 @@ function ultimeInviate(calls,table){
   // Nuova giocata: l'origine si sceglie fra le tre fonti (dalla v4.60 con
   // un bottone ciascuna), e i campi del protocollo non compaiono finche'
   // non e' BET Core.
-  clickNav(app,"Nuova");
+  clickNav(app,"Live");
+  findElement(app,x=>x.tagName==="BUTTON"&&x.textContent==="Inserisci manualmente").listeners.click();
   assert.ok(findElement(app,x=>x.tagName==="LABEL"&&x.textContent==="Origine"),"selettore Origine mancante");
   const gruppoOrigine=findElement(app,x=>x.id==="campo-origine");
   assert.ok(gruppoOrigine,"scelta dell'origine non trovata");
@@ -235,7 +236,8 @@ function ultimeInviate(calls,table){
 
   // Una giocata nuova senza origine non si registra; con l'origine si',
   // e il bookmaker usato diventa quello proposto la volta dopo.
-  clickNav(app,"Nuova");
+  clickNav(app,"Live");
+  findElement(app,x=>x.tagName==="BUTTON"&&x.textContent==="Inserisci manualmente").listeners.click();
   const nuovaEv=findElement(app,x=>x.tagName==="INPUT"&&x.attributes.placeholder==="Lazio - Genoa");
   nuovaEv.value="Lazio - Genoa"; nuovaEv.listeners.input.call(nuovaEv);
   findElement(app,x=>x.tagName==="BUTTON"&&String(x.className).indexOf("scelta")===0&&x.textContent==="1").listeners.click();
@@ -259,7 +261,8 @@ function ultimeInviate(calls,table){
   // giocata salvata porta con se' il collegamento. Togliendo una gamba la
   // giocata resta collegata ma diventa una variante.
   async function giocaProposta(testoProposta,stake,togliGamba){
-    clickNav(app,"Nuova");
+    clickNav(app,"Live");
+  findElement(app,x=>x.tagName==="BUTTON"&&x.textContent==="Inserisci manualmente").listeners.click();
     // Il pannello manuale compare solo per le giocate Veggente.
     assert.ok(!findElement(app,x=>x.tagName==="BUTTON"&&x.textContent==="Scegli proposta"),"senza origine Veggente il pannello manuale non serve");
     findElement(app,x=>x.tagName==="BUTTON"&&String(x.className).indexOf("scelta")===0&&x.textContent==="Veggente").listeners.click();

@@ -137,8 +137,8 @@ const caso=n=>!SOLO||SOLO===String(n);
 // 1. Schede in basso, Dati e Guida nell'intestazione.
 if(caso(1)){
   assert.equal(barra().tagName,"NAV");
-  assert.equal(barra().children.map(x=>x.textContent).join(","),"Registro,Live,Nuova,Codici,Cassa,Rendimento",
-    "sei schede nella barra, Nuova al centro");
+  assert.equal(barra().children.map(x=>x.textContent).join(","),"Registro,Live,Codici,Cassa,Rendimento",
+    "cinque schede nella barra");
   assert.equal(tutti(testa(),x=>x.tagName==="BUTTON").map(x=>x.textContent).join(","),"Dati,Guida,Attiva nero OLED","Dati e Guida stanno nell'intestazione");
   vai("dati");
   assert.ok(app.textContent.includes("Backup e trasferimento dati"),"Dati si apre dall'intestazione");
@@ -194,7 +194,8 @@ if(caso(3)){
 
 // 4. Nuova giocata a bottoni.
 if(caso(4)){
-  vai("nuova");
+  vai("live");
+  trova(app,x=>x.tagName==="BUTTON"&&x.textContent==="Inserisci manualmente").listeners.click();
   const scelta=testo=>trova(app,x=>x.tagName==="BUTTON"&&classe(x,"scelta")&&x.textContent===testo);
   assert.ok(!trova(app,x=>x.tagName==="SELECT"&&x.children.some(o=>/origine/i.test(o.textContent))),"l'origine non e' piu' una tendina");
   for(const t of ["Veggente","BET Core","Libera","Singola","Multipla","1","X","2","1X","X2","Over 2,5","Goal","No Goal","Sportbet","Sportium"])
@@ -220,7 +221,8 @@ if(caso(4)){
   assert.ok(nuova,"giocata non salvata");
   assert.deepEqual([nuova.origine,nuova.mercato,nuova.bookmaker,nuova.tipoSchedina,nuova.quota,nuova.stake],["LIBERA","No Goal","Sportium","SINGOLA",2.1,5]);
   // Un mercato fuori dai bottoni si prende dalla tendina accanto.
-  vai("nuova");
+  vai("live");
+  trova(app,x=>x.tagName==="BUTTON"&&x.textContent==="Inserisci manualmente").listeners.click();
   const altri=trova(app,x=>x.tagName==="SELECT"&&x.attributes["aria-label"]==="Altri mercati");
   assert.ok(altri&&altri.children.some(o=>o.value==="Under 2.5")&&!altri.children.some(o=>o.value==="1"),"negli altri mercati non si ripetono i bottoni");
   // Una modifica riapre i dettagli da sola.
