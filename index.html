@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041124">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.96</title>
+<title>Registro BET Core v4.97</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
@@ -824,6 +824,24 @@ html[data-oled="1"] .home488 details{background:black}
 .bc-live .tap496{cursor:pointer}
 .bc-live .tap496 .live-partita::after{content:" ›";color:var(--oro)}
 .bc-live .riep496{width:100%;margin:12px 0 0;border-color:var(--bordo);background:var(--campo)}
+.disc497 .cap497,.disc497 .riga497,.disc497 .set497{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.disc497 .cap497 h3{margin:0;color:var(--oro);font:italic 700 24px var(--sport)}
+.disc497 .cap497{padding:0 0 9px;color:var(--tenue2);font-size:13px}
+.disc497 .riga497{padding:10px 0;border-top:1px solid var(--bordo);font-size:14px;color:var(--tenue2)}
+.disc497 .riga497 b{margin-left:auto}
+.disc497 p{font-size:13px;line-height:1.45;margin:4px 0 9px;color:var(--tenue)}
+.disc497 .bar497{height:5px;border-radius:4px;overflow:hidden;background:var(--bordo);margin:0 0 10px}
+.disc497 .bar497 div{height:100%}
+.bc-fin .disc497 summary{padding:12px 0 5px;color:var(--oro);cursor:pointer;font-size:14px;font-weight:bold}
+.disc497 details{border-top:1px solid var(--bordo)}
+.disc497 .set497{flex-wrap:nowrap;margin:7px 0}
+.disc497 input{flex:1;min-width:0;width:0}
+.disc497 button{font-size:14px;background:var(--oro);color:var(--campo);border-radius:10px;padding:10px 18px;font-weight:700;min-height:44px}
+.disc497 button.off497{background:transparent;color:var(--tenue2);border:1px solid var(--bordo)}
+.warn497{display:block;color:var(--testo);border:1px solid var(--rosso);background:#351b29;border-radius:12px;padding:12px;margin:10px 0;font-size:14px;line-height:1.45}
+.warn497 strong{display:block;color:#ff95a4;margin-bottom:3px}
+.warn497.cautela497{background:#302717;border-color:var(--oro)}
+.warn497.cautela497 strong{color:var(--oro)}
 </style>
 </head>
 <body>
@@ -895,7 +913,7 @@ html[data-oled="1"] .home488 details{background:black}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.96";
+  var VERSIONE = "4.97";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -3075,7 +3093,7 @@ html[data-oled="1"] .home488 details{background:black}
       el("span",{"text":(f.data===oggi()?"Oggi ":"")+breve(f.data)+" \u00B7 "+(f.faseIngresso==="LIVE"?"live":"prima della partita")}),
       el("span",{"class":"dettagli-voce","text":dettagliAperti?"Chiudi":"Data, bonus, etichetta e nota"})
     ]);
-    var elementi=[vessillo,
+    var elementi=[vessillo,inEdit?null:avviso497(stato497()),
       pannelloRicevuta(),
       pannelloProposte(),
       el("div",{"class":"gruppo"},[campo("Origine",inOrigine)]),
@@ -3888,7 +3906,7 @@ html[data-oled="1"] .home488 details{background:black}
     return box;
   }
 
-  // 4.96. Stato effimero, indipendente dal Registro e dal simulatore.
+  // 4.97. Stato effimero, indipendente dal Registro e dal simulatore.
   var pannello496=null;
   function chiudi496(){
     if(pannello496 && pannello496.ctrl)pannello496.ctrl.abort();
@@ -4052,6 +4070,8 @@ html[data-oled="1"] .home488 details{background:black}
     });
     pag.appendChild(schede);
     if(!bozzaLive)pag.appendChild(el("button",{class:"bc-open riep496",text:"Riepilogo giornata  ›",onclick:function(){apri496(null,oggiRomaLive());}}));
+    var stop497=avviso497(stato497());
+    if(stop497)pag.appendChild(stop497);
     pag.appendChild(importazioneLive());
     if(bozzaLive) return pag;
     if(inPronostici()){ pag.appendChild(sezionePronostici()); return pag; }
@@ -5059,6 +5079,92 @@ html[data-oled="1"] .home488 details{background:black}
     return scheda();
   }
 
+  // 4.97 · Limiti in centesimi. La data è quella del Registro.
+  function cent497(x){return Math.round((Number(x)||0)*100);}
+  function soglia497(s){
+    var t=String(s).trim();
+    if(!/^\d{1,9}([.,]\d{1,2})?$/.test(t))return null;
+    return cent497(t.replace(",","."));
+  }
+  function calcola497(lista,day,limite,tetto,depositi,massimo){
+    var prima=day,usati=new Set(),mese=day.slice(0,7),giocato=0,aperto=0,netto=0;
+    lista.forEach(function(g){
+      if(!rigaRealeCore(g)||!(Number(g.stake)>0)||!/^\d{4}-\d\d-\d\d$/.test(g.data)||g.data>day)return;
+      if(g.data<prima)prima=g.data;
+      if(g.data===day){
+        giocato+=cent497(g.stake);
+        if(g.esito==="aperta")aperto+=cent497(g.stake);
+        else netto+=cent497(g.profitto);
+      }else if(g.data.slice(0,7)===mese)usati.add(g.data);
+    });
+    var conclusi=Number(day.slice(8))-(prima.slice(0,7)===mese?Number(prima.slice(8)):1);
+    var avvisi=[],rischio=false,perdita=Math.max(0,-netto);
+    if(limite!==null){
+      if(perdita>=limite)avvisi.push("Limite di perdita giornaliera raggiunto.");
+      else if(aperto-netto>=limite)rischio=true;
+    }
+    if(giocato>=tetto)avvisi.push("Budget delle puntate di oggi raggiunto.");
+    if(depositi>=massimo)avvisi.push("Tetto dei versamenti mensili raggiunto.");
+    if(rischio)avvisi.push("Le puntate aperte di oggi potrebbero portarti al limite di perdita.");
+    return {giocato:giocato,aperto:aperto,netto:netto,perdita:perdita,limite:limite,tetto:tetto,
+      conclusi:conclusi,pausa:conclusi-usati.size,avvisi:avvisi,rischio:rischio&&avvisi.length===1};
+  }
+  function chiave497(){return "betcore-perdita-giorno:"+ (utenteBozza()||"locale");}
+  function stato497(){
+    var limite=null,errore=false;
+    try{
+      var raw=localStorage.getItem(chiave497());
+      if(raw!=null){limite=soglia497(raw);errore=limite===null;}
+    }catch(e){errore=true;}
+    var s=calcola497(S.giocate,oggi(),limite,cent497(budgetGiorno().oggi),cent497(versatoQuestoMese()),cent497(S.budgetMese));
+    if(errore)s.avvisi.push("Impossibile leggere il limite di perdita su questo dispositivo.");
+    return s;
+  }
+  function avviso497(s){
+    if(!s.avvisi.length)return null;
+    return el("div",{class:"warn497"+(s.rischio?" cautela497":""),role:"status"},[
+      el("strong",{text:"Fai una pausa"}),el("div",{text:s.avvisi.join(" ")})]);
+  }
+  function disciplina497(){
+    var s=stato497(),priv=registroBC.privato;
+    function cifra(v){return priv?"•••":euro(v/100);}
+    function riga(k,v,allarme){
+      return el("div",{class:"riga497"},[el("span",{text:k}),el("b",{class:"tab",text:v,style:{color:allarme?"var(--rosso)":"var(--testo)"}})]);
+    }
+    var valore=s.limite===null?"":(s.limite/100).toFixed(2).replace(".",",");
+    var campo=el("input",{id:"perdita497",type:"text",inputmode:"decimal","data-soldi":"1",value:priv?"":valore,placeholder:"Importo in €",maxlength:12});
+    var errore=el("div",{role:"alert",style:{color:"var(--rosso)"}});
+    function salvaLimite(disattiva){
+      var n=soglia497(campo.value);
+      if(!disattiva&&n===null){errore.textContent="Inserisci un importo da zero in su, con al massimo due decimali.";return;}
+      try{
+        if(disattiva)localStorage.removeItem(chiave497());
+        else localStorage.setItem(chiave497(),(n/100).toFixed(2));
+      }catch(e){errore.textContent="Salvataggio non riuscito. Controlla la memoria del dispositivo.";return;}
+      disegna();
+    }
+    return el("section",{class:"bc-tile disc497","aria-label":"Disciplina"},[
+      el("div",{class:"cap497"},[el("h3",{text:"DISCIPLINA"}),el("span",{text:"Oggi · "+breve(oggi())})]),
+      avviso497(s),
+      riga("Puntato oggi",cifra(s.giocato)+" / "+cifra(s.tetto),s.giocato>=s.tetto),
+      riga("Ancora in gioco oggi",cifra(s.aperto)),
+      riga("Netto delle chiuse",priv?"•••":segnato(s.netto/100),s.netto<0),
+      riga("Perdita / limite",cifra(s.perdita)+" / "+(s.limite===null?"Da impostare":cifra(s.limite)),s.limite!==null&&s.perdita>=s.limite),
+      !priv&&s.limite>0?el("div",{class:"bar497"},[el("div",{style:{width:Math.min(100,s.perdita*100/s.limite)+"%",background:s.perdita>=s.limite?"var(--rosso)":"var(--oro)"}})]):null,
+      riga("Giorni senza giocate nel mese",s.conclusi?s.pausa+" su "+s.conclusi:"—"),
+      el("p",{text:"Entrambe le casse. Giorni conclusi fino a ieri, dalla prima giocata reale registrata."}),
+      priv?el("p",{text:"Per impostare il limite, mostra gli importi nel Registro."}):
+      el("details",{},[
+        el("summary",{text:s.limite===null?"Imposta limite di perdita":"Modifica limite di perdita"}),
+        el("p",{text:"La perdita giornaliera è il saldo negativo delle schedine di oggi già chiuse. L’avviso non blocca le registrazioni né le puntate sul sito."}),
+        el("label",{for:"perdita497",text:"Limite giornaliero (€)"}),
+        el("div",{class:"set497"},[campo,el("button",{type:"button",text:"Salva",onclick:function(){salvaLimite(false);}})]),
+        errore,el("p",{text:"Vale ogni giorno su questo dispositivo. Con 0 € l’avviso è sempre attivo."}),
+        s.limite===null?null:el("button",{type:"button",class:"off497",text:"Rimuovi limite",onclick:function(){salvaLimite(true);}})
+      ])
+    ]);
+  }
+
   function vistaCassa(c){
     var vista=schedeBC("cassa","Cassa",["Riepilogo","Movimenti","Storico"]);
     var pag=vista.sezioni[0];
@@ -5113,6 +5219,7 @@ html[data-oled="1"] .home488 details{background:black}
           : "Restano "+euro(restaMese)+" di budget questo mese."+notaFondo})
       ]),
     ]));
+    pag.appendChild(disciplina497());
     if(saldo) pag.appendChild(saldo);
     pag.appendChild(el("div",{"class":"ris verdetto-soldi"},[
       el("div",{"class":"ris-riga"},[
