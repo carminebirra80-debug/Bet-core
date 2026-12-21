@@ -127,6 +127,70 @@ async function esitiSchede(schede:any[]){
   }
 }
 
+// 4.96. Un blocco per evento ESPN nel documento privato della giornata.
+// Probabilità 0..1, pubblicate solo se fissate prima del calcio d'inizio.
+function stime496(lista:any[],giorno:string){
+  const validi=(Array.isArray(lista)?lista:[]).filter(m=>{
+    const t=Date.parse(m?.kickoff);
+    return /^\d+$/.test(String(m?.id)) && m.casa && m.ospite && m.gara && Date.parse(m.frozen)<t &&
+      Number.isFinite(t) && giornoRoma(new Date(t))===giorno &&
+      ["e","d"].every(k=>{
+        const a=["1","X","2"].map(x=>m.prob?.[k+x]);
+        return a.every(n=>Number.isFinite(n)&&n>=0&&n<=1)&&Math.abs(a[0]+a[1]+a[2]-1)<.002;
+      });
+  });
+  return validi.filter(m=>validi.filter(x=>String(x.id)===String(m.id)).length===1).map(m=>{
+    const prob:Record<string,number>={};
+    for(const k of ["e1","eX","e2","d1","dX","d2","gg","over"]){
+      const v=m.prob[k];
+      if(Number.isFinite(v)&&v>=0&&v<=1) prob[k]=v;
+    }
+    return {id:String(m.id),casa:m.casa,ospite:m.ospite,gara:m.gara,kickoff:m.kickoff,frozen:m.frozen,prob};
+  });
+}
+function numeri496(j:any,id:string){
+  const teams=j?.boxscore?.teams,game=j?.header?.competitions?.[0];
+  if(!Array.isArray(teams)||teams.length!==2||String(game?.id??j?.header?.id)!==id)return null;
+  const estrai=(side:string)=>{
+    const competitor=game?.competitors?.find((x:any)=>x.homeAway===side);
+    const t=teams.find((x:any)=>x.homeAway===side||(!x.homeAway&&competitor?.team?.id&&x.team?.id===competitor.team.id));
+    if(!t||!Array.isArray(t.statistics))return null;
+    const leggi=(keys:string[],max=999)=>{
+      const s=t.statistics.find((v:any)=>keys.includes(norm(v.name))||keys.includes(norm(v.label)));
+      const raw=String(s?.displayValue??s?.value??"").trim().replace(/%$/,"").replace(",",".");
+      return /^\d+(\.\d+)?$/.test(raw)&&Number(raw)<=max?Number(raw):null;
+    };
+    return [leggi(["possessionpct","possession","ballpossession"],100),leggi(["shotsontarget","shotsongoal"]),
+      leggi(["woncorners","cornerkicks","corners"]),leggi(["yellowcards"]),leggi(["redcards"]),
+      leggi(["expectedgoals","xg","expectedgoalstotal"])];
+  };
+  const h=estrai("home"),a=estrai("away");
+  return h&&a&&[...h,...a].some(x=>x!=null)?[h,a]:null;
+}
+async function dettaglio496(prefisso:string,giorno:string,id:string|null){
+  const u=new URL(cacheURL);
+  u.searchParams.set("select","chiave,modelli:dati->modelli,proposte:dati->proposte");
+  u.searchParams.set("chiave","eq."+prefisso+giorno);
+  const d=(await leggi(u))[0];
+  if(d&&d.chiave!==prefisso+giorno)return risposta(null,502);
+  const modelli=stime496(d?.modelli,giorno);
+  if(id){
+    let stats=null;
+    try{
+      const r=await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/all/summary?event="+id,
+        {signal:AbortSignal.timeout(6000),headers:{Accept:"application/json"}});
+      if(r.ok) stats=numeri496(await r.json(),id);
+    }catch{ /* Le stime restano disponibili anche senza statistiche. */ }
+    return risposta({giorno,id,stats,stima:modelli.find(m=>m.id===id)||null});
+  }
+  const elenco=Array.isArray(d?.proposte)?d.proposte:[];
+  const totale:any={proposte:elenco.concat(modelli.map(m=>({...m,segno:"1"})))};
+  await esitiSchede([totale]);
+  return risposta({giorno,esiti:totale.esiti.slice(0,elenco.length),modelli:modelli.map((m,i)=>({
+    gara:m.gara,prob:m.prob,risultato:totale.esiti[elenco.length+i].risultato
+  }))});
+}
+
 Deno.serve(async (req: Request) => {
   if(req.method==="OPTIONS") return new Response(null,{status:204,headers});
   if(req.method!=="POST") return risposta(null,405);
@@ -146,6 +210,12 @@ Deno.serve(async (req: Request) => {
     const mese=params.get("mese"), giorno=params.get("giorno");
     if(mese!==null && (!/^\d{4}-(0[1-9]|1[0-2])$/.test(mese)||mese>oggi.slice(0,7)||giorno!==null)) return risposta(null,400);
     if(giorno!==null && (!/^\d{4}-\d{2}-\d{2}$/.test(giorno)||giorno>oggi)) return risposta(null,400);
+    const bilancio=params.get("bilancio"),id=params.get("evento");
+    if(bilancio!==null||id!==null){
+      if(!bilancio||!/^\d{4}-\d{2}-\d{2}$/.test(bilancio)||bilancio>oggi||mese!==null||giorno!==null||
+        (id!==null&&!/^\d{1,12}$/.test(id)))return risposta(null,400);
+      return await dettaglio496(prefisso,bilancio,id);
+    }
     const url=new URL(cacheURL);
     if(mese){
       // L'indice mensile non scarica i PDF e le immagini.

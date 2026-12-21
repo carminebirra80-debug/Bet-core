@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041124">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.95</title>
+<title>Registro BET Core v4.96</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
@@ -814,6 +814,16 @@ html[data-oled="1"] .home488 details{background:black}
 .prono490 .arc-riga div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;color:var(--tenue);font-size:13px;margin-top:5px}
 .prono490 .arc-ok{color:#60d7b1}.prono490 .arc-ko{color:#ff858d}
 .prono490 .arc-giorno button{width:100%;margin-top:5px;color:var(--oro)}
+.pann496 h2{margin:18px 0 12px;font-size:20px;overflow-wrap:anywhere}
+.pann496 .pair496,.pann496 .stat496{display:flex;justify-content:space-between;align-items:center;font-size:14px;gap:6px;flex-wrap:wrap;border-top:1px solid var(--bordo);padding:10px 0}
+.pann496 .pair496 strong{margin-left:auto;font-variant-numeric:tabular-nums}
+.pann496 .stat496{display:grid;grid-template-columns:1fr 1.4fr 1fr;text-align:center;overflow-wrap:anywhere}
+.pann496 .stat496 span,.pann496 .pair496 span{color:var(--tenue);font-size:13px}
+.pann496 .squad496{border:0;grid-template-columns:1fr auto 1fr}
+.pann496 summary{cursor:pointer;padding:12px 0;color:var(--oro);font-weight:bold;font-size:14px}
+.bc-live .tap496{cursor:pointer}
+.bc-live .tap496 .live-partita::after{content:" ›";color:var(--oro)}
+.bc-live .riep496{width:100%;margin:12px 0 0;border-color:var(--bordo);background:var(--campo)}
 </style>
 </head>
 <body>
@@ -885,7 +895,7 @@ html[data-oled="1"] .home488 details{background:black}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.95";
+  var VERSIONE = "4.96";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -2732,7 +2742,7 @@ html[data-oled="1"] .home488 details{background:black}
         if(nomi.length!==2 || !nomi[0] || !nomi[1]) return;
         ids.push([s.legacy_id,g.partita,g.mercato].join("|"));
         var minuto=g.stato_partita==="HT"?"Intervallo":g.minuto!=null?"LIVE "+g.minuto+"′":"LIVE";
-        pista.appendChild(el("article",{"class":"bc-slide"},[
+        pista.appendChild(el("article",{"class":"bc-slide",onclick:function(){apriGara496(g);}},[
           el("div",{"class":"bc-title",text:etichettaLive(s).testo}),
           el("span",{"class":"bc-clock",text:minuto}),
           el("div",{"class":"bc-score"},[scudo(nomi[0]),el("strong",{"class":cambioBC(g),text:String(g.punteggio||"–").replace(/^(\d+)-(\d+)$/,"$1 – $2")}),scudo(nomi[1])]),
@@ -2862,6 +2872,7 @@ html[data-oled="1"] .home488 details{background:black}
     ],el("ul",null,[dettaglio]));
   }
   function disegna(){
+    if(pannello496&&(S.vista!=="live"||!CLOUD.user||pannello496.uid!==CLOUD.user.id))chiudi496();
     if(bozzaLive && (S.vista!=="live" || bozzaLive.uid!==utenteBozza())) bozzaLive=null;
     if(pronosticiPDF && (!inPronostici() || !CLOUD.user || CLOUD.user.id!==pronosticiPDF.uid || pronosticiPDF.oggi!==oggiRomaLive())) chiudiPronostici();
     if(S.vista!=="live") provaBC=null;
@@ -3289,6 +3300,7 @@ html[data-oled="1"] .home488 details{background:black}
     if((S.vista==="live" && !provaBC && !inPronostici()) || S.vista==="registro"){ var y=window.scrollY; disegna(); window.scrollTo(0,y); }
   }
   function liveSeVecchio(ms){
+    if(pannello496){if(Date.now()-(pannello496.quando||0)>20000)void aggiorna496(pannello496);return;}
     if(bozzaLive) return;
     if(inPronostici()){
       if(pronosticiPDF && pronosticiPDF.oggi!==oggiRomaLive()) disegna();
@@ -3868,6 +3880,7 @@ html[data-oled="1"] .home488 details{background:black}
       box.appendChild(frame);
       box.appendChild(el("p",{class:"pr-hint",text:"Tocca la pagina per ingrandire o ridurre."}));
     }
+    box.appendChild(el("button",{class:"bc-open",text:"Riepilogo del "+data,onclick:function(){apri496(null,p.giorno);}}));
     if(p.esiti && p.esiti.length){
       box.appendChild(el("h3",{text:"Esiti · "+riepilogoEsiti(p.esiti)}));
       box.appendChild(mostraEsiti(p.esiti));
@@ -3875,18 +3888,170 @@ html[data-oled="1"] .home488 details{background:black}
     return box;
   }
 
+  // 4.96. Stato effimero, indipendente dal Registro e dal simulatore.
+  var pannello496=null;
+  function chiudi496(){
+    if(pannello496 && pannello496.ctrl)pannello496.ctrl.abort();
+    pannello496=null;
+  }
+  function apri496(g,day){
+    chiudi496();
+    var p=pannello496={g:g,day:day||oggiRomaLive(),uid:CLOUD.user&&CLOUD.user.id};
+    disegna();
+    window.scrollTo(0,0);
+    void aggiorna496(p);
+  }
+  async function aggiorna496(p){
+    if(p!==pannello496||p.loading)return;
+    p.loading=true;p.error=false;
+    var ctrl=p.ctrl=new AbortController(),timer=setTimeout(function(){ctrl.abort();},14000);
+    try{
+      var session=(await DB.auth.getSession()).data.session;
+      if(!session||session.user.id!==p.uid)throw Error();
+      var id=p.g&&String(p.g.abbinata.id);
+      var r=await fetch(SUPABASE_URL+"/functions/v1/pronostici?bilancio="+encodeURIComponent(p.day)+(id?"&evento="+encodeURIComponent(id):""),{
+        method:"POST",cache:"no-store",signal:ctrl.signal,body:"{}",headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY,"Content-Type":"application/json"}});
+      if(!r.ok)throw Error();
+      var res=await r.json();
+      if(!res||res.giorno!==p.day||(id?res.id!==id:!Array.isArray(res.esiti)||!Array.isArray(res.modelli)))throw Error();
+      p.res=res;p.quando=Date.now();
+    }catch(e){p.error=true;}
+    finally{
+      clearTimeout(timer);p.loading=false;
+      if(p===pannello496)disegna();
+    }
+  }
+  function apriGara496(g){
+    if(!g.abbinata||!g.abbinata.id)return;
+    apri496(g,g.data||String(g.ora||"").slice(0,10));
+  }
+  function netto496(lista,day){
+    var r={vinte:0,perse:0,rimborsi:0,aperte:0,netto:0};
+    lista.filter(function(x){return x.data===day && rigaRealeCore(x);}).forEach(function(g){
+      if(g.esito==="aperta"){r.aperte++;return;}
+      if(g.esito==="vinta")r.vinte++;
+      else if(g.esito==="persa")r.perse++;
+      else if(g.esito==="rimborsata")r.rimborsi++;
+      r.netto+=Number(g.profitto)||0;
+    });
+    return r;
+  }
+  function confronto496(lista){
+    var out={n:0,e:0,d:0,errori:[],incerte:0};
+    function segno(p,k){
+      var a=["1","X","2"].sort(function(x,y){return p[k+y]-p[k+x];});
+      return p[k+a[0]]>p[k+a[1]]?a[0]:null;
+    }
+    lista.forEach(function(m){
+      var s=/^(\d+)[–-](\d+)$/.exec(m.risultato);
+      if(!s)return;
+      var e=segno(m.prob,"e"),d=segno(m.prob,"d");
+      if(!e||!d){out.incerte++;return;}
+      var esito=+s[1]===+s[2]?"X":+s[1]>+s[2]?"1":"2";
+      out.n++;if(e===esito)out.e++;if(d===esito)out.d++;
+      if(e!==esito||d!==esito)out.errori.push({gara:m.gara,ris:m.risultato,err:[e!==esito?"Elo "+e:"",d!==esito?"Dixon-Coles "+d:""].filter(Boolean).join(" · ")});
+    });
+    return out;
+  }
+  function coppia496(k,v,cls){
+    return el("div",{class:"pair496"},[el("span",{text:k}),el("strong",{text:v,class:cls||""})]);
+  }
+  function consuntivo496(p){
+    var r=netto496(S.giocate,p.day),d=p.res;
+    var schede=S.giocate.filter(function(x){return x.data===p.day && rigaRealeCore(x);});
+    var area=el("div",{},[el("article",{class:"arc-giorno"},[
+      el("h3",{text:"Giocate reali"}),el("p",{text:"Entrambe le casse · data della giocata"}),
+      coppia496("Netto delle chiuse",registroBC.privato?"••••":euro(r.netto),registroBC.privato?"":r.netto>0?"arc-ok":r.netto<0?"arc-ko":""),
+      coppia496("Vinte / perse / rimborsate",[r.vinte,r.perse,r.rimborsi].join(" / ")),
+      coppia496("Ancora aperte",String(r.aperte)),
+      schede.length?el("details",{open:p.schede||null,ontoggle:function(){p.schede=this.open;}},[
+        el("summary",{text:"Dettaglio schedine · "+schede.length})].concat(schede.map(function(g){
+          var titolo=g.etichetta||g.evento||g.tipoSchedina||"Schedina";
+          return el("div",{class:"arc-riga"},[el("strong",{text:registroBC.privato?"Schedina":titolo}),
+            coppia496(g.esito,registroBC.privato||g.esito==="aperta"?"":euro(Number(g.profitto)||0))]);
+        }))):null
+    ])]);
+    if(!d)return area;
+    var v=d.esiti;
+    area.appendChild(el("article",{class:"arc-giorno"},[
+      el("h3",{text:"Pronostici del PDF"}),
+      el("p",{text:v.length?riepilogoEsiti(v)+" · solo esiti definitivi":"Nessun pronostico associato alla data."}),
+      mostraEsiti(v)
+    ]));
+    var m=confronto496(d.modelli);
+    function totale(n){return n+" su "+m.n+" · "+Math.round(n*100/m.n)+"%";}
+    var box=el("article",{class:"arc-giorno"},[
+      el("h3",{text:"Confronto 1X2"}),
+      el("p",{text:!d.modelli.length?"Stime prepartita non disponibili.":"Segno più probabile su gare concluse comuni. Escluse le stime a pari merito."}),
+      m.n?coppia496("Elo",totale(m.e)):null,m.n?coppia496("Dixon-Coles",totale(m.d)):null,
+      d.modelli.length>m.n?el("p",{text:"Gare escluse o in attesa · "+(d.modelli.length-m.n)}):null
+    ]);
+    if(m.errori.length)box.appendChild(el("details",{open:p.errati||null,ontoggle:function(){p.errati=this.open;}},[el("summary",{text:"Segni errati da rivedere · "+m.errori.length})].concat(m.errori.map(function(x){
+      return el("div",{class:"arc-riga"},[el("strong",{text:x.gara+" · "+x.ris}),el("div",{text:x.err})]);
+    }))));
+    area.appendChild(box);
+    return area;
+  }
+  function numeriGara496(p){
+    var d=p.res,g=p.g,a=g.abbinata;
+    var box=el("article",{class:"arc-giorno"},[el("h3",{text:"Statistiche ESPN"}),
+      el("div",{class:"stat496 squad496"},[el("b",{text:a.casa}),el("span",{text:"vs"}),el("b",{text:a.ospite})])]);
+    if(d){
+      function dato(i,j){
+        var v=d.stats&&d.stats[i][j];
+        return v==null?"—":String(v).replace(".",",")+(j===0?"%":"");
+      }
+      ["Possesso","Tiri in porta","Corner","Gialli","Rossi","Gol attesi (xG)"].forEach(function(k,j){
+        box.appendChild(el("div",{class:"stat496"},[el("strong",{text:dato(0,j)}),el("span",{text:k}),el("strong",{text:dato(1,j)})]));
+      });
+      box.appendChild(el("p",{text:d.stats?"— Dato non fornito da ESPN.":"Statistiche non ancora disponibili da ESPN."}));
+    }
+    var m=d&&d.stima;
+    var st=el("article",{class:"arc-giorno"},[el("h3",{text:"Stime prepartita"})]);
+    if(m){
+      function pct(x){return x==null?"—":(x*100).toFixed(1).replace(".",",")+"%";}
+      st.appendChild(el("p",{text:"Stime fissate prima del calcio d’inizio · 1 / X / 2"}));
+      ["e","d"].forEach(function(k){
+        st.appendChild(coppia496(k==="e"?"Elo":"Dixon-Coles",["1","X","2"].map(function(x){return pct(m.prob[k+x]);}).join(" / ")));
+      });
+      st.appendChild(coppia496("Goal · Dixon-Coles",pct(m.prob.gg)));
+      st.appendChild(coppia496("Over 2,5 · Dixon-Coles",pct(m.prob.over)));
+    }else if(d)st.appendChild(el("p",{text:"Nessuna stima verificata per questa partita."}));
+    return el("div",{},[box,st]);
+  }
+  function vista496(p){
+    var data=new Date(p.day+"T12:00:00Z");
+    function cambia(n){return function(){data.setUTCDate(data.getUTCDate()+n);apri496(null,data.toISOString().slice(0,10));};}
+    var b=el("section",{class:"prono490 pann496"},[
+      el("div",{class:"pr-top"},[
+        el("button",{text:"‹ Indietro",onclick:function(){chiudi496();disegna();liveSeVecchio(20000);}}),
+        el("button",{text:"Aggiorna",disabled:p.loading,onclick:function(){void aggiorna496(p);}})
+      ]),
+      el("h2",{text:p.g?p.g.partita:"Riepilogo giornata"}),
+      !p.g?el("div",{class:"pr-top"},[
+        el("button",{text:"‹","aria-label":"Giorno precedente",onclick:cambia(-1)}),
+        el("strong",{text:data.toLocaleDateString("it-IT",{dateStyle:"long",timeZone:"Europe/Rome"})}),
+        el("button",{text:"›","aria-label":"Giorno successivo",disabled:p.day>=oggiRomaLive(),onclick:cambia(1)})
+      ]):null,
+      el("p",{role:"status",text:(p.error?"Aggiornamento non riuscito. ":"")+(p.quando?"Ultima lettura "+new Date(p.quando).toLocaleTimeString("it-IT"):p.error?"Riprova fra poco.":"Caricamento…")}),
+      p.g?numeriGara496(p):consuntivo496(p)
+    ]);
+    return b;
+  }
   function vistaLive(){
     var pag=el("div",{"class":"pag bc-live"});
     if(provaBC){
       pag.appendChild(vistaProvaBC(provaBC));
       return pag;
     }
+    if(pannello496){pag.appendChild(vista496(pannello496));return pag;}
     var schede=el("div",{"class":"filtri"});
     [["schedine","Schedine aperte"],["oggi","Da giocare oggi"],["pronostici","Pronostici odierni"]].forEach(function(o){
       schede.appendChild(el("button",{"class":"chip"+((S.liveTab||"schedine")===o[0]?" on":""),"text":o[1],
         "onclick":function(){ S.liveTab=o[0]; if(o[0]==="oggi") OGGI.quando=0; disegna(); if(o[0]==="schedine") liveSeVecchio(20000); }}));
     });
     pag.appendChild(schede);
+    if(!bozzaLive)pag.appendChild(el("button",{class:"bc-open riep496",text:"Riepilogo giornata  ›",onclick:function(){apri496(null,oggiRomaLive());}}));
     pag.appendChild(importazioneLive());
     if(bozzaLive) return pag;
     if(inPronostici()){ pag.appendChild(sezionePronostici()); return pag; }
@@ -3944,10 +4109,13 @@ html[data-oled="1"] .home488 details{background:black}
       s.gambe.forEach(function(g){
         var prezzo=quotaGrafica(locale,g);
         var lab=statoGrafico(g.stato);
-        box.appendChild(el("div",{"class":"live-riga "+g.stato},[
+        var tap=g.abbinata&&g.abbinata.id;
+        box.appendChild(el("div",{"class":"live-riga "+g.stato+(tap?" tap496":""),
+          onclick:tap?function(e){if(!e.target.closest("button"))apriGara496(g);}:null},[
           tempoGamba(g),
           el("div",{"style":{minWidth:"0"}},[
-            el("div",{"class":"live-partita","text":g.partita}),
+            el("div",{"class":"live-partita","text":g.partita,role:tap?"button":null,tabindex:tap?"0":null,
+              "aria-label":tap?"Statistiche di "+g.partita:null,onkeydown:tap?function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();apriGara496(g);}}:null}),
             el("p",{"class":"live-serve","text":g.mercato+(g.ruolo==="DOPPIA"?" (doppia)":"")+
               (g.punteggio && prezzo?" · @"+prezzo:"")})
           ]),
