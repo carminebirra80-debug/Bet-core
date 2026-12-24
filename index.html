@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041124">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.99</title>
+<title>Registro BET Core v4.100</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
@@ -471,6 +471,7 @@ nav button:before{content:"";display:block;width:23px;height:23px;margin:0 auto 
 :root{--coins:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%206a9%204%200%201%200%2018%200a9%204%200%201%200-18%200M3%206v12a9%204%200%200%200%2018%200V6M3%2012a9%204%200%200%200%2018%200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
 nav [data-vista="registro"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%205h2m4%200h12M3%2012h2m4%200h12M3%2019h2m4%200h12%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
 nav [data-vista="live"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M11%2012h2M8%207q-5%205%200%2010M16%207q5%205%200%2010M5%204q-8%208%200%2016M19%204q8%208%200%2016%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+nav [data-vista="analisi"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M5%202h10l4%204v16H5zM14%202v5h5M8%2017l3-4%202%202%203-5%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
 nav [data-vista="codici"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%204v16M7%204v13M11%204v16M14%204v13M19%204v16M22%204v13%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
 nav [data-vista="cassa"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%206l14-4v4M3%206h18v15H3zM21%2011h-7v5h7%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
 nav [data-vista="tipster"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M4%2020v-6h3v6zM11%2020V9h3v11zM18%2020V4h3v16z%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
@@ -781,7 +782,7 @@ html[data-oled="1"] .home488 details{background:black}
 .azioni491 button{margin:0;padding:10px;font-size:14px;border-radius:10px}
 .azioni491 button:only-child{grid-column:1/-1}
 .azioni491 button:disabled{opacity:1;color:var(--tenue2);background:var(--bordo2)}
-/* Guida condivisa fra Guida e Pronostici odierni */
+/* Guida condivisa fra Guida e Analisi */
 .metodo493{margin:0 0 24px;border:1px solid var(--bordo);border-radius:16px;background:var(--campo);overflow:hidden}
 .metodo493 .metodo-intro{padding:16px 15px 0}
 .metodo493 .metodo-intro>span{display:block;color:var(--tenue2);font-size:11px;font-weight:700;letter-spacing:.08em;margin-bottom:7px}
@@ -911,7 +912,7 @@ html[data-oled="1"] .home488 details{background:black}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.99";
+  var VERSIONE = "4.100";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -2888,7 +2889,7 @@ html[data-oled="1"] .home488 details{background:black}
     ],el("ul",null,[dettaglio]));
   }
   function disegna(){
-    if(pannello496&&(S.vista!=="live"||!CLOUD.user||pannello496.uid!==CLOUD.user.id))chiudi496();
+    if(pannello496&&(S.vista!==pannello496.vista || (inPronostici() && pronosticiPDF && pronosticiPDF.oggi!==oggiRomaLive())||!CLOUD.user||pannello496.uid!==CLOUD.user.id))chiudi496();
     if(bozzaLive && (S.vista!=="live" || bozzaLive.uid!==utenteBozza())) bozzaLive=null;
     if(pronosticiPDF && (!inPronostici() || !CLOUD.user || CLOUD.user.id!==pronosticiPDF.uid || pronosticiPDF.oggi!==oggiRomaLive())) chiudiPronostici();
     if(S.vista!=="live") provaBC=null;
@@ -2940,7 +2941,7 @@ html[data-oled="1"] .home488 details{background:black}
       el("div",{"class":"bc-brand"},[el("img",{src:"./icon-192.png",alt:""}),el("span",{text:"BET CORE"}),live?linkTesta:el("small",{text:"v"+VERSIONE})]),
       live ? null : bookTesta(codiciInTesta?"Sportium":"Cassa",c,"book-sx"),
       !live && codiciInTesta ? bookTesta("Sportbet",ccTesta,"book-dx") : null,
-      live && S.liveTab!=="oggi" && !inPronostici() ? sintesiOggi(realeTot) : null,
+      live && S.liveTab!=="oggi" ? sintesiOggi(realeTot) : null,
       live ? null : el("div",{"class":"testa-fondo"},[
         el("p",{"class":"sotto tab testa-totale"},[
           el("span",{"text":codiciInTesta?"Risultato reale dei due book ":"Risultato reale "}),
@@ -2955,7 +2956,7 @@ html[data-oled="1"] .home488 details{background:black}
 
     // Il modulo manuale si apre da Live.
     var nav = el("nav",{"aria-label":"Schede"});
-    [["registro","Registro"],["live","Live"],["codici","Codici"],["cassa","Cassa"],
+    [["registro","Registro"],["live","Live"],["analisi","Analisi"],["codici","Codici"],["cassa","Cassa"],
      ["tipster","Rendimento"]].forEach(function(v){
       nav.appendChild(el("button",{
         "class": (S.vista==="nuova" ? "live" : S.vista)===v[0] ? "on" : "",
@@ -2972,6 +2973,7 @@ html[data-oled="1"] .home488 details{background:black}
     else if(S.vista==="dati") app.appendChild(vistaDati());
     else if(S.vista==="guida") app.appendChild(vistaGuida(c));
     else if(S.vista==="live") app.appendChild(vistaLive());
+    else if(inPronostici()) app.appendChild(el("div",{class:"pag"},[pannello496?vista496(pannello496):sezionePronostici()]));
     else app.appendChild(vistaTipster(c));
     if(registroBC.privato && app.querySelector && app.querySelector("[data-soldi]")){
       app.children[0].appendChild(el("p",{"class":"campione",style:{gridColumn:"1/-1",margin:"0"},
@@ -3312,15 +3314,11 @@ html[data-oled="1"] .home488 details{background:black}
       await leggiMuti();
     }catch(e){ LIVE.errore="Live non aggiornato: "+(e.message||String(e)); }
     LIVE.caricando=false;
-    if((S.vista==="live" && !provaBC && !inPronostici()) || S.vista==="registro"){ var y=window.scrollY; disegna(); window.scrollTo(0,y); }
+    if((S.vista==="live" && !provaBC) || S.vista==="registro"){ var y=window.scrollY; disegna(); window.scrollTo(0,y); }
   }
   function liveSeVecchio(ms){
     if(pannello496){if(Date.now()-(pannello496.quando||0)>20000)void aggiorna496(pannello496);return;}
     if(bozzaLive) return;
-    if(inPronostici()){
-      if(pronosticiPDF && pronosticiPDF.oggi!==oggiRomaLive()) disegna();
-      return;
-    }
     if(Date.now()-LIVE.ultimo>ms) caricaLive(); }
   // Campanella (v4.69, 28/11/2026, idea di Carmine): sulle partite che non
   // vuole piu' seguire spegne le notifiche dei gol. L'elenco lo tiene la
@@ -3395,6 +3393,7 @@ html[data-oled="1"] .home488 details{background:black}
     if(S.vista==="live" && document.visibilityState==="visible") liveSeVecchio(20000);
   },30000);
   if(typeof document!=="undefined" && document.addEventListener) document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState==="visible") verificaDataAnalisi();
     if(S.vista==="live" && document.visibilityState==="visible") liveSeVecchio(20000);
   });
   function oraLive(iso){ return iso ? iso.slice(11,16) : "--:--"; }
@@ -3767,16 +3766,31 @@ html[data-oled="1"] .home488 details{background:black}
   function chiudiPronostici(){
     var p=pronosticiPDF;
     pronosticiPDF=null;
+    if(p) clearTimeout(p.timer);
     if(p && p.ctrl) p.ctrl.abort();
     if(p && p.url) URL.revokeObjectURL(p.url);
   }
-  function inPronostici(){ return S.vista==="live" && S.liveTab==="pronostici" && !provaBC; }
+  function inPronostici(){ return S.vista==="analisi"; }
+  function verificaDataAnalisi(){
+    if(inPronostici() && pronosticiPDF && pronosticiPDF.oggi!==oggiRomaLive()) disegna();
+  }
+  function pianificaCambioData(p){
+    // Verifica all'inizio dell'ora, anche nei giorni di cambio dell'ora legale.
+    p.timer=setTimeout(function(){
+      if(pronosticiPDF!==p) return;
+      verificaDataAnalisi();
+      if(pronosticiPDF===p) pianificaCambioData(p);
+    },3600000-Date.now()%3600000+50);
+  }
+  window.addEventListener("pageshow",verificaDataAnalisi);
   async function caricaPronostici(p){
+    pianificaCambioData(p);
     var timer=setTimeout(function(){ p.ctrl.abort(); },15000);
     try{
       var sess=(await DB.auth.getSession()).data.session;
       if(!sess || sess.user.id!==p.uid) throw Error();
-      var r=await fetch(SUPABASE_URL+"/functions/v1/pronostici"+(p.data?"?giorno="+p.data:p.mese?"?mese="+p.mese:""),{
+      var query=p.mese && !p.data ? "?mese="+p.mese : "?giorno="+(p.data||p.oggi);
+      var r=await fetch(SUPABASE_URL+"/functions/v1/pronostici"+query,{
         method:"POST",cache:"no-store",signal:p.ctrl.signal,body:"{}",
         headers:{Authorization:"Bearer "+sess.access_token,apikey:SUPABASE_KEY,"Content-Type":"application/json"}});
       if(!r.ok) throw Error();
@@ -3784,8 +3798,8 @@ html[data-oled="1"] .home488 details{background:black}
       if(pronosticiPDF!==p || !CLOUD.user || CLOUD.user.id!==p.uid) return;
       if(p.mese && !p.data){
         if(!Array.isArray(j.archivio)) throw Error();
-        p.indice=j.archivio;p.stato="ok";
-      }else if(d===null) p.stato="vuoto";
+        p.indice=j.archivio.filter(function(d){return d.giorno<p.oggi;});p.stato="ok";
+      }else if(d===null || (!p.data && d && d.giorno!==p.oggi)) p.stato="vuoto";
       else{
         if(!d || !/^\d{4}-\d\d-\d\d$/.test(d.giorno) || !d.pdf || !d.pdf.startsWith("JVBERi0")) throw Error();
         var bytes=b64uInByte(d.pdf);
@@ -3843,7 +3857,7 @@ html[data-oled="1"] .home488 details{background:black}
     });
   }
   function sezionePronostici(){
-    var box=el("section",{"class":"prono490","aria-label":"Pronostici odierni"});
+    var box=el("section",{"class":"prono490","aria-label":"Analisi"});
     box.appendChild(guidaAnalisi(true));
     function stato(t){box.appendChild(el("p",{role:"status",text:t}));}
     if(!DB || !CLOUD.user){
@@ -3857,13 +3871,13 @@ html[data-oled="1"] .home488 details{background:black}
     var p=pronosticiPDF;
     function aggiorna(){vaiScheda(p.mese,p.data);}
     box.appendChild(el("div",{class:"arc-nav"},[
-      el("button",{text:"Ultima analisi","aria-pressed":String(!p.mese),onclick:function(){vaiScheda();}}),
+      el("button",{text:"Oggi","aria-pressed":String(!p.mese),onclick:function(){vaiScheda();}}),
       el("button",{text:p.data?"‹ Archivio analisi":"Archivio analisi","aria-pressed":String(!!p.mese),onclick:function(){vaiScheda(p.mese||p.oggi.slice(0,7));}})
     ]));
     if(p.stato==="caricamento"){ stato("Apro il PDF di Garmin Bet…"); return box; }
     if(p.stato!=="ok"){
-      stato(p.stato==="vuoto"?"Nessun PDF di Garmin Bet disponibile.":"Non riesco ad aprire il PDF. Verifica la connessione o l’accesso al cloud.");
-      box.appendChild(el("button",{text:"Riprova",onclick:aggiorna}));
+      stato(p.stato==="vuoto"?(p.data?"Analisi non disponibile.":"Nessuna analisi per oggi."):"Non riesco ad aprire il PDF. Verifica la connessione o l’accesso al cloud.");
+      box.appendChild(el("button",{text:p.stato==="vuoto"?"Aggiorna":"Riprova",onclick:aggiorna}));
       return box;
     }
     if(p.indice){indiceAnalisi(p,box);return box;}
@@ -3873,7 +3887,7 @@ html[data-oled="1"] .home488 details{background:black}
       el("div",null,[el("h2",{text:"Garmin Bet"}),el("p",{text:(oggi?"Oggi":"Archivio")+" · "+data})]),
       el("button",{text:"Aggiorna",onclick:aggiorna})
     ]));
-    if(!oggi && !p.data) stato("Il PDF di oggi non è disponibile. Qui trovi l’ultima analisi pubblicata.");
+
     var n=p.pagine.length;
     function cambia(delta){p.pagina=Math.min(n-1,Math.max(0,p.pagina+delta));disegna();}
     box.appendChild(el("div",{class:"pr-bar"},[
@@ -3913,7 +3927,7 @@ html[data-oled="1"] .home488 details{background:black}
   }
   function apri496(g,day){
     chiudi496();
-    var p=pannello496={g:g,day:day||oggiRomaLive(),uid:CLOUD.user&&CLOUD.user.id};
+    var p=pannello496={vista:S.vista,g:g,day:day||oggiRomaLive(),uid:CLOUD.user&&CLOUD.user.id};
     disegna();
     window.scrollTo(0,0);
     void aggiorna496(p);
@@ -4041,7 +4055,7 @@ html[data-oled="1"] .home488 details{background:black}
     function cambia(n){return function(){data.setUTCDate(data.getUTCDate()+n);apri496(null,data.toISOString().slice(0,10));};}
     var b=el("section",{class:"prono490 pann496"},[
       el("div",{class:"pr-top"},[
-        el("button",{text:"‹ Indietro",onclick:function(){chiudi496();disegna();liveSeVecchio(20000);}}),
+        el("button",{text:"‹ Indietro",onclick:function(){chiudi496();disegna();if(!inPronostici()) liveSeVecchio(20000);}}),
         el("button",{text:"Aggiorna",disabled:p.loading,onclick:function(){void aggiorna496(p);}})
       ]),
       el("h2",{text:p.g?p.g.partita:"Riepilogo giornata"}),
@@ -4063,7 +4077,7 @@ html[data-oled="1"] .home488 details{background:black}
     }
     if(pannello496){pag.appendChild(vista496(pannello496));return pag;}
     var schede=el("div",{"class":"filtri"});
-    [["schedine","Schedine aperte"],["oggi","Da giocare oggi"],["pronostici","Pronostici odierni"]].forEach(function(o){
+    [["schedine","Schedine aperte"],["oggi","Da giocare oggi"]].forEach(function(o){
       schede.appendChild(el("button",{"class":"chip"+((S.liveTab||"schedine")===o[0]?" on":""),"text":o[1],
         "onclick":function(){ S.liveTab=o[0]; if(o[0]==="oggi") OGGI.quando=0; disegna(); if(o[0]==="schedine") liveSeVecchio(20000); }}));
     });
@@ -4073,7 +4087,7 @@ html[data-oled="1"] .home488 details{background:black}
     if(stop497)pag.appendChild(stop497);
     pag.appendChild(importazioneLive());
     if(bozzaLive) return pag;
-    if(inPronostici()){ pag.appendChild(sezionePronostici()); return pag; }
+
     if(S.liveTab==="oggi"){ pag.appendChild(sezioneOggi()); return pag; }
     var d=LIVE.dati;
     schede.appendChild(el("button",{"class":"live-agg","text":"↻","aria-label":"Aggiorna","title":"Aggiorna","disabled":LIVE.caricando?"disabled":null,"onclick":function(){caricaLive();}}));
@@ -5598,14 +5612,14 @@ html[data-oled="1"] .home488 details{background:black}
   // Claude o da una prova) arriva come notifica di Android, anche ad app
   // chiusa. La chiave pubblica la da' la funzione "notifiche": la privata
   // resta nel database, mai nella pagina.
-  var VISTE = ["registro","live","nuova","codici","tipster","cassa","dati","guida"];
+  var VISTE = ["registro","live","analisi","nuova","codici","tipster","cassa","dati","guida"];
   var NOTIF = { attive:null, busy:false, stato:"", letto:false };
   function vistaDaIndirizzo(url){
     try{
       var qui=location.href;
       var v=new URL(url||qui,qui).searchParams.get("vista");
-      if(v==="pronostici"){S.vista="live";S.liveTab="pronostici";return true;}
-      if(v && VISTE.indexOf(v)>=0){ if(v==="live" && S.liveTab==="pronostici") S.liveTab="schedine"; S.vista=v; return true; }
+      if(v==="pronostici") v="analisi";
+      if(v && VISTE.indexOf(v)>=0){ S.vista=v; return true; }
     }catch(_){}
     return false;
   }
