@@ -211,7 +211,9 @@ function ultimeInviate(calls,table){
   findElement(app,x=>x.tagName==="BUTTON"&&x.textContent==="Sposta su Sportbet").listeners.click();
   // Principale: 55 - 20 = 35. Codici: 20 versati, nessuna giocata chiusa.
   assert.ok(!cassaInAlto().includes("dal massimo documentato"),"spostare soldi non e' un calo della cassa: "+cassaInAlto());
-  assert.ok(cassaInAlto().includes("€35,00+€5,00"),"la principale scende di 20, il risultato reale resta +5: "+cassaInAlto().slice(0,40));
+  const scheda=b=>findElement(app,x=>x.className==="cassa-book"&&x.attributes["data-book"]===b);
+  assert.ok(scheda("PRINCIPALE").textContent.startsWith("Sportium€35,00"),"la principale scende di 20");
+  assert.ok(app.textContent.includes("Soldi veri+€5,00"),"il risultato reale resta +5");
   const mov=JSON.parse(storage["registro-tipster-v1"]).versamenti;
   assert.ok(mov.some(v=>v.cassa==="CODICI"&&v.importo===20&&v.tipoMovimento==="rettifica"));
   // Lo spostamento fra casse e' una coppia di righe: niente tasto per
@@ -238,17 +240,13 @@ function ultimeInviate(calls,table){
   // 20 + 20.55 - 1 = 39.55
   assert.ok(verd.includes("€39,55"),"cassa codici dopo le chiusure: "+verd);
   assert.ok(verd.includes("risultato +€19,55"),"risultato dei codici: "+verd);
-  assert.ok(cassaInAlto().includes("€35,00"),"i codici non toccano la principale: "+cassaInAlto().slice(0,40));
-  // In alto anche il saldo Sportbet dei codici, con i soldi in gioco.
-  assert.ok(cassaInAlto().includes("+€5,00risultato reale"),"il numero accanto alla cassa dice cos'e': "+cassaInAlto().slice(0,60));
-  assert.ok(cassaInAlto().includes("Cassa · Sportium (Veggente)"),"etichetta della cassa principale: "+cassaInAlto().slice(0,60));
-  assert.ok(cassaInAlto().includes("Sportbet · codici€39,55 · €2,00 in gioco"),"saldo codici in alto: "+cassaInAlto());
+  // Dal 4.101 i saldi di entrambi i book si leggono nel Riepilogo, verificato sotto.
+  assert.ok(verd.includes("€2,00 in gioco"),"il saldo dei codici mostra la quota in gioco");
   assert.ok(app.textContent.includes("+€20,55"),"profitto del codice vinto nella lista");
 
   // Cassa: il totale delle due casse. Principale 35, codici 39,55.
   clickNav(app,"Cassa");
   // Dal 28/10/2026: una scheda per book, poi i totali.
-  const scheda=b=>findElement(app,x=>x.className==="cassa-book"&&x.attributes["data-book"]===b);
   assert.ok(scheda("PRINCIPALE").textContent.startsWith("Sportium€35,00"),"Sportium: "+scheda("PRINCIPALE").textContent.slice(0,40));
   const sb=scheda("CODICI").textContent;
   assert.ok(sb.startsWith("Sportbet€39,55"),"Sportbet: "+sb.slice(0,40));
@@ -295,11 +293,15 @@ function ultimeInviate(calls,table){
   // Lo spostamento di oggi si annulla nei movimenti del mese.
   assert.ok(ottobre.children[2].textContent.startsWith("Movimenti"),"movimenti del mese: "+ottobre.children[2].textContent);
 
+  function filtraCodici(){
+    const filtro=findElement(app,x=>x.tagName==="SELECT"&&x.attributes["aria-label"]==="Tipster");
+    filtro.value="CODICI"; filtro.listeners.change.call(filtro);
+  }
   // Registro: i codici non lo intasano, compaiono solo col loro filtro.
   clickNav(app,"Registro");
   assert.ok(app.textContent.includes("Inter - Roma"));
   assert.ok(!app.textContent.includes("Codice 186516"),"i codici non vanno nella vista Tutte");
-  findElement(app,x=>x.tagName==="BUTTON"&&String(x.className).indexOf("chip")===0&&x.textContent==="Codici").listeners.click();
+  filtraCodici();
   assert.ok(app.textContent.includes("Codice 186516")&&!app.textContent.includes("Inter - Roma"));
 
   // Nota (v4.39): il modulo di modifica ha il campo, la nota si salva, si
@@ -316,8 +318,8 @@ function ultimeInviate(calls,table){
   assert.equal(conNota.nota,"bonus 4,20 incluso nella quota","la nota si salva");
   assert.equal(conNota.stake,3,"la modifica della nota non tocca la puntata");
   clickNav(app,"Registro");
-  findElement(app,x=>x.tagName==="BUTTON"&&String(x.className).indexOf("chip")===0&&x.textContent==="Codici").listeners.click();
-  assert.ok(app.textContent.includes("Nota: bonus 4,20 incluso nella quota"),"la nota si vede nel Registro");
+  filtraCodici();
+  assert.ok(app.textContent.includes("bonus 4,20 incluso nella quota"),"la nota si vede nel Registro");
   clickNav(app,"Codici");
   assert.ok(app.textContent.includes("€3,00 · bonus 4,20 incluso nella quota"),"la nota si vede nella lista Codici");
 
@@ -332,7 +334,7 @@ function ultimeInviate(calls,table){
 
   // Sync: origine e codice vanno al cloud, i movimenti con la loro cassa.
   clickNav(app,"Dati");
-  assert.ok(app.textContent.includes("BET Core versione 4.60"),"la versione si vede in fondo a Dati");
+  assert.ok(app.textContent.includes("BET Core versione "+html.match(/var VERSIONE = "([^"]+)"/)[1]),"la versione si vede in fondo a Dati");
   findElement(app,x=>x.tagName==="BUTTON"&&x.textContent==="Invia ora").listeners.click();
   await new Promise(resolve=>setTimeout(resolve,5));
   const up=ultimeInviate(calls,"picks");
@@ -383,7 +385,7 @@ function ultimeInviate(calls,table){
   clickNav(app,"Codici");
 
   // Codice nuovo da screenshot: puntata compilata, quota da scrivere (sistema).
-  await scegli(findElement(app,x=>x.tagName==="INPUT"&&x.type==="file"&&x.parentNode&&x.parentNode.className==="pag"));
+  await scegli(findElement(app,x=>x.tagName==="INPUT"&&x.type==="file"&&x.parentNode&&x.parentNode.className==="bc-codici"));
   assert.ok(app.textContent.includes("Ticket letto: 7 partite · puntata €2,20 · sistema"),"riepilogo del ticket letto");
   assert.ok(app.textContent.includes("Venezia vs Napoli — 2 + GG"));
   const qn=findElement(app,x=>x.tagName==="INPUT"&&x.attributes.placeholder==="Quota?");
@@ -452,7 +454,11 @@ function findElement(root,predicate){
 }
 
 function clickNav(app,label){
-  // Dalla v4.60 le schede sono nella barra in basso; Dati e Guida nell'intestazione.
+  if(label==="Codici"){
+    clickNav(app,"Cassa");
+    const barra=findElement(app,x=>x.className==="bc-tabs487");
+    return findElement(barra,x=>x.tagName==="BUTTON"&&x.textContent===label).listeners.click();
+  }
   const button=app.children[1].children.find(x=>x.textContent===label)
     ||findElement(app.children[0],x=>x.tagName==="BUTTON"&&x.textContent===label);
   assert.ok(button,"Pulsante di navigazione non trovato: "+label);

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041124">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.100</title>
+<title>Registro BET Core v4.101</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
@@ -301,9 +301,13 @@ li.vers{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:ba
 .riep-saldo-nome{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:11px;color:var(--tenue2)}
 .riep-nota{font-size:12px;color:var(--tenue2);margin:12px 0 0;padding-top:10px;border-top:1px solid var(--bordo2);line-height:1.5}
 .totale-testa{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--tenue2)}
-.codici-riga{display:grid;grid-template-columns:1.3fr 1fr .8fr auto;gap:8px;margin-top:16px}
-.codici-riga input{min-width:0}
-.codici-piu{width:auto;padding:0 18px;font-size:20px}
+.codici-riga{display:grid;grid-template-columns:1.4fr 1fr 1fr 46px;gap:6px;margin-top:16px;align-items:end}
+.codici-riga label{font-size:13px;color:var(--tenue2);margin:0;grid-row:1}
+.codici-riga input,.codici-riga .codici-piu{grid-row:2;min-width:0;height:46px;padding:0 6px;border-radius:10px}
+.codici-riga .codici-piu{font-size:22px}
+.codici-storico{margin-top:16px;border:1px solid var(--bordo);border-radius:12px}
+.codici-storico summary{cursor:pointer;color:var(--oro);font-weight:700;line-height:30px}
+.codici-storico .cod-giorni{margin:0;border:0}
 .cod-giorni{border:1px solid var(--bordo);border-radius:4px;margin:20px 0 4px}
 .cod-giorno{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 16px;border-top:1px solid var(--bordo2)}
 .cod-giorno:first-child{border-top:0}
@@ -323,7 +327,7 @@ li.vers{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:ba
 .codici-bonus input{width:90px;padding:6px 8px;font-size:14px}
 .codici-bonus .principale{width:auto;padding:6px 12px;font-size:13px}
 .codici-tasto-bonus{color:var(--oro,#C8873A)!important}
-.codici-foto{margin-top:8px;font-size:13px;padding:9px}
+.codici-foto{margin-top:10px;min-height:44px;font-size:14px;padding:9px;border-radius:10px}
 .codici-letta{margin-top:10px}
 .codici-ricevuta{color:var(--live,#5B9BD5)!important;text-decoration:underline}
 .codici-mini{width:auto;padding:6px 8px;font-size:12px;color:var(--tenue2);background:none;border:none}
@@ -435,8 +439,9 @@ header .book-nome{letter-spacing:0;text-transform:none;font-weight:700;font-size
 .testa-fondo{margin-top:-7px;gap:4px}
 .testa-voce{color:var(--oro);text-decoration:none;padding:0 8px}
 nav{background:#061427;border-top:1px solid #b19256;box-shadow:0 -6px 22px #0004}
-nav button{height:64px;font-size:clamp(10px,2.7vw,12px);padding:0 3px;min-width:0;font-weight:600}
-nav button.on{color:var(--oro)}
+nav button{height:66px;font-size:clamp(12px,3.35vw,14px);padding:0 3px;min-width:44px;font-weight:600}
+nav button.on{color:var(--oro);background:linear-gradient(to bottom,#edbf5c15,transparent)}
+nav button:focus-visible,.bc-tabs487 button:focus-visible{outline:2px solid var(--oro);outline-offset:-3px}
 nav button:before{content:"";display:block;width:23px;height:23px;margin:0 auto 4px;background:currentColor;mask:var(--icon) center/contain no-repeat}
 .chip.on{background:var(--oro);color:var(--sfondo);font-weight:700}
 .principale,.secondario,input,select,textarea,.live-agg{border-radius:10px}
@@ -472,7 +477,6 @@ nav button:before{content:"";display:block;width:23px;height:23px;margin:0 auto 
 nav [data-vista="registro"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%205h2m4%200h12M3%2012h2m4%200h12M3%2019h2m4%200h12%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
 nav [data-vista="live"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M11%2012h2M8%207q-5%205%200%2010M16%207q5%205%200%2010M5%204q-8%208%200%2016M19%204q8%208%200%2016%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
 nav [data-vista="analisi"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M5%202h10l4%204v16H5zM14%202v5h5M8%2017l3-4%202%202%203-5%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
-nav [data-vista="codici"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%204v16M7%204v13M11%204v16M14%204v13M19%204v16M22%204v13%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
 nav [data-vista="cassa"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%206l14-4v4M3%206h18v15H3zM21%2011h-7v5h7%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
 nav [data-vista="tipster"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M4%2020v-6h3v6zM11%2020V9h3v11zM18%2020V4h3v16z%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
 /* 4.83 · Testata compatta e stato delle selezioni */
@@ -609,7 +613,6 @@ html,body{font-family:var(--lettura)}
   .confronto-valori>span:nth-child(4)::before{content:"ROI ";color:var(--tenue2)}
   .confronto-riga{padding:12px}
   .bc-live .live-partita{font-size:clamp(13px,3.65vw,15px)}
-  nav button{padding-inline:2px;font-size:clamp(10px,2.65vw,12px)}
 }
 @media(max-width:365px){
   .confronto-riga{padding:10px 8px}
@@ -630,7 +633,7 @@ header.bc-fin-head{display:block;padding:0 16px;border:0}
 .bc-period{border:1px solid var(--bordo2);border-radius:11px;margin:10px 0;flex-wrap:wrap}
 .bc-period button{min-height:38px;border-radius:9px;font-size:clamp(11px,3.15vw,14px)}
 .bc-period [aria-pressed=true]{background:var(--oro);color:#071524;font-weight:700}
-.bc-fin .bc-tile,.bc-fin .cassa-book,.bc-fin .confronto,.bc-fin .verdetto-soldi,.bc-fin .grafico{
+.bc-fin .bc-codici .verdetto,.bc-fin .bc-tile,.bc-fin .cassa-book,.bc-fin .confronto,.bc-fin .verdetto-soldi,.bc-fin .grafico{
  background:linear-gradient(115deg,#112a43,#091829);border:1px solid #37516a;border-radius:14px;padding:14px;margin:0 0 10px;overflow-wrap:anywhere}
 .bc-fin .confronto{padding:0;overflow:hidden}
 .bc-fin .bc-total{font-size:clamp(32px,10vw,50px);display:block;text-align:center;padding:6px 0 12px}
@@ -676,7 +679,7 @@ header.bc-fin-head .bc-brand{padding:3px 0;gap:6px}
 .bc-fin .ris-riga{padding:0 0 12px}
 .bc-fin .freschi{padding:12px 0 0}
 .bc-fin .confronto-valori span:nth-child(4),.bc-fin .confronto-valori span:nth-child(5){font-weight:700}
-html[data-oled="1"] .bc-fin :is(.bc-tile,.cassa-book,.confronto,.verdetto-soldi,.grafico){background:#000}
+html[data-oled="1"] .bc-fin :is(.verdetto,.bc-tile,.cassa-book,.confronto,.verdetto-soldi,.grafico){background:#000}
 @media(max-width:360px){header.bc-fin-head{padding-inline:8px}.bc-fin-head .bc-brand>span{font-size:20px}.bc-fin-head .testa-voce{font-size:12px}.bc-fin-head .bc-brand small{padding-inline:4px}}
 /* 4.88 · Registro */
 .bc-fin-head .gear488{position:relative;margin-left:6px}
@@ -912,7 +915,7 @@ html[data-oled="1"] .home488 details{background:black}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.100";
+  var VERSIONE = "4.101";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -2889,6 +2892,8 @@ html[data-oled="1"] .home488 details{background:black}
     ],el("ul",null,[dettaglio]));
   }
   function disegna(){
+    // I vecchi collegamenti ?vista=codici aprono la sezione interna di Cassa.
+    if(S.vista==="codici"){ S.vista="cassa"; pannelliBC.cassa="Codici"; }
     if(pannello496&&(S.vista!==pannello496.vista || (inPronostici() && pronosticiPDF && pronosticiPDF.oggi!==oggiRomaLive())||!CLOUD.user||pannello496.uid!==CLOUD.user.id))chiudi496();
     if(bozzaLive && (S.vista!=="live" || bozzaLive.uid!==utenteBozza())) bozzaLive=null;
     if(pronosticiPDF && (!inPronostici() || !CLOUD.user || CLOUD.user.id!==pronosticiPDF.uid || pronosticiPDF.oggi!==oggiRomaLive())) chiudiPronostici();
@@ -2956,12 +2961,19 @@ html[data-oled="1"] .home488 details{background:black}
 
     // Il modulo manuale si apre da Live.
     var nav = el("nav",{"aria-label":"Schede"});
-    [["registro","Registro"],["live","Live"],["analisi","Analisi"],["codici","Codici"],["cassa","Cassa"],
+    var attiva=S.vista==="nuova" ? "live" : S.vista;
+    [["registro","Registro"],["live","Live"],["analisi","Analisi"],["cassa","Cassa"],
      ["tipster","Rendimento"]].forEach(function(v){
       nav.appendChild(el("button",{
-        "class": (S.vista==="nuova" ? "live" : S.vista)===v[0] ? "on" : "",
+        "class":attiva===v[0]?"on":"","aria-current":attiva===v[0]?"page":null,
         "text":v[1],"data-vista":v[0],
-        "onclick": function(){ provaBC=null; S.vista=v[0]; disegna(); window.scrollTo(0,0); if(v[0]==="live") liveSeVecchio(20000); if(v[0]==="registro" && CLOUD.user) liveSeVecchio(300000); }
+        "onclick": function(){
+          provaBC=null;
+          if(v[0]==="cassa") pannelliBC.cassa="Riepilogo";
+          S.vista=v[0]; disegna(); window.scrollTo(0,0);
+          if(v[0]==="live") liveSeVecchio(20000);
+          if(v[0]==="registro" && CLOUD.user) liveSeVecchio(300000);
+        }
       }));
     });
     app.appendChild(nav);
@@ -2969,7 +2981,6 @@ html[data-oled="1"] .home488 details{background:black}
     if(S.vista==="nuova") app.appendChild(vistaNuova(c));
     else if(S.vista==="registro") app.appendChild(vistaRegistro(c,ccTesta));
     else if(S.vista==="cassa") app.appendChild(vistaCassa(c));
-    else if(S.vista==="codici") app.appendChild(vistaCodici());
     else if(S.vista==="dati") app.appendChild(vistaDati());
     else if(S.vista==="guida") app.appendChild(vistaGuida(c));
     else if(S.vista==="live") app.appendChild(vistaLive());
@@ -4257,7 +4268,7 @@ html[data-oled="1"] .home488 details{background:black}
       ]),
       el("div",{"class":"guida-sez"},[
         el("h2",{"class":"guida-tit","text":"Codici"}),
-        el("p",{"class":"guida-p","text":"I codici schedina del Veggente, giocati su Sportbet, si registrano dalla scheda Codici: codice, quota, puntata e +. Hanno una cassa propria: per iniziare, nella scheda Cassa scegli Sportium e usa \"Sposta su Sportbet\". Vinta o Persa si toccano direttamente nella lista; nel Registro compaiono solo col filtro Codici."})
+        el("p",{"class":"guida-p","text":"Apri Cassa → Codici per registrare i codici Sportbet del Veggente. Inserisci codice, quota e puntata e tocca + oppure importa lo screenshot del ticket. Per consultare lo storico apri Giorno per giorno. In Movimenti puoi selezionare Sportbet o Sportium. Nel Registro trovi i codici con il filtro Codici."})
       ]),
       el("div",{"class":"guida-sez"},[
         el("h2",{"class":"guida-tit","text":"Ricevuta Sportbet o Sportium"}),
@@ -5179,11 +5190,14 @@ html[data-oled="1"] .home488 details{background:black}
   }
 
   function vistaCassa(c){
-    var vista=schedeBC("cassa","Cassa",["Riepilogo","Movimenti","Storico"]);
+    var vista=schedeBC("cassa","Cassa",["Riepilogo","Movimenti","Storico","Codici"]);
+    if(pannelliBC.cassa==="Codici"){
+      vista.sezioni[3].appendChild(vistaCodici());
+      return vista.monta();
+    }
     var pag=vista.sezioni[0];
     var cc = conCassa("CODICI",conti);
     var codiciAttivi = conCassa("CODICI",movimentiCassa).length || cc.chiuse.length || cc.aperte.length;
-    if(!codiciAttivi) CASSA_UI.book="PRINCIPALE";
 
     var totale=c.bankroll+cc.bankroll, inGioco=c.impegnato+cc.impegnato;
     pag.appendChild(el("div",{"class":"bc-tile"},[
@@ -5311,8 +5325,8 @@ html[data-oled="1"] .home488 details{background:black}
           "text":NOMI_BOOK[cassa],"onclick":function(){ CASSA_UI.book=cassa; disegna(); }});
       };
       pag.appendChild(el("div",{"class":"gruppo cassa-movimento"},[
-        codiciAttivi ? el("p",{"class":"cassa-campo","text":"Book"}) : null,
-        codiciAttivi ? el("div",{"class":"due","style":{marginBottom:"12px"}},[sceltaBook("PRINCIPALE"),sceltaBook("CODICI")]) : null,
+        el("p",{"class":"cassa-campo","text":"Book"}),
+        el("div",{"class":"due","style":{marginBottom:"12px"}},[sceltaBook("PRINCIPALE"),sceltaBook("CODICI")]),
         el("label",{"for":"movimento-importo","text":"Importo e data"}),
         el("div",{"class":"due","style":{marginBottom:"12px"}},[ inImporto, inDataV ]),
         el("div",{"class":"due cassa-tasti"},[
@@ -5321,7 +5335,7 @@ html[data-oled="1"] .home488 details{background:black}
           el("button",{"type":"button","class":"secondario","text":"Prelievo al fondo","onclick":function(){ registraMovimento("prelievo-fondo"); }}),
           el("button",{"type":"button","class":"secondario","text":"Prelievo sul conto","onclick":function(){ registraMovimento("prelievo-conto"); }}),
           el("button",{"type":"button","class":"secondario","text":"Dal fondo al conto","onclick":function(){ registraMovimento("fondo-conto"); }}),
-          codiciAttivi ? el("button",{"type":"button","class":"secondario","text":"Sposta su "+NOMI_BOOK[altroBook(book)],"onclick":function(){ registraMovimento("sposta"); }}) : null,
+          el("button",{"type":"button","class":"secondario","text":"Sposta su "+NOMI_BOOK[altroBook(book)],"onclick":function(){ registraMovimento("sposta"); }}),
           el("button",{"type":"button","class":"secondario","text":"Bonus","onclick":function(){ registraMovimento("bonus"); }})
         ])
       ]));
@@ -5619,6 +5633,7 @@ html[data-oled="1"] .home488 details{background:black}
       var qui=location.href;
       var v=new URL(url||qui,qui).searchParams.get("vista");
       if(v==="pronostici") v="analisi";
+      if(v==="cassa") pannelliBC.cassa="Riepilogo";
       if(v && VISTE.indexOf(v)>=0){ S.vista=v; return true; }
     }catch(_){}
     return false;
@@ -5913,7 +5928,7 @@ html[data-oled="1"] .home488 details{background:black}
   }
 
   function vistaCodici(){
-    var pag=el("div",{"class":"pag"});
+    var pag=el("div",{"class":"bc-codici"});
     var cc=conCassa("CODICI",conti);
 
     pag.appendChild(el("div",{"class":"verdetto"},[
@@ -5923,7 +5938,7 @@ html[data-oled="1"] .home488 details{background:black}
         (cc.versato||cc.prelevato||cc.spostati
           ? "Versati "+euro(cc.versato)+(cc.prelevato?" · prelevati "+euro(cc.prelevato):"")+
             (cc.spostati?" · arrivati dalla principale "+euro(cc.spostati):"")+" · risultato "+segnato(cc.reale)
-          : "Sposta o versa i primi soldi per i codici dalla scheda Cassa.")+
+          : "Nessun movimento registrato su Sportbet.")+
         (cc.impegnato>0?" · "+euro(cc.impegnato)+" in gioco":"")})
     ]));
 
@@ -5949,11 +5964,13 @@ html[data-oled="1"] .home488 details{background:black}
           el("span",{"class":"tab cg-netto","style":{color:d.netto>=0?"#4FB286":"#D4635F"},"text":segnato(d.netto)})
         ]);
       }
-      pag.appendChild(el("p",{"class":"etich","style":{marginTop:"20px","marginBottom":"0"},"text":"Giorno per giorno"}));
       var righeG=giorni.map(function(d){ return rigaGiorno(breve(d.data),d); });
       righeG.push(rigaGiorno("Totale",{schedine:tot.schedine,vinte:tot.vinte,giocati:tot.giocati,vinti:tot.vinti,netto:tot.netto},"cg-totale",
         tot.conteggi?null:"giorni con e senza dettagli: conta solo il risultato"));
-      pag.appendChild(el("div",{"class":"cod-giorni"},righeG));
+      var storicoCodici=el("details",{"class":"codici-storico"},[
+        el("summary",{text:"Giorno per giorno"}),
+        el("div",{"class":"cod-giorni"},righeG)
+      ]);
     }
 
     // Riga di inserimento: codice, quota, puntata, +.
@@ -5972,8 +5989,11 @@ html[data-oled="1"] .home488 details{background:black}
     [inCodice,inQuota,inPuntata].forEach(function(x){
       x.addEventListener("keydown",function(e){ if(e && e.key==="Enter") aggiungi(); });
     });
-    pag.appendChild(el("div",{"class":"codici-riga"},[inCodice,inQuota,inPuntata,
-      el("button",{"class":"principale codici-piu","text":"+","onclick":aggiungi})]));
+    inCodice.id="codice-numero"; inQuota.id="codice-quota"; inPuntata.id="codice-puntata";
+    pag.appendChild(el("div",{"class":"codici-riga"},[
+      el("label",{for:inCodice.id,text:"Codice"}),el("label",{for:inQuota.id,text:"Quota"}),
+      el("label",{for:inPuntata.id,text:"Puntata €"}),inCodice,inQuota,inPuntata,
+      el("button",{"class":"principale codici-piu","aria-label":"Registra codice","text":"+","onclick":aggiungi})]));
 
     // Da screenshot: il ticket Sportbet compila quota, puntata e partite.
     var occupato=CODOCR.stato==="loading";
@@ -6073,10 +6093,12 @@ html[data-oled="1"] .home488 details{background:black}
       pag.appendChild(el("p",{"class":"avviso","text":"Nessun codice registrato oggi."}));
     }
 
+    if(storicoCodici) pag.appendChild(storicoCodici);
+
     // Dal 28/10/2026 versamenti, prelievi e spostamenti Sportbet stanno nel
     // registro unico della scheda Cassa, insieme a quelli Sportium.
     pag.appendChild(el("div",{"class":"gruppo","style":{marginTop:"28px"}},[
-      el("p",{"class":"avviso","style":{margin:"0 0 10px"},"text":"Versamenti, prelievi, spostamenti e bonus Sportbet si registrano nella scheda Cassa, sezione Movimenti."}),
+      el("p",{"class":"avviso","style":{margin:"0 0 10px"},"text":"In Movimenti puoi registrare versamenti, prelievi, spostamenti e bonus."}),
       el("button",{"type":"button","class":"secondario","text":"Vai ai movimenti Sportbet","onclick":function(){
         CASSA_UI.book="CODICI"; CASSA_UI.modulo=true; pannelliBC.cassa="Movimenti"; S.vista="cassa"; disegna(); window.scrollTo(0,0); }})
     ]));

@@ -137,7 +137,7 @@ const caso=n=>!SOLO||SOLO===String(n);
 // 1. Schede in basso, Dati e Guida nell'intestazione.
 if(caso(1)){
   assert.equal(barra().tagName,"NAV");
-  assert.equal(barra().children.map(x=>x.textContent).join(","),"Registro,Live,Codici,Cassa,Rendimento",
+  assert.equal(barra().children.map(x=>x.textContent).join(","),"Registro,Live,Analisi,Cassa,Rendimento",
     "cinque schede nella barra");
   assert.equal(tutti(testa(),x=>x.tagName==="BUTTON").map(x=>x.textContent).join(","),"Dati,Guida,Attiva nero OLED","Dati e Guida stanno nell'intestazione");
   vai("dati");
@@ -147,6 +147,11 @@ if(caso(1)){
   vai("guida");
   assert.ok(trova(app,x=>classe(x,"guida-tit")),"Guida si apre dall'intestazione");
   vai("cassa");
+  const sezioni=()=>trova(app,x=>classe(x,"bc-tabs487")).children;
+  assert.equal(sezioni().map(x=>x.textContent).join(","),"Riepilogo,Movimenti,Storico,Codici");
+  sezioni()[3].listeners.click();
+  assert.equal(sezioni()[3].attributes["aria-pressed"],"true");
+  assert.ok(trova(app,x=>classe(x,"codici-riga")),"modulo codici visibile");
   assert.equal(barra().children.filter(x=>classe(x,"on")).map(x=>x.textContent).join(","),"Cassa");
 }
 
@@ -198,7 +203,7 @@ if(caso(4)){
   trova(app,x=>x.tagName==="BUTTON"&&x.textContent==="Inserisci manualmente").listeners.click();
   const scelta=testo=>trova(app,x=>x.tagName==="BUTTON"&&classe(x,"scelta")&&x.textContent===testo);
   assert.ok(!trova(app,x=>x.tagName==="SELECT"&&x.children.some(o=>/origine/i.test(o.textContent))),"l'origine non e' piu' una tendina");
-  for(const t of ["Veggente","BET Core","Libera","Singola","Multipla","1","X","2","1X","X2","Over 2,5","Goal","No Goal","Sportbet","Sportium"])
+  for(const t of ["Veggente","BET CORE 2027","Libera","Singola","Multipla","1","X","2","1X","X2","Over 2,5","Goal","No Goal","Sportbet","Sportium"])
     assert.ok(scelta(t),"bottone mancante: "+t);
   const dettagli=()=>trova(app,x=>classe(x,"dettagli-corpo"));
   assert.equal(dettagli().style.display,"none","data, bonus e nota restano chiusi");
@@ -231,7 +236,7 @@ if(caso(4)){
   trova(chiusa,x=>x.tagName==="BUTTON"&&x.textContent==="Modifica").listeners.click();
   assert.equal(dettagli().style.display,"","in modifica i dettagli sono aperti");
   assert.equal(scelta("No Goal").attributes["aria-pressed"],"true","la giocata in modifica riporta il suo mercato");
-  assert.equal(scelta("BET Core").attributes["aria-pressed"],"true");
+  assert.equal(scelta("BET Core (storico)").attributes["aria-pressed"],"true");
   trova(app,x=>x.tagName==="BUTTON"&&x.textContent==="Annulla modifica").listeners.click();
 }
 
@@ -259,21 +264,21 @@ if(caso(6)){
   vai("tipster");
   const righe=()=>tutti(app,x=>classe(x,"confronto-riga"));
   assert.deepEqual(righe().map(x=>x.textContent),[
-    "Veggente32/3+32%+€8,003 di 20 per giudicare",
-    "BET Core32/3+19%+€5,703 di 20 per giudicare",
-    "Libera21/2-15%-€1,502 di 20 per giudicare",
-    // Nella riga Codici solo i codici: le tre Veggente giocate su Sportbet
-    // stanno nella loro riga e non si contano due volte.
-    "Codici11/1+410%+€4,101 di 20 per giudicare"],"una riga per origine");
-  const barraV=trova(righe()[0],x=>classe(x,"barra-piena"));
+    // In ordine di ROI. Le tre Veggente su Sportbet restano nella propria riga.
+    "Codici11/1+410%+4,10 €Campione insufficiente · 1/20",
+    "Veggente32/3+32%+8,00 €Campione insufficiente · 3/20",
+    "BET Core (storico)32/3+19%+5,70 €Campione insufficiente · 3/20",
+    "Libera21/2-15%−1,50 €Campione insufficiente · 2/20"],"una riga per origine");
+  const veggente=()=>righe().find(r=>r.textContent.startsWith("Veggente"));
+  const barraV=trova(veggente(),x=>classe(x,"barra-piena"));
   assert.equal(barraV.style.width,"15%","3 giocate su 20");
   const scheda=nome=>trova(app,x=>x.className==="scheda"&&x.textContent.startsWith(nome));
   assert.equal(scheda("Veggente").style.display,"none","il dettaglio resta chiuso");
-  righe()[0].listeners.click();
+  veggente().listeners.click();
   assert.equal(scheda("Veggente").style.display,"","toccando la riga si apre");
   assert.equal(scheda("Libera").style.display,"none","solo quello dell'origine toccata");
-  assert.equal(righe()[0].attributes["aria-expanded"],"true");
-  righe()[0].listeners.click();
+  assert.equal(veggente().attributes["aria-expanded"],"true");
+  veggente().listeners.click();
   assert.equal(scheda("Veggente").style.display,"none","un secondo tocco lo richiude");
 }
 console.log("grafica-v460: ok");

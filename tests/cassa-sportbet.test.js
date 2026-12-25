@@ -179,7 +179,11 @@ function findElement(root,predicate){
 }
 
 function clickNav(app,label){
-  // Dalla v4.60 le schede sono nella barra in basso; Dati e Guida nell'intestazione.
+  if(label==="Codici"){
+    clickNav(app,"Cassa");
+    const barra=findElement(app,x=>x.className==="bc-tabs487");
+    return findElement(barra,x=>x.tagName==="BUTTON"&&x.textContent===label).listeners.click();
+  }
   const button=app.children[1].children.find(x=>x.textContent===label)
     ||findElement(app.children[0],x=>x.tagName==="BUTTON"&&x.textContent===label);
   assert.ok(button,"Pulsante di navigazione non trovato: "+label);
