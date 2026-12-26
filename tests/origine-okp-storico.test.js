@@ -25,7 +25,7 @@ vm.runInContext(codice+"\nthis.ORIGINI=ORIGINI;this.origineDi=origineDi;this.inf
 
 const ids=ctx.ORIGINI.map(o=>o.id);
 assert.ok(!ids.includes("OKP"),"OKP non deve essere fra le scelte del modulo Nuova");
-assert.equal(ids.join(","),"VEGGENTE,LIBERA,BETCORE_2027,MUSE_2027");
+assert.equal(ids.join(","),"VEGGENTE,LIBERA,BETCORE_2027,MUSE_2027,GARMIN_BET_2027");
 
 const okp={origine:"OKP",data:"2026-11-22"};
 assert.equal(ctx.origineDi(okp),"OKP","una giocata OKP gia' registrata resta OKP");

@@ -176,7 +176,7 @@ function ultimeInviate(calls,table){
   assert.ok(findElement(app,x=>x.tagName==="LABEL"&&x.textContent==="Origine"),"selettore Origine mancante");
   const gruppoOrigine=findElement(app,x=>x.id==="campo-origine");
   assert.ok(gruppoOrigine,"scelta dell'origine non trovata");
-  assert.equal(gruppoOrigine.children.map(o=>o.textContent).join(","),"Veggente,BET Core,Libera");
+  assert.equal(gruppoOrigine.children.map(o=>o.textContent).join(","),"Veggente,Libera,BET CORE 2027,Muse 2027,Garmin Bet 2027");
   assert.ok(gruppoOrigine.children.every(o=>o.tagName==="BUTTON"&&o.attributes["aria-pressed"]==="false"),"all'inizio nessuna origine scelta");
   assert.ok(!app.textContent.includes("Probabilità stimata"),"i campi del protocollo vanno nascosti fuori da BET Core");
   for(const vecchio of ["Classificazione","Solo osservata","Fase di ingresso","Puntata consigliata","Confidence","Quota al check"]){
@@ -200,8 +200,9 @@ function ultimeInviate(calls,table){
   assert.ok(tv.includes("rendimento sul versato -26.7%"),"rendimento atteso -26.7%: "+tv);
   // Dal 31/10/2026 il risultato delle giocate sta nello storico mese per mese.
   assert.ok(!tv.includes("Dalle giocate"),"in cima solo i soldi veri: "+tv);
-  let intest=app.children[0].textContent;
-  assert.ok(intest.includes("€7,00-€8,00"),"in alto accanto alla cassa va il risultato reale: "+intest.slice(0,60));
+  const saldo=()=>findElement(app,x=>x.className==="cassa-book").textContent;
+  const reale=()=>findElement(app,x=>String(x.className).includes("verdetto-soldi")).textContent;
+  assert.ok(saldo().includes("€7,00")&&reale().includes("Soldi veri-€8,00"),"saldo e risultato reale in Cassa: "+saldo().slice(0,60));
   assert.ok(app.textContent.includes("versati €30,00 · prelevati €15,00"),"il riepilogo deve mostrare il prelievo di settembre");
   assert.ok(app.textContent.includes("prelievo-€15,00"),"lo storico deve mostrare il prelievo col segno meno");
 
@@ -209,11 +210,10 @@ function ultimeInviate(calls,table){
   // risultato reale: sono soldi incassati, non persi.
   findElement(app,x=>x.tagName==="BUTTON"&&x.textContent==="Registra movimento").listeners.click();
   const inImporto=findElement(app,x=>x.tagName==="INPUT"&&x.id==="movimento-importo");
-  const bPrelievo=findElement(app,x=>x.tagName==="BUTTON"&&x.textContent==="Prelievo");
+  const bPrelievo=findElement(app,x=>x.tagName==="BUTTON"&&x.textContent==="Prelievo sul conto");
   assert.ok(inImporto&&bPrelievo,"modulo prelievo non trovato");
   inImporto.value="5"; bPrelievo.listeners.click();
-  intest=app.children[0].textContent;
-  assert.ok(intest.includes("€2,00-€8,00"),"dopo il prelievo cassa €2,00 e risultato ancora -€8,00: "+intest.slice(0,60));
+  assert.ok(saldo().includes("€2,00")&&reale().includes("Soldi veri-€8,00"),"dopo il prelievo cassa €2,00 e risultato ancora -€8,00: "+saldo().slice(0,60));
   const mov=JSON.parse(storage["registro-tipster-v1"]).versamenti;
   assert.ok(mov.some(v=>v.tipoMovimento==="prelievo"&&v.importo===5&&v.cloudDirty),"prelievo da salvare e mandare al cloud");
   assert.ok(app.textContent.includes("Settembre 2026Giocate+€5,00"),"settembre deve restare nel riepilogo mensile con il suo risultato");
@@ -223,16 +223,16 @@ function ultimeInviate(calls,table){
   const rend=app.textContent;
   assert.ok(rend.includes("Veggente")&&!/Rubino|Mercante/.test(rend));
   assert.ok(rend.includes("Dal 15/09"),"il periodo di default parte dal 15/09");
-  assert.ok(rend.includes("Per tipo di mercato"));
-  const iM=rend.indexOf("Multipla+€8,00"),iE=rend.indexOf("Esito 1X2+€5,00"),
-    iD=rend.indexOf("Doppia chance+€2,00"),iO=rend.indexOf("Over/Under-€3,00");
-  assert.ok(iM>=0&&iE>=0&&iD>=0&&iO>=0,"righe per mercato mancanti: "+rend.slice(rend.indexOf("Per tipo")));
+  assert.ok(rend.includes("Rendimento per mercato"));
+  const iM=rend.indexOf("Multipla+8,00 €"),iE=rend.indexOf("Esito 1X2+5,00 €"),
+    iD=rend.indexOf("Doppia chance+2,00 €"),iO=rend.indexOf("Over/Under−3,00 €");
+  assert.ok(iM>=0&&iE>=0&&iD>=0&&iO>=0,"righe per mercato mancanti: "+rend.slice(rend.indexOf("Rendimento per mercato")));
   assert.ok(iM<iE&&iE<iD&&iD<iO,"le righe devono essere ordinate per profitto");
   assert.ok(rend.includes("Giocate4"),"la scheda Veggente conta le 4 chiuse dal 15/09");
   assert.ok(rend.includes("Multiple+€8,00")&&rend.includes("Singole+€4,00"),"singole e multiple separate nella scheda");
   // Le gambe della multipla vinta: tre mercati diversi, tutte passate.
-  assert.ok(rend.includes("Gambe delle multiple per mercato"),"sezione gambe mancante");
-  assert.ok(/Esito 1X2100% passate1\/1 gambe vinteattese 67%/.test(rend),"riga gamba 1X2 attesa: "+rend.slice(rend.indexOf("Gambe delle")));
+  assert.ok(rend.includes("Selezioni delle multiple"),"sezione gambe mancante");
+  assert.ok(/Esito 1X2Successo 100%1 vinta su 1Attese 67%/.test(rend),"riga gamba 1X2 attesa: "+rend.slice(rend.indexOf("Selezioni delle")));
 
   // Una giocata nuova senza origine non si registra; con l'origine si',
   // e il bookmaker usato diventa quello proposto la volta dopo.

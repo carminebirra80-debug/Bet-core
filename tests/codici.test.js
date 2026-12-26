@@ -125,7 +125,7 @@ const db={
 // Lettore OCR finto (18/10/2026): restituisce il testo vero di Tesseract sul
 // ticket Sportbet del sistema del 17/10. Basta a provare i pulsanti
 // "Da screenshot" e "Ricevuta" della scheda Codici senza immagini vere.
-const testoTicket=fs.readFileSync(require.resolve("./dati/sportbet-sistema-pc.txt"),"utf8");
+let testoTicket=fs.readFileSync(require.resolve("./dati/sportbet-sistema-pc.txt"),"utf8");
 const _crea=document.createElement.bind(document);
 document.createElement=function(tag){
   const e=_crea(tag);
@@ -384,7 +384,14 @@ function ultimeInviate(calls,table){
   assert.equal(conPartite.legacy_id,String(conTicket.id),"stessa identita' di prima: niente seconda riga nel cloud");
   clickNav(app,"Codici");
 
-  // Codice nuovo da screenshot: puntata compilata, quota da scrivere (sistema).
+  // Stessa ricevuta del codice 186516, anche se cambia il codice proposto.
+  const primaDelDuplicato=storage["registro-tipster-v1"];
+  await scegli(findElement(app,x=>x.tagName==="INPUT"&&x.type==="file"&&x.parentNode.className==="bc-codici"));
+  assert.ok(app.textContent.includes("Ricevuta già registrata"));
+  assert.ok(!app.textContent.includes("Ticket letto:"));
+  assert.equal(storage["registro-tipster-v1"],primaDelDuplicato);
+  // Una seconda ricevuta, con identificativo diverso, resta registrabile.
+  testoTicket=testoTicket.replace("DFO7EA0A1110CF360907","DF07EA0A1110CF360908");
   await scegli(findElement(app,x=>x.tagName==="INPUT"&&x.type==="file"&&x.parentNode&&x.parentNode.className==="bc-codici"));
   assert.ok(app.textContent.includes("Ticket letto: 7 partite · puntata €2,20 · sistema"),"riepilogo del ticket letto");
   assert.ok(app.textContent.includes("Venezia vs Napoli — 2 + GG"));
@@ -401,7 +408,7 @@ function ultimeInviate(calls,table){
   assert.equal(nuovoSis.stake,2.2); assert.equal(nuovoSis.quota,10.31);
   assert.equal(nuovoSis.gambe.length,7);
   assert.equal(nuovoSis.nota,"Sistema (7)");
-  assert.equal(nuovoSis.ticketId,"","il ticket e' gia' su un altro codice: non si duplica");
+  assert.equal(nuovoSis.ticketId,"DF07EA0A1110CF360908");
   assert.ok(!app.textContent.includes("Ticket letto:"),"dopo il + il riquadro del ticket sparisce");
 
   // Tasto Bonus (v4.44): su un codice aperto conta quando si chiude Vinta;

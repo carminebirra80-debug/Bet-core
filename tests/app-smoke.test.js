@@ -149,13 +149,17 @@ function ultimeInviate(calls,table){
   // La probabilità stimata compare solo per le giocate BET Core: è il campo
   // su cui poggiano Brier, log loss e calibrazione del protocollo.
   assert.ok(!app.textContent.includes("Probabilità stimata"),"fuori da BET Core i campi del protocollo non servono");
-  // Dalla v4.60 l'origine si sceglie con un bottone, non da una tendina.
-  const bOrigine=findElement(app,x=>x.tagName==="BUTTON"&&String(x.className).indexOf("scelta")===0&&x.textContent==="BET Core");
+  // I campi del vecchio protocollo si aprono dalla modifica di una riga storica.
+  clickNav(app,"Registro");
+  const storica=findElement(app,x=>x.tagName==="LI"&&x.textContent.includes("Roma - Lecce"));
+  findElement(storica,x=>x.tagName==="BUTTON"&&x.textContent==="Modifica").listeners.click();
+  const bOrigine=findElement(app,x=>x.tagName==="BUTTON"&&String(x.className).indexOf("scelta")===0&&x.textContent==="BET Core (storico)");
   assert.ok(bOrigine,"bottone dell'origine non trovato");
-  bOrigine.listeners.click();
+  assert.equal(bOrigine.attributes["aria-pressed"],"true");
   assert.ok(app.textContent.includes("Probabilità stimata"));
   assert.ok(!app.textContent.includes("Probabilità indipendente congelata"));
-  // Senza probabilità la riga di supporto dice cosa si sta perdendo.
+  const stima=findElement(app,x=>x.tagName==="INPUT"&&x.attributes.placeholder==="52.0");
+  stima.value="";stima.listeners.input.call(stima);
   assert.ok(app.textContent.includes("non sarà misurabile"));
 
   // Quota equa ed EV si aggiornano mentre si digita: e' il motivo per cui la
@@ -177,13 +181,14 @@ function ultimeInviate(calls,table){
   const rigaBassa=document.getElementById("ev-live").textContent;
   assert.ok(rigaBassa.includes("non copre la tua stima"),"atteso avviso prezzo insufficiente: "+rigaBassa);
   assert.ok(rigaBassa.includes("-31.0%"),"EV atteso -31.0%: "+rigaBassa);
+  findElement(app,x=>x.tagName==="BUTTON"&&x.textContent==="Annulla modifica").listeners.click();
   clickNav(app,"Rendimento");
   // Le giocate di prova sono di agosto: fuori dal periodo di default.
-  const tuttoStorico=findElement(app,x=>x.tagName==="BUTTON"&&x.textContent==="Tutto lo storico");
+  const tuttoStorico=findElement(app,x=>x.tagName==="BUTTON"&&x.textContent==="Tutto");
   assert.ok(tuttoStorico,"selettore del periodo non trovato");
   tuttoStorico.listeners.click();
   assert.ok(app.textContent.includes("BET Core")&&app.textContent.includes("Libera"),"schede per origine attese");
-  assert.ok(app.textContent.includes("Per tipo di mercato"));
+  assert.ok(app.textContent.includes("Rendimento per mercato"));
   clickNav(app,"Cassa");
   // Cassa riorganizzata (28/10/2026): mese per mese e risultato in due righe.
   assert.ok(app.textContent.includes("Mese per mese"));
@@ -222,7 +227,7 @@ function ultimeInviate(calls,table){
   const testi=rigaBottoni.children.filter(x=>x.tagName==="BUTTON").map(x=>x.textContent).join(",");
   assert.equal(testi,"Vinta,Persa,Rimb.,Modifica,Elimina");
   assert.ok(!findElement(rigaAperta,x=>x.className==="meta tab"&&x.textContent.includes("Libera")),"origine ripetuta nella riga");
-  const filtri=findElement(app,x=>x.className==="filtri");
+  const filtri=findElement(app,x=>x.className==="filters488");
   assert.ok(filtri,"filtri del registro mancanti");
 
   clickNav(app,"Guida");

@@ -2,7 +2,7 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs"), vm=require("node:vm");
 const P=require("../receipt-parser.js");
-const html=fs.readFileSync(require.resolve("../index.html"),"utf8");
+const html=fs.readFileSync(process.env.BETCORE_INDEX||require.resolve("../index.html"),"utf8");
 const ticket=`Giocata del: 17/11/2026 12:00
 ADM: 12345678901234567890
 Scontrino acquistato!
@@ -39,7 +39,7 @@ class Node {
 }
 const document={createElement:t=>new Node(t)};
 const localStorage={getItem:()=>null,setItem:()=>{}};
-const window={scrollTo(){},confirm(){return false;},BetCoreReceiptParser:P};
+const window={addEventListener(){},scrollTo(){},confirm(){return false;},BetCoreReceiptParser:P};
 const ctx={document,window,localStorage,console,Date,JSON,Intl,Math,URL,setTimeout,clearTimeout,navigator:{}};
 const script=html.slice(html.lastIndexOf("<script>")+8,html.indexOf("  try{\n    carica();\n    temaBC();"));
 vm.runInNewContext(script+`
@@ -73,6 +73,10 @@ for(const valore of ["1,30","1.33abc","-1,33","133","1,3",""]){
   quota.listeners.input.call(quota);
   assert.ok(conferma.disabled,valore);
 }
+quota.value="1,";
+quota.listeners.input.call(quota);
+assert.equal(api.importazioneLive().byLabel("Quota Aurora vs Atletico Verde").attr.value,"1,","una quota in corso di modifica si conserva");
+assert.ok(api.importazioneLive().find("Conferma e registra").disabled);
 quota.value="1,33";
 quota.listeners.input.call(quota);
 assert.equal(incompleta.eventi[0].quota,1.33);

@@ -49,11 +49,11 @@ const request=(auth=true)=>route(new Request("https://mock.invalid/pronostici?ui
   let revocato,draws=0;
   const page={CLOUD:{user},DB:{auth:{getSession:async()=>({data:{session:{user,access_token:"test"}}})}},
     setTimeout,clearTimeout,AbortController,atob,Uint8Array,Blob,URL:{createObjectURL:()=>"blob:prova",revokeObjectURL:u=>{revocato=u;}},
-    S:{vista:"live",liveTab:"pronostici"},provaBC:null,SUPABASE_URL:"https://mock.invalid",SUPABASE_KEY:"test",
+    window:{addEventListener(){}},S:{vista:"analisi"},provaBC:null,SUPABASE_URL:"https://mock.invalid",SUPABASE_KEY:"test",
     fetch:()=>request(),disegna:()=>{draws++}};
   vm.runInNewContext(ui.slice(ui.indexOf("  var pronosticiPDF="),ui.indexOf("  function vistaLive(){"))+
     ui.match(/  function b64uInByte\(t\)[\s\S]*?\n  \}/)[0],page);
-  const p={uid:id,ctrl:new AbortController()};
+  const p={uid:id,oggi:dati.giorno,ctrl:new AbortController()};
   page.pronosticiPDF=p;
   await page.caricaPronostici(p);
   assert.equal(p.stato,"ok");
