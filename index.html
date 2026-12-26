@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041124">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.102</title>
+<title>Registro BET Core v4.103</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
@@ -795,6 +795,12 @@ html[data-oled="1"] .home488 details{background:black}
 .azioni491 button:disabled{opacity:1;color:var(--tenue2);background:var(--bordo2)}
 /* Guida condivisa fra Guida e Analisi */
 .metodo493{margin:0 0 24px;border:1px solid var(--bordo);border-radius:16px;background:var(--campo);overflow:hidden}
+.manuale4103{margin:0 15px 16px;padding:14px;border:1px solid var(--bordo);border-radius:12px;background:var(--sfondo)}
+.manuale4103 strong{display:block;color:var(--oro);font-size:16px;margin-bottom:6px}
+.manuale4103 .manuale-azioni{display:flex;flex-wrap:wrap;gap:8px}
+.manuale4103 .manuale-azioni a{flex:1 1 88px;display:flex;justify-content:center;align-items:center;min-height:44px;text-decoration:none;border:1px solid var(--oro);color:var(--oro);border-radius:10px;font-weight:700;font-size:14px;padding:0 5px}
+.manuale4103 .manuale-azioni a:first-child{background:var(--oro);color:#071524}
+.manuale4103 a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .metodo493 .metodo-intro{padding:16px 15px 0}
 .metodo493 .metodo-intro>span{display:block;color:var(--tenue2);font-size:11px;font-weight:700;letter-spacing:.08em;margin-bottom:7px}
 .metodo493 .guida-tit{margin-bottom:8px;line-height:1.15}
@@ -923,7 +929,7 @@ html[data-oled="1"] .home488 details{background:black}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.102";
+  var VERSIONE = "4.103";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -4352,6 +4358,15 @@ html[data-oled="1"] .home488 details{background:black}
         el("p",{text:"La percentuale stima quanto è probabile un esito. Il verdetto tiene conto anche della quota e dei dati disponibili. Per questo puoi trovare una stima alta accanto a PASS."})
       ])
     ]);
+    var manuale="./docs/Guida_Garmin_Bet_2027.pdf";
+    corpo.appendChild(el("div",{class:"manuale4103"},[
+      el("strong",{text:"Guida Garmin Bet 2027"}),
+      el("p",{text:"Elo, Dixon-Coles e xG, quote e verdetti. 8 pagine con esempi e indice interattivo."}),
+      el("div",{class:"manuale-azioni"},[
+        el("a",{href:manuale,target:"_blank",rel:"noopener noreferrer",text:"Apri guida","aria-label":"Apri la guida Garmin Bet in PDF"}),
+        el("a",{href:manuale,download:"Guida_Garmin_Bet_2027.pdf",text:"Scarica PDF","aria-label":"Scarica la guida Garmin Bet in PDF"})
+      ])
+    ]));
     capitoli.forEach(function(c,i){
       var voce=el("details",null,[el("summary",null,[
         el("span",{"aria-hidden":"true",text:String(i+1).padStart(2,"0")}),
