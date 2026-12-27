@@ -176,6 +176,7 @@ async function riepilogo(id: number, finita: boolean): Promise<any | null> {
 
 // ---------- nomi squadre ----------
 const ALIAS: Record<string, string> = {
+  "krc genk": "genk", "k r c genk": "genk", "racing genk": "genk", "racing club genk": "genk", "krc racing genk": "genk",
   "bayern monaco": "bayern munich", "bayern munchen": "bayern munich", "lipsia": "rb leipzig", "barcellona": "barcelona", "strasburgo": "strasbourg",
   "psg": "paris saint germain", "siviglia": "sevilla", "colonia": "cologne", "koln": "cologne", "francoforte": "frankfurt",
   "eintracht francoforte": "eintracht frankfurt", "real betis": "betis", "atletico madrid": "atletico madrid",
@@ -270,6 +271,7 @@ function abbina(evento: string, partite: any[]) {
     if (a < 0.6 || b < 0.6) continue;
     const p = a + b;
     if (p > punti) { punti = p; migliore = f; }
+    else if (p === punti && migliore && (!f.id || f.id !== migliore.id)) migliore = null;
   }
   return migliore;
 }
@@ -633,7 +635,7 @@ Deno.serve(async (req) => {
       // vinte e non e' un sistema (lì l'importo dipende dai segni usciti).
       let proposta: string | null = null, motivo = "";
       if (combinazioni) {
-        const finite = gambe.every((g: any) => FINITE.has(g.stato_partita) || NULLE.has(g.stato_partita) || g.stato === "non_abbinata");
+        const finite = gambe.every((g: any) => FINITE.has(g.stato_partita) || NULLE.has(g.stato_partita));
         const perse = st.filter((x: string) => x === "persa").length;
         if (finite) motivo = `Sistema: ${perse} ${perse === 1 ? "gamba persa" : "gambe perse"} su ${gambe.length}. ` +
           "La vincita dipende dalle combinazioni: chiudilo a mano con l'importo della ricevuta.";
@@ -646,11 +648,14 @@ Deno.serve(async (req) => {
       }
       // Avviso esplicito (17/10/2026): partite finite, nessuna persa, ma una o
       // piu' gambe il Live non le sa giudicare. La schedina aspetta Carmine.
+      if (!proposta && !motivo && st.includes("non_abbinata")) {
+        motivo = "Abbinamento in attesa. Il Live riproverà al prossimo aggiornamento. Verifica nome e data della gara se il problema continua.";
+      }
       if (!proposta && !motivo && gambe.length && !combinazioni) {
-        const INCERTE: Record<string, string> = { non_seguita: "non seguita", da_verificare: "da verificare", non_abbinata: "partita non trovata" };
+        const INCERTE: Record<string, string> = { non_seguita: "non seguita", da_verificare: "da verificare" };
         const incerte = gambe.filter((g: any) => INCERTE[g.stato]);
         const chiuse = gambe.every((g: any) => g.stato === "vinta" ||
-          (INCERTE[g.stato] && (g.stato === "non_abbinata" || FINITE.has(g.stato_partita))));
+          (INCERTE[g.stato] && FINITE.has(g.stato_partita)));
         if (incerte.length && chiuse) {
           const elenco = incerte.map((g: any) => `${g.partita} (${INCERTE[g.stato]}: ${g.mercato})`).join("; ");
           const n = incerte.length;
