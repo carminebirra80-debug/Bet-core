@@ -207,6 +207,13 @@ Deno.serve(async (req: Request) => {
     const oggi=giornoRoma(new Date());
     const prefisso="garmin-pdf:"+uid+":";
     const params=new URL(req.url).searchParams;
+    if(params.get("osservatorio")==="1"){
+      const u=new URL(cacheURL);
+      u.searchParams.set("select","dati");
+      u.searchParams.set("chiave","eq.garmin-osservatorio:"+uid);
+      u.searchParams.set("limit","1");
+      return risposta({osservatorio:(await leggi(u))[0]?.dati ?? null});
+    }
     const mese=params.get("mese"), giorno=params.get("giorno");
     if(mese!==null && (!/^\d{4}-(0[1-9]|1[0-2])$/.test(mese)||mese>oggi.slice(0,7)||giorno!==null)) return risposta(null,400);
     if(giorno!==null && (!/^\d{4}-\d{2}-\d{2}$/.test(giorno)||giorno>oggi)) return risposta(null,400);
