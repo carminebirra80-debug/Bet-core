@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041124">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.106</title>
+<title>Registro BET Core v4.107</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
@@ -875,7 +875,16 @@ html[data-oled="1"] .home488 details{background:black}
 .track104>div{background:var(--verde);height:100%}
 .rend104 .note104{color:var(--tenue2);font-size:13px;line-height:1.45;margin:5px 0}
 .stats104 .pick104{background:transparent;text-align:left;width:100%;border:0;border-top:1px solid var(--bordo);padding:4px;color:var(--testo)}
-</style></head>
+</style><style>.osserva{margin:12px 0;padding:13px;border:1px solid #49515d;border-radius:14px;background:#0b1724;color:#edf3fa;font-size:14px;line-height:1.45}
+.osserva summary{cursor:pointer;color:#ffda7c;font-weight:700;font-size:16px}
+.osserva .obs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.osserva label,.osserva small{color:#bdcada;font-size:13px}
+.osserva select{display:block;width:100%;min-width:0;background:#142b40;color:white;border:1px solid #466079;border-radius:8px;font-size:14px;padding:8px 4px;margin-top:3px}
+.osserva table{width:100%;font-size:clamp(11px,3.3vw,15px);border-collapse:collapse}
+.osserva th,.osserva td{text-align:right;padding:8px 2px;border-bottom:1px solid #324457;white-space:normal}
+.osserva th{color:#ffda7c}.osserva tr>:first-child{text-align:left}
+</style>
+</head>
 <body>
 <div id="app"><div class="bc-start"><img src="./icon-192.png" alt="BET CORE"></div></div>
 <script src="./market-taxonomy.js?v=20261220c"></script>
@@ -945,7 +954,7 @@ html[data-oled="1"] .home488 details{background:black}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.106";
+  var VERSIONE = "4.107";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -4104,6 +4113,69 @@ html[data-oled="1"] .home488 details{background:black}
       ]));
     });
   }
+  function osservatorioMercati(){
+    var box=el("details",{class:"osserva"}), area=el("div"), uid=CLOUD.user.id;
+    box.append(el("summary",{text:"Osservatorio Mercati"}),area);
+    function mostra(d){
+      area.replaceChildren();
+      var reports=d && Array.isArray(d.report)?d.report:[];
+      if(!reports.length){area.textContent="Prima verifica in preparazione.";return;}
+      var dati=[];
+      reports.forEach(function(r){r.righe.forEach(function(x){dati.push(Object.assign({},x,{tipo:r.tipo,id:r.data+"|"+x.lega+"|"+x.gara}));});});
+      area.append(el("p",{text:"Aggiornato al "+d.data.split("-").reverse().join("/")+" · Simulazione a 0 €"}));
+      var panel=el("div",{class:"obs-grid"}), res=el("div");
+      function filtro(k,t,all){
+        var s=el("select",{"aria-label":t,onchange:draw});
+        if(all)s.append(el("option",{value:"",text:all}));
+        Array.from(new Set(dati.map(function(x){return x[k];}))).sort().forEach(function(v){s.append(el("option",{value:v,text:v}));});
+        panel.append(el("label",{text:t},[s]));return s;
+      }
+      var tipo=filtro("tipo","Campione"), lega=filtro("lega","Campionato","Tutti"), mercato=filtro("mercato","Mercato"), gruppo=filtro("giudizio","Giudizio","Tutti");
+      if(dati.some(function(x){return x.tipo==="Prepartita";}))tipo.value="Prepartita";
+      if(dati.some(function(x){return x.mercato==="Goal";}))mercato.value="Goal";
+      area.append(panel,res);
+      function draw(){
+        var rows=dati.filter(function(x){return x.tipo===tipo.value && (!lega.value||lega.value===x.lega) && mercato.value===x.mercato && (!gruppo.value||gruppo.value===x.giudizio);});
+        var done=rows.filter(function(x){return (x.esito===1||x.esito===0)&&x.p.length>=2&&x.p.every(function(v){return Number.isFinite(v)&&v>=0&&v<=1;});});
+        var n=done.length;
+        res.replaceChildren(el("p",{text:n+" gare valutate su "+rows.length+" · "+rows.filter(function(x){return x.esito==null;}).length+" in attesa"}));
+        if(!n){res.append(el("p",{text:"Nessun confronto disponibile per questi filtri."}));return;}
+        function fmt(v,k){return v.toFixed(k).replace(".",",");}
+        var table=el("table"),head=el("tr");
+        ["Modello","Brier ↓","Scarto","ROI · n"].forEach(function(t){head.append(el("th",{text:t}));});
+        table.append(head);
+        var hit=done.reduce(function(a,x){return a+x.esito;},0)/n;
+        ["DC","xG","Elo"].forEach(function(name,i){
+          if(!done.every(function(x){return Number.isFinite(x.p[i]);}))return;
+          var b=0,p=0,net=0,q=0;
+          done.forEach(function(x){
+            var v=x.p[i];b+=Math.pow(v-x.esito,2);p+=v;
+            if(x.quota>1 && v>1/x.quota+0.0005){net+=x.esito*x.quota-1;q++;}
+          });
+          var tr=el("tr");
+          [name,fmt(b/n,3),fmt((p/n-hit)*100,1),q?fmt(net/q*100,1)+"% · "+q:"—"].forEach(function(t){tr.append(el("td",{text:t}));});
+          table.append(tr);
+        });
+        res.append(table,el("p",{text:"Esito verificato nel "+fmt(hit*100,1)+"% delle gare valutate. "+(n<30?"Campione insufficiente per una classifica.":n<100?"Confronto esplorativo.":n<300?"Indicazione preliminare.":"Da validare su nuove gare.")}));
+        if(tipo.value==="Ricostruito")res.append(el("p",{text:"Dati ricostruiti, esclusi dalla verifica prepartita."}));
+        res.append(el("small",{text:"DC = Dixon-Coles. Brier più basso indica maggiore precisione sullo stesso mercato. Scarto in punti tra stima media e frequenza reale. ROI simulato su n esiti con vantaggio stimato oltre 0,05 punti, una unità ciascuno. Rimborsi esclusi. La frequenza dell’esito da sola non misura la precisione."}));
+      }
+      draw();
+    }
+    box.ontoggle=async function(){
+      if(!box.open)return;
+      area.textContent="Caricamento…";
+      try{
+        var sess=(await DB.auth.getSession()).data.session;
+        if(!sess||sess.user.id!==uid)throw Error();
+        var r=await fetch(SUPABASE_URL+"/functions/v1/pronostici?osservatorio=1",{method:"POST",cache:"no-store",body:"{}",headers:{Authorization:"Bearer "+sess.access_token,apikey:SUPABASE_KEY,"Content-Type":"application/json"}});
+        if(!r.ok)throw Error();
+        var j=await r.json();
+        if(CLOUD.user && CLOUD.user.id===uid)mostra(j.osservatorio);
+      }catch(e){area.textContent="Dati non disponibili. Riapri la rubrica per riprovare.";}
+    };
+    return box;
+  }
   function sezionePronostici(){
     var box=el("section",{"class":"prono490","aria-label":"Analisi"});
     box.appendChild(guidaAnalisi(true));
@@ -4112,6 +4184,7 @@ html[data-oled="1"] .home488 details{background:black}
       stato("Accedi al cloud da Dati per leggere il PDF di Garmin Bet.");
       return box;
     }
+    box.appendChild(osservatorioMercati());
     if(!pronosticiPDF){
       pronosticiPDF={uid:CLOUD.user.id,oggi:oggiRomaLive(),stato:"caricamento",pagina:0,ctrl:new AbortController()};
       void caricaPronostici(pronosticiPDF);
