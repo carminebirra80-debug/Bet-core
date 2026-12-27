@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041124">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.104</title>
+<title>Registro BET Core v4.105</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
@@ -945,7 +945,7 @@ html[data-oled="1"] .home488 details{background:black}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.104";
+  var VERSIONE = "4.105";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -1383,6 +1383,86 @@ html[data-oled="1"] .home488 details{background:black}
   // Lettura OCR di una ricevuta, condivisa da Nuova e Codici (18/10/2026).
   // avanza(percentuale, fase) riceve l'avanzamento; subitoGrande parte gia'
   // dall'immagine ingrandita (i ticket Sportbet da computer la richiedono).
+  // Sportium: rettangoli rossi nella colonna destra, ordinati come le gare.
+  async function recuperaRiquadriSportium(file,worker,r){
+    if(!r.eventi.length || !r.quota || r.eventi.length>15 || !worker.setParameters) return;
+    var src=await caricaSorgenteRicevuta(file);
+    var c=document.createElement("canvas"),w=c.width=Math.min(1200,src.width);
+    var h=c.height=Math.round(src.height*w/src.width),ctx=c.getContext("2d");
+    ctx.drawImage(src,0,0,w,h);
+    if(src.close) src.close();
+    var px=ctx.getImageData(0,0,w,h).data,boxes=[],start=-1;
+    function red(x,y){
+      var i=4*(y*w+x);
+      return px[i]>148 && px[i]-px[i+1]>85 && px[i]-px[i+2]>65;
+    }
+    function green(x,y){return px[4*(y*w+x)+1];}
+    for(var y=0;y<=h;y++){
+      var count=0;
+      for(var x=Math.floor(w*.64);x<w;x++) if(red(x,y)) count++;
+      if(count>w*.068){if(start<0) start=y;continue;}
+      if(start<0) continue;
+      var top=start,H=y-top;start=-1;
+      if(H<w*.036 || H>w*.105) continue;
+      var left=w,right=0,split=-1,best=0;
+      for(x=Math.floor(w*.45);x<w;x++){
+        var n=0,white=0;
+        for(var j=top;j<y;j++){
+          if(red(x,j)) n++;
+          if(green(x,j)>150) white++;
+        }
+        if(n>H*.22){left=Math.min(x,left);right=x;}
+        if(white>best && white>H*.60 && x>left+H*.55 && red(x-Math.round(.09*H),top+(H>>1)) && red(x+Math.round(.09*H),top+(H>>1))){
+          best=white;split=x;
+        }
+      }
+      if(right>w*.86 && left>w*.49 && right-left>w*.115 && split-left>H*.55 && right-split>H && right-split<H*2.6)
+        boxes.push({left:left,right:right,top:top,H:H,split:split});
+    }
+    if(boxes.length!==r.eventi.length) return;
+    async function read(a,b,box,threshold,chars){
+      var out=document.createElement("canvas"),scale=144/box.H;
+      out.width=Math.round((b-a)*scale)+40;out.height=184;
+      var g=out.getContext("2d");
+      g.fillStyle="white";g.fillRect(0,0,out.width,out.height);
+      g.drawImage(c,a,box.top,b-a,box.H,20,20,out.width-40,144);
+      var im=g.getImageData(20,20,out.width-40,144),d=im.data;
+      for(var k=0;k<d.length;k+=4){
+        d[k]=d[k+1]=d[k+2]=d[k+1]<threshold?255:0;
+      }
+      g.putImageData(im,20,20);
+      await worker.setParameters({tessedit_pageseg_mode:"7",tessedit_char_whitelist:chars});
+      return (await worker.recognize(out)).data.text.trim().toUpperCase();
+    }
+    var events=[],product=1;
+    try{
+      for(var i=0;i<boxes.length;i++){
+        var box=boxes[i],old=r.eventi[i],pad=Math.ceil(box.H*.085);
+        var q=await read(box.split+pad,box.right+1,box,120,"0123456789.,");
+        if(!/^\d{1,3}[.,]\d{2}$/.test(q)) return;
+        var odds=Number(q.replace(",","."));
+        if(!(odds>1) || (old.quota && odds!==old.quota)) return;
+        var sign=(await read(box.left,box.split-pad,box,120,"")).replace(/\s/g,"");
+        var label=await read(Math.round(.066*w),box.left-pad,box,117,"");
+        var line=label.match(/(?:U\s*\/\s*O|UNDER\s*\/\s*OVER)\s*(\d+[.,]5)\s*SQUADRA\s*([12])\s*$/);
+        var market;
+        if(/^(1X|X2|12)$/.test(sign) && /DOPPIA\s+CHANCE\s+IN\s*$/.test(label)) market=sign;
+        else if(/^(OVER|UNDER)$/.test(sign) && line) market=sign+" "+line[1].replace(",",".")+" SQUADRA "+line[2];
+        else return;
+        if(/DOPPIA\s+CHANCE/i.test(old.mercato) && line || /SQUADRA/i.test(old.mercato) && !line) return;
+        var known=String(old.mercato||"").match(/\b(OVER|UNDER|1X|X2|12)\b/i);
+        if(known && known[1].toUpperCase()!==sign) return;
+        product*=odds;
+        events.push(Object.assign({},old,{evento:old.evento.replace(/\s*\(\s*:\s*\)\s*avvio\s*$/i,""),mercato:market,quota:odds,struttura:window.BetCoreReceiptParser.tipoMercato(market)}));
+      }
+      if(Math.abs(product-r.quota)>.00501) return;
+      r.eventi=events;
+      r.avvisi=(r.avvisi||[]).filter(function(a){return !/^Mercato non riconosciuto per /.test(a);});
+    }finally{
+      await worker.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:""});
+    }
+  }
+
   async function ocrRicevuta(file,avanza,subitoGrande){
     var worker=null,ultimo=-1,faseLettura="Lettura della ricevuta";
     function passo(p,fase){ if(p===100 || p-ultimo>=5){ultimo=p;avanza(p,fase);} }
@@ -1436,6 +1516,13 @@ html[data-oled="1"] .home488 details{background:black}
           risultato.eventi=nuovo.eventi;
           risultato.avvisi=risultato.avvisi.filter(function(a){return !/^Mercato non riconosciuto per /.test(a);});
         }
+      }
+      if(risultato.bookmaker==="Sportium" && !risultato.sistema &&
+         risultato.eventi.some(function(x){return !x.quota || !x.mercato;})){
+        faseLettura="Lettura separata dei riquadri Sportium";
+        ultimo=-1;avanza(1,faseLettura);
+        try{await recuperaRiquadriSportium(file,worker,risultato);}
+        catch(_ritaglio){ /* Mantieni i controlli manuali se il ritaglio fallisce. */ }
       }
       // Importo e bonus Sportbet (18/10/2026): nel ticket da telefono il
       // riquadro "Importo / Bonus" si legge solo a testo sparso (psm 11).
