@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041124">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.103</title>
+<title>Registro BET Core v4.104</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
@@ -859,7 +859,23 @@ html[data-oled="1"] .home488 details{background:black}
 .warn497.cautela497{background:#302717;border-color:var(--oro)}
 .warn497.cautela497 strong{color:var(--oro)}
 </style>
-</head>
+<style>
+.rend104>.bc-tabs487{display:grid;grid-template-columns:repeat(3,1fr)}
+.rend104>.bc-period{flex-wrap:wrap}
+.stats104{font-variant-numeric:tabular-nums;margin:12px 0}
+.stats104 .row104,.stats104 .bar104{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:9px 0}
+.stats104 .row104{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.stats104 .row104 b{font-size:16px;white-space:nowrap;color:var(--testo)}
+.stats104 .bar104>*{flex:1;min-width:0}
+.stats104 select,.stats104 input{width:100%;min-height:42px;accent-color:var(--oro);font-size:15px}
+.stats104 input[type=range]{padding:0;margin:0;background:none;border:0}
+.stats104 summary{padding:10px 0;color:var(--oro);cursor:pointer}
+.stats104 details .row104{border-top:1px solid var(--bordo);padding-top:8px;font-size:13px}
+.stats104 .track104{height:6px;border-radius:4px;background:var(--bordo);overflow:hidden}
+.track104>div{background:var(--verde);height:100%}
+.rend104 .note104{color:var(--tenue2);font-size:13px;line-height:1.45;margin:5px 0}
+.stats104 .pick104{background:transparent;text-align:left;width:100%;border:0;border-top:1px solid var(--bordo);padding:4px;color:var(--testo)}
+</style></head>
 <body>
 <div id="app"><div class="bc-start"><img src="./icon-192.png" alt="BET CORE"></div></div>
 <script src="./market-taxonomy.js?v=20261220c"></script>
@@ -929,7 +945,7 @@ html[data-oled="1"] .home488 details{background:black}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.103";
+  var VERSIONE = "4.104";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -2906,6 +2922,7 @@ html[data-oled="1"] .home488 details{background:black}
     ],el("ul",null,[dettaglio]));
   }
   function disegna(){
+    if(hist104&&(!CLOUD.user||hist104.uid!==CLOUD.user.id))hist104=null;
     // I vecchi collegamenti ?vista=codici aprono la sezione interna di Cassa.
     if(S.vista==="codici"){ S.vista="cassa"; pannelliBC.cassa="Codici"; }
     if(pannello496&&(S.vista!==pannello496.vista || (inPronostici() && pronosticiPDF && pronosticiPDF.oggi!==oggiRomaLive())||!CLOUD.user||pannello496.uid!==CLOUD.user.id))chiudi496();
@@ -6255,8 +6272,226 @@ html[data-oled="1"] .home488 details{background:black}
     return pag;
   }
 
+  // 4.104 · Statistiche in sola lettura
+  function esami104(gare,mercato,fascia,lega){
+    var out={};
+    ["DC 5.0","DC 5.1B","Elo","DC n.d."].forEach(k=>out[k]={n:0,ok:0,sum:0,wait:0,oltre:0,hit:0,rows:[]});
+    gare.forEach(g=>{
+      if(lega && lega!==g.lega)return;
+      var ft=/^(\d+)[–-](\d+)$/.exec(g.ris),h=ft&&+ft[1],a=ft&&+ft[2];
+      function misura(k,obj){
+        var p,segno,win,elo=k==="Elo";
+        if(!obj)return;
+        if(mercato==="1X2"){
+          var s=["1","X","2"],v=s.map(x=>obj[(elo?"e":"d")+x]);
+          if(!v.every(x=>Number.isFinite(x)&&x>=0&&x<=1)||Math.abs(v[0]+v[1]+v[2]-1)>.002)return;
+          p=Math.max(...v);
+          if(v.filter(x=>x===p).length!==1)return;
+          segno=s[v.indexOf(p)];win=segno===(h===a?"X":h>a?"1":"2");
+        }else{
+          if(elo)return;
+          var over=mercato.includes("2,5");
+          p=obj[over?"over":"gg"];
+          if(!Number.isFinite(p)||p<0||p>1)return;
+          win=over?h+a>2:h>0&&a>0;
+          if(mercato==="No Goal"||mercato==="Under 2,5"){p=1-p;win=!win;}
+          segno=mercato;
+        }
+        var r=out[k],q=Math.round(p*1e10)/1e8;
+        if(ft&&q>70){r.oltre++;if(win)r.hit++;}
+        if(![true,q<50,q>=50&&q<60,q>=60&&q<=70,q>70][fascia])return;
+        if(!ft){r.wait++;return;}
+        r.n++;r.sum+=q;if(win)r.ok++;
+        r.rows.push([g.day,g.gara,segno,q,g.ris,win]);
+      }
+      misura("Elo",g.prob);
+      var main=["5.0","5.1B"].includes(g.versione)?"DC "+g.versione:"DC n.d.";
+      ["DC 5.0","DC 5.1B","DC n.d."].forEach((k,i)=>{
+        var extra=[g.dc50,g.dc51b,null][i];
+        misura(k,extra&&Object.keys(extra).length?extra:k===main?g.prob:null);
+      });
+    });
+    return out;
+  }
+
+  function serie104(chiuse,mov,dal,fine){
+    var giorni=new Map(),saldo=0;
+    function giorno(d){
+      if(!giorni.has(d))giorni.set(d,{flux:0,bets:[]});
+      return giorni.get(d);
+    }
+    mov.forEach(v=>{if(v.data&&v.data<=fine)giorno(v.data).flux+=importoCassa(v);});
+    chiuse.forEach(g=>{if(g.data&&g.data<=fine&&g.esito!=="aperta"&&rigaRealeCore(g))giorno(g.data).bets.push(g);});
+    var list=[],tot=0,net=0,peak=0,dd=0,ddDay="",netPeak=0,netDD=0,groups=new Map();
+    function point(d){
+      list.push({d,saldo,roi:tot?100*net/tot:null,net,by:new Map(Array.from(groups,([k,v])=>[k,v.net]))});
+    }
+    for(var d of [...giorni.keys()].sort()){
+      var x=giorni.get(d);
+      if(d<dal){saldo+=x.flux+x.bets.reduce((a,b)=>a+Number(b.profitto),0);continue;}
+      if(!list.length){peak=saldo;point(piuGiorni(dal||d,-1));}
+      saldo+=x.flux;
+      x.bets.forEach(g=>{
+        var k=g.tipster&&g.tipster!=="io"?trova(g.tipster).nome:infoOrigine(origineDi(g)).nome,v=groups.get(k)||{net:0,n:0,stake:0};
+        v.n++;v.stake+=Number(g.stake);v.net+=Number(g.profitto);groups.set(k,v);
+        tot+=Number(g.stake);net+=Number(g.profitto);saldo+=Number(g.profitto);
+      });
+      peak=Math.max(peak,saldo);netPeak=Math.max(netPeak,net);
+      if(peak-saldo>dd){dd=peak-saldo;ddDay=d;}
+      netDD=Math.max(netDD,netPeak-net);
+      point(d);
+    }
+    if(!list.length&&giorni.size)point(piuGiorni(dal,-1));
+    if(list.length&&list[list.length-1].d<fine)point(fine);
+    return {list,dd,ddDay,netDD,groups};
+  }
+  function pc104(v){return v==null?"—":v.toFixed(1).replace(".",",")+"%";}
+  function txt104(t,c){return el("div",{text:t,class:c||"note104"});}
+  function row104(a,b,color){
+    return el("div",{class:"row104"},[el("span",{text:a,style:{color:color||"inherit"}}),el("b",{text:b})]);
+  }
+  function filtro104(t,items,value,fn){
+    return el("label",{class:"note104"},[txt104(t),el("select",{onchange:e=>fn(e.target.value)},
+      items.map(([v,n])=>el("option",{value:v,text:n,selected:String(v)===String(value)?"selected":null})))]);
+  }
+  var hist104=null;
+  function modelli104(pag){
+    var uid=CLOUD.user&&CLOUD.user.id,oggiM=oggiRomaLive().slice(0,7);
+    if(!uid||!DB){hist104=null;pag.appendChild(txt104("Accedi al cloud da Dati per leggere le stime prepartita."));return;}
+    if(!hist104||hist104.uid!==uid)hist104={uid,mese:oggiM,lega:"",mercato:"1X2",fascia:0};
+    var st=hist104;
+    async function carica(){
+      var id=st.request={},mese=st.mese;
+      st.loading=true;st.data=null;st.err=false;render();
+      try{
+        var session=(await DB.auth.getSession()).data.session;
+        if(!session||session.user.id!==uid)throw Error();
+        var res=await fetch(SUPABASE_URL+"/functions/v1/storico-modelli?mese="+mese,{
+          method:"POST",body:"{}",cache:"no-store",signal:AbortSignal.timeout(20000),
+          headers:{Authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY,"Content-Type":"application/json"}});
+        if(!res.ok)throw Error();
+        var data=await res.json();
+        if(data.mese!==mese||!Array.isArray(data.gare))throw Error();
+        if(st.request===id)st.data=data;
+      }catch(e){if(st.request===id)st.err=true;}
+      finally{if(st.request===id&&st===hist104&&CLOUD.user&&CLOUD.user.id===uid){st.loading=false;st.render();}}
+    }
+    function render(){
+      pag.textContent="";
+      var box=el("div",{class:"bc-tile stats104"});
+      pag.appendChild(box);
+      box.appendChild(row104("Archivio prepartita",st.mese.split("-").reverse().join("/")));
+      box.appendChild(el("div",{class:"bar104"},[
+        el("input",{type:"month",max:oggiM,value:st.mese,"aria-label":"Mese",onchange:e=>{
+          if(e.target.value&&e.target.value<=oggiM){st.mese=e.target.value;st.lega="";carica();}
+        }}),el("button",{class:"secondario",text:"Aggiorna",disabled:st.loading,onclick:carica})]));
+      if(!st.data){box.appendChild(txt104(st.err?"Archivio non raggiungibile. Riprova.":"Lettura delle stime…"));return;}
+      var gare=st.data.gare;
+      if(!gare.length){box.appendChild(txt104("Nessuna stima valida nel mese. Escluse "+st.data.scarti+"."));return;}
+      var leghe=[...new Set(gare.map(g=>g.lega))].sort();
+      if(!leghe.includes(st.lega))st.lega="";
+      box.appendChild(filtro104("Campionato",[["","Tutti"],...leghe.map(l=>[l,l])],st.lega,x=>{st.lega=x;render();}));
+      box.appendChild(el("div",{class:"bar104"},[
+        filtro104("Mercato",["1X2","Goal","No Goal","Over 2,5","Under 2,5"].map(x=>[x,x]),st.mercato,x=>{st.mercato=x;render();}),
+        filtro104("Probabilità",["Tutte","< 50%","50 – <60%","60 – 70%","> 70%"].map((n,i)=>[i,n]),st.fascia,x=>{st.fascia=+x;render();})]));
+      var stats=esami104(gare,st.mercato,st.fascia,st.lega);
+      box.appendChild(txt104("Solo risultati finali. 1X2 usa il segno più probabile, esclusi i pari merito. Elo copre solo 1X2. DC n.d. indica versione non identificata. Scarti del mese · "+st.data.scarti));
+      Object.entries(stats).forEach(([name,r])=>{
+        if(name==="Elo"&&st.mercato!=="1X2")return;
+        var card=el("div",{class:"bc-tile stats104"},[row104(name,r.n?pc104(r.ok*100/r.n):"N/D")]);
+        pag.appendChild(card);
+        if(r.n){
+          var bars=el("div",{class:"track104"},[el("div",{style:{width:r.ok*100/r.n+"%"}})]);
+          card.appendChild(bars);
+        }
+        card.appendChild(txt104(r.ok+" centrate su "+r.n+" · "+r.wait+" senza esito · Media stimata "+pc104(r.n?r.sum/r.n:null)));
+        card.appendChild(row104("Oltre 70% · tutte le fasce",r.oltre?r.hit+"/"+r.oltre+" · "+pc104(100*r.hit/r.oltre):"N/D","var(--oro)"));
+        if(r.n)card.appendChild(el("details",null,[el("summary",{text:"Dettaglio gare"}),...r.rows.sort((a,b)=>b[0].localeCompare(a[0])).map(x=>row104(breve(x[0])+" · "+x[1]+" · "+x[2]+" "+pc104(x[3]),x[4]+(x[5]?" ✓":" ×")))]));
+      });
+      pag.appendChild(txt104("Campioni separati per modello. Le percentuali misurano gli esiti centrati, senza simulare quote o profitti."));
+    }
+    st.render=render;
+    if(!st.data&&!st.err&&!st.loading)carica();else render();
+  }
+  function andamento104(pag,chiuse,dal,fine){
+    if(registroBC.privato){pag.appendChild(txt104("Mostra gli importi per vedere i grafici."));pag.appendChild(occhioBC());return;}
+    var s=serie104(chiuse,S.versamenti.filter(v=>tipoMovimento(v)!=="fondo"),dal,fine),points=s.list;
+    if(!points.length){pag.appendChild(txt104("Nessun movimento o giocata chiusa."));return;}
+    var palette=["#ffda78","#5ee4c8","#87b8ff","#ff9f91","#ceabff","#f89dd0"];
+    var names=[...s.groups.keys()].sort((a,b)=>s.groups.get(b).n-s.groups.get(a).n);
+    var selected=new Set(names.slice(0,4)),mode="Cassa";
+    var card=el("div",{class:"bc-tile stats104"});pag.appendChild(card);
+    function draw(){
+      card.textContent="";
+      var multi=mode==="Tipster",roi=mode==="ROI",fmt=roi?pc104:euro;
+      card.appendChild(el("div",{class:"bc-period"},["Cassa","ROI","Tipster"].map(v=>
+        el("button",{text:v,"aria-pressed":String(v===mode),onclick:()=>{mode=v;draw();}}))));
+      var series=multi?[...selected].map((k,i)=>({name:k,c:palette[i],val:p=>p.by.get(k)||0})):
+        [{name:roi?"ROI cumulato":"Saldo complessivo",c:palette[0],val:p=>roi?p.roi:p.saldo}];
+      var top=el("div"),graph=el("div"),label=txt104("");
+      card.appendChild(top);card.appendChild(graph);
+      var lo=Infinity,hi=-Infinity;
+      series.forEach(l=>points.forEach(p=>{var v=l.val(p);if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v);}}));
+      var cursor;
+      function show(i){
+        var p=points[i];top.textContent="";
+        series.forEach(l=>top.appendChild(row104(l.name,fmt(l.val(p)),l.c)));
+        label.textContent="Fine giornata · "+p.d.split("-").reverse().join("/");
+        if(cursor){cursor.setAttribute("x1",x(p));cursor.setAttribute("x2",x(p));}
+      }
+      if(Number.isFinite(lo)){
+        if(lo===hi){lo-=1;hi+=1;}
+        var start=Date.parse(points[0].d),span=Date.parse(points[points.length-1].d)-start;
+        var x=p=>50+252*(Date.parse(p.d)-start)/(span||1), y=v=>14+117*(hi-v)/(hi-lo);
+        function svg(tag,attrs,parent){
+          var n=document.createElementNS("http://www.w3.org/2000/svg",tag);
+          Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));parent.appendChild(n);return n;
+        }
+        var plot=svg("svg",{viewBox:"0 0 310 159",role:"img","aria-label":mode+" per giorno",width:"100%"},graph);
+        [hi,(hi+lo)/2,lo].forEach(v=>{
+          svg("line",{x1:50,x2:302,y1:y(v),y2:y(v),stroke:"#304962"},plot);
+          svg("text",{x:45,y:y(v)+4,fill:"#c0cfe0","font-size":10,"text-anchor":"end"},plot).textContent=v.toLocaleString("it-IT",{maximumFractionDigits:1,notation:"compact"})+(roi?"%":"");
+        });
+        if(lo<0&&hi>0)svg("line",{x1:50,x2:302,y1:y(0),y2:y(0),stroke:"#97aabe","stroke-dasharray":"3 4"},plot);
+        series.forEach(l=>{
+          var d="",last;
+          points.forEach(p=>{var v=l.val(p);if(v==null)return;last=p;d+=(d?" H"+x(p)+" V":"M"+x(p)+" ")+y(v);});
+          if(last){
+            svg("path",{d,stroke:l.c,"stroke-width":2,fill:"none"},plot);
+            svg("circle",{cx:x(last),cy:y(l.val(last)),r:3,fill:l.c},plot);
+          }
+        });
+        [points[0],points[points.length-1]].forEach((p,i)=>svg("text",{x:x(p),y:152,"text-anchor":i?"end":"start",fill:"#c0cfe0","font-size":11},plot).textContent=breve(p.d));
+        cursor=svg("line",{y1:6,y2:137,stroke:"#fff",opacity:.5},plot);
+        graph.appendChild(el("input",{type:"range","aria-label":"Scorri le giornate",min:0,max:points.length-1,value:points.length-1,oninput:e=>show(+e.target.value)}));
+        graph.appendChild(label);show(points.length-1);
+      }else graph.appendChild(txt104("Nessun dato per questa selezione."));
+      if(multi){
+        card.appendChild(txt104("Netto per tipster o origine · scegli fino a sei tipster. Il riepilogo copre l’intero periodo."));
+        names.forEach(k=>{
+          var g=s.groups.get(k),on=selected.has(k);
+          card.appendChild(el("button",{class:"pick104","aria-pressed":String(on),disabled:!on&&selected.size>=6,
+            onclick:()=>{if(on)selected.delete(k);else selected.add(k);draw();}},[
+            row104((on?"✓ ":"")+k,euro(g.net),on?palette[[...selected].indexOf(k)]:"inherit"),
+            txt104(g.n+" chiuse · ROI "+pc104(g.stake?100*g.net/g.stake:null))]));
+        });
+      }
+      card.appendChild(txt104(roi?"Netto diviso per importo giocato nel periodo. Esclusi movimenti di cassa e giocate aperte.":"Entrambe le casse · giocate reali chiuse per data di registrazione della giocata."));
+    }
+    draw();
+    pag.appendChild(el("div",{class:"bc-tile stats104"},[
+      row104("Massimo drawdown",euro(s.dd)),
+      txt104("Calo massimo dal picco di fine giornata, inclusi i movimenti"+(s.dd>.004?" · minimo relativo il "+s.ddDay.split("-").reverse().join("/"):"")+"."),row104("Solo giocate",euro(s.netDD)),
+      txt104("Calo massimo del netto cumulato, esclusi versamenti, prelievi e rettifiche.")]));
+  }
+
   function vistaTipster(c){
-    var vista=schedeBC("tipster","Rendimento",["Tipster","Mercati","Calendario","Analisi"]);
+    var vista=schedeBC("tipster","Rendimento",["Tipster","Mercati","Calendario","Analisi","Modelli","Andamento"]);
+    vista.pagina.className+=" rend104";
+    if(pannelliBC.tipster==="Modelli"){
+      modelli104(vista.sezioni[4]);
+      return vista.monta();
+    }
     var pag=vista.sezioni[0], fine=oggi();
     var periodi={"Oggi":fine,"7G":piuGiorni(fine,-6),"30G":piuGiorni(fine,-29),
       "Mese":fine.slice(0,7)+"-01","Anno":fine.slice(0,4)+"-01-01","Tutto":""};
@@ -6271,6 +6506,11 @@ html[data-oled="1"] .home488 details{background:black}
     var chiuse = c.chiuse.concat(cs.chiuse.filter(function(g){ return origineDi(g)!=="CODICI"; })).filter(nelPeriodo);
     var aperte = c.aperte.concat(cs.aperte.filter(function(g){ return origineDi(g)!=="CODICI"; }));
     var tutte=c.chiuse.concat(cs.chiuse).filter(nelPeriodo);
+    if(pannelliBC.tipster==="Andamento"){
+      vista.pagina.appendChild(scelteBC(Object.keys(periodi),periodo,function(p){S.rendPeriodo=p;},"bc-period"));
+      andamento104(vista.sezioni[5],c.chiuse.concat(cs.chiuse),dal,fine);
+      return vista.monta();
+    }
     if(pannelliBC.tipster!=="Analisi"){
       vista.pagina.appendChild(scelteBC(Object.keys(periodi),periodo,function(p){S.rendPeriodo=p;},"bc-period"));
       vista.pagina.appendChild(numeriBC(riassumi(pannelliBC.tipster==="Tipster"?tutte:chiuse)));
