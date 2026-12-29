@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041124">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.108</title>
+<title>Registro BET Core v4.109</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
@@ -887,6 +887,94 @@ html[data-oled="1"] .home488 details{background:black}
 .osserva th,.osserva td{text-align:right;padding:8px 2px;border-bottom:1px solid #324457;white-space:normal}
 .osserva th{color:#ffda7c}.osserva tr>:first-child{text-align:left}
 </style>
+<style>
+/* 4.109 · Desktop. Stesse viste e stessi controlli; sotto 1000px nessuna
+   regola aggiuntiva. Nessun duplicato di dati o azioni. */
+@media (min-width:1000px){
+  :root{--desktop-nav:220px;--desktop-gap:24px}
+  body{padding-bottom:24px}
+  #app:has(>nav){max-width:1640px;margin:0 auto 0 var(--desktop-nav);min-width:0}
+  #app>nav{inset:0 auto 0 0;width:var(--desktop-nav);max-width:none;margin:0;
+    flex-direction:column;justify-content:flex-start;align-items:stretch;gap:6px;
+    padding:28px 14px;overflow-y:auto;border:0;border-right:1px solid var(--bordo);
+    box-shadow:none}
+  #app>nav::before{content:"";display:block;width:46px;height:46px;margin:0 12px 25px;
+    background:url("./icon-192.png") center/contain no-repeat;border-radius:12px;flex:none}
+  #app>nav button{display:flex;align-items:center;text-align:left;gap:12px;flex:0 0 auto;
+    height:50px;padding:0 12px;font-size:15px;border:1px solid transparent;border-radius:10px}
+  #app>nav button::before{margin:0;width:22px;height:22px;flex:none}
+  #app>nav button.on{border-color:var(--bordo);background:var(--campo);box-shadow:inset 3px 0 var(--oro)}
+  #app>nav button:hover:not(.on){background:var(--campo);color:var(--testo)}
+  #app>header{padding:10px var(--desktop-gap) 8px;gap:12px}
+  #app>header .bc-brand{min-height:54px}
+  #app>header .bc-brand>span{font-size:27px}
+  #app>header.un-book{grid-template-columns:minmax(0,1fr) minmax(200px,28%)}
+  #app>header.due-book{grid-template-columns:minmax(0,1fr) minmax(165px,23%) minmax(165px,23%)}
+  #app>header:is(.un-book,.due-book) .bc-brand{grid-column:1;align-self:start;border:0}
+  #app>header .book-testa{max-width:none}
+  #app>header .testa-fondo{min-height:36px;margin-top:0}
+  #app>header .testa-link{margin-right:0}
+  #app>.pag,#app>.pag.bc-fin,#app>.pag.bc-live{padding:20px var(--desktop-gap) 32px}
+  #app>.pag>*{min-width:0}
+  .bc-fin h1{font-size:40px;margin-bottom:12px}
+  .bc-fin .bc-tabs487,.bc-fin .bc-period{max-width:100%;margin-bottom:18px}
+  .bc-fin .bc-kpis{grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}
+  .bc-fin .bc-kpis .bc-tile{padding:16px}
+  .bc-fin .bc-total{font-size:42px}
+  .home488 .filters488 select{flex:0 1 270px;min-width:140px}
+  .home488 .hero488,.home488 .bc-banner{margin:0;height:100%}
+  .home488 .bc-banner{min-height:145px;background-size:cover}
+  .home488 .hero488 .mini488{max-width:210px}
+  .home488 .hero488 .mini488 svg{height:60px}
+  .home488 .nota{white-space:normal;overflow-wrap:anywhere}
+  .home488 .filters488{margin:0}
+  .registra-fisso{bottom:0;margin-inline:calc(-1 * var(--desktop-gap));padding-inline:var(--desktop-gap)}
+  .aggiorna-barra{left:calc(var(--desktop-nav) + 16px);right:16px;bottom:16px;max-width:720px}
+  .prono490{max-width:none;margin:0 auto}
+  .prono490 .pr-top,.prono490 .pr-bar{gap:10px}
+  .prono490 .pr-bar{justify-content:flex-start;flex-wrap:wrap;margin:12px 0}
+  .prono490 .pr-bar a,.prono490 .pr-bar button{min-height:44px}
+  .prono490 .pr-page{max-height:78vh;max-width:100%;margin:0 auto;scrollbar-gutter:stable}
+  .prono490 .pr-page img{max-width:960px;margin:0 auto}
+  .prono490 .pr-page.zoom img{max-width:none;margin:0}
+  .prono490 .pr-hint{margin:0}
+  .prono490 .arc-nav{margin:0 0 8px}
+  .prono490 .leggi493,.prono490 .osserva{margin:0;align-self:start}
+  .prono490 .leggi493>summary{padding:13px;border:1px solid var(--bordo);border-radius:14px;background:var(--campo)}
+  .prono490 .arc-giorno{margin:0}
+  .bc-live>.filtri{max-width:none}
+  .bc-live>.filtri .chip{flex:0 1 245px}
+  .bc-live .live-riga{grid-template-columns:58px minmax(0,1fr) minmax(66px,auto) 44px;gap:9px;padding:10px}
+  .bc-live .live-campana{width:44px;height:44px}
+  .bc-live .live-partita{font-size:16px}
+  .bc-live .live-stato{max-width:110px}
+  .bc-live .bc-slide{padding:22px 24px;background-size:cover}
+  .bc-live .bc-title{font-size:26px}
+  .bc-live .bc-score{max-width:650px;margin:12px auto;font-size:18px}
+  .bc-live .bc-score strong{font-size:44px}
+  .bc-live .bc-controls button{height:44px}
+  #app>.pag:not(.bc-fin):not(.bc-live):not(:has(.prono490)){max-width:1100px;margin-inline:auto}
+}
+@media (min-width:1200px){
+  .home488{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}
+  .home488>*{grid-column:1/-1}
+  .home488>.hero488,.home488>.bc-banner{grid-column:auto}
+  .home488>details{margin:0}
+  .home488>h1,.home488>h2{margin-bottom:0}
+  .bc-fin>section[aria-label="Riepilogo"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+  .bc-fin>section[aria-label="Riepilogo"]>*{grid-column:1/-1;min-width:0}
+  .bc-fin>section[aria-label="Riepilogo"]>.bc-tile,.bc-fin>section[aria-label="Riepilogo"]>.cassa-book{grid-column:auto;margin:0}
+  .bc-fin>section[aria-label="Riepilogo"]>.bc-tile:first-child,.bc-fin>section[aria-label="Riepilogo"]>.disc497{grid-column:1/-1}
+  .rend104>.bc-tabs487{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .prono490{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+  .prono490>*{grid-column:1/-1;min-width:0}
+  .prono490>.leggi493,.prono490>.osserva,.prono490>.arc-giorno{grid-column:auto}
+  .prono490>.pr-page{width:100%}
+  #app>.bc-live{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+  #app>.bc-live>*{grid-column:1/-1;min-width:0}
+  #app>.bc-live>.live-sch{grid-column:auto;margin:0}
+}
+</style>
 </head>
 <body>
 <div id="app"><div class="bc-start"><img src="./icon-192.png" alt="BET CORE"></div></div>
@@ -957,7 +1045,7 @@ html[data-oled="1"] .home488 details{background:black}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.108";
+  var VERSIONE = "4.109";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
