@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041124">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.107</title>
+<title>Registro BET Core v4.108</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
@@ -876,6 +876,9 @@ html[data-oled="1"] .home488 details{background:black}
 .rend104 .note104{color:var(--tenue2);font-size:13px;line-height:1.45;margin:5px 0}
 .stats104 .pick104{background:transparent;text-align:left;width:100%;border:0;border-top:1px solid var(--bordo);padding:4px;color:var(--testo)}
 </style><style>.osserva{margin:12px 0;padding:13px;border:1px solid #49515d;border-radius:14px;background:#0b1724;color:#edf3fa;font-size:14px;line-height:1.45}
+.osserva .lab51{margin:14px 0;padding:11px 9px;border-radius:10px;background:#10283e;border:1px solid #33546d}
+.osserva .lab51 summary{color:#72e7be;font-size:15px}
+.osserva .lab51 p{margin:9px 0;font-size:14px;line-height:1.45}
 .osserva summary{cursor:pointer;color:#ffda7c;font-weight:700;font-size:16px}
 .osserva .obs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .osserva label,.osserva small{color:#bdcada;font-size:13px}
@@ -954,7 +957,7 @@ html[data-oled="1"] .home488 details{background:black}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.107";
+  var VERSIONE = "4.108";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -4133,9 +4136,60 @@ html[data-oled="1"] .home488 details{background:black}
       var tipo=filtro("tipo","Campione"), lega=filtro("lega","Campionato","Tutti"), mercato=filtro("mercato","Mercato"), gruppo=filtro("giudizio","Giudizio","Tutti");
       if(dati.some(function(x){return x.tipo==="Prepartita";}))tipo.value="Prepartita";
       if(dati.some(function(x){return x.mercato==="Goal";}))mercato.value="Goal";
-      area.append(panel,res);
+      var lab=el("details",{class:"lab51"}), corpo=el("div"), titolo=el("summary");
+      lab.append(titolo,corpo);
+      area.append(panel,lab,res);
+      function confronto51(rows){
+        var viste=new Set(), candidati=0, valide=[];
+        rows.forEach(function(x){
+          if(x.tipo!=="Prepartita" || viste.has(x.id) || !["CONCORDE","DISCORDE"].includes(x.giudizio))return;
+          viste.add(x.id);
+          var a=x.lab51;
+          if(!a)return;
+          candidati++;
+          if(a.ok!==true || !Number.isFinite(x.quota) || x.quota<=1 ||
+             !["FAVOREVOLE","NEUTRO","CONTRARIO"].includes(a.blind))return;
+          var g=x.giudizio==="CONCORDE"?"A":"";
+          if(g && a.f2==="CONFERMA")g+="B";
+          if(a.blind==="FAVOREVOLE"){
+            g+=g?"C":"E";
+            if(g.indexOf("C")>=0 && a.cassandra==="ESATTO" && a.veggente==="ESATTO")g+="D";
+          }
+          if(g===a.gruppi)valide.push(x);
+        });
+        titolo.textContent="F2 Blind e F3 · 5.1";
+        corpo.replaceChildren();
+        function nota(t){corpo.append(el("p",{text:t}));}
+        if(tipo.value!=="Prepartita"){nota("Le ricostruzioni restano fuori dalla prova cieca. Scegli Prepartita.");return;}
+        nota("Per questi filtri, "+valide.length+" gare ammesse su "+candidati+" registrate nella prova. I dati precedenti restano nella 5.0.");
+        if(!valide.length){nota("Nessuna lettura cieca valida per questo mercato. Il confronto si aggiorna con la verifica del martedì.");return;}
+        var tab=el("table"),h=el("tr");
+        ["Gruppo","Chiuse / tot.","Esiti centrati","ROI sim."].forEach(function(t){h.append(el("th",{text:t}));});
+        tab.append(h);
+        function pct(x){return (100*x).toFixed(1).replace(".",",")+"%";}
+        ["A","B","C","D","E"].forEach(function(k){
+          var scelte=valide.filter(function(x){return x.lab51.gruppi.includes(k);});
+          var finite=scelte.filter(function(x){return x.esito===1 || x.esito===0;});
+          var n=finite.length, vinte=0, netto=0;
+          finite.forEach(function(x){vinte+=x.esito;netto+=x.quota*x.esito-1;});
+          var tr=el("tr");
+          [k,n+" / "+scelte.length,n?pct(vinte/n):"—",n?pct(netto/n):"—"].forEach(function(v){tr.append(el("td",{text:v}));});
+          tab.append(tr);
+        });
+        corpo.append(tab);
+        nota("A · Concordi ammesse. B · A confermate da F2. C · A sostenute da Blind. D · C con entrambe le fonti sullo stesso esito. E · Discordi sostenute da Blind.");
+        nota("I gruppi si sovrappongono. ROI su una unità simulata per esito chiuso. Sotto 30 gare chiuse per gruppo il confronto è prematuro.");
+        var lista=el("details",{},[el("summary",{text:"Giudizi per partita"})]);
+        valide.slice().reverse().forEach(function(x){
+          var a=x.lab51;
+          lista.append(el("p",{text:x.id.split("|")[0]+" · "+x.gara+" · "+x.mercato+" · "+(a.gruppi||"Fuori dai gruppi")}),
+                       el("small",{text:"F2 "+(a.f2||"N/D")+" · Blind "+a.blind+" · F3 "+(a.f3||"N/D")}));
+        });
+        corpo.append(lista);
+      }
       function draw(){
         var rows=dati.filter(function(x){return x.tipo===tipo.value && (!lega.value||lega.value===x.lega) && mercato.value===x.mercato && (!gruppo.value||gruppo.value===x.giudizio);});
+        confronto51(rows);
         var done=rows.filter(function(x){return (x.esito===1||x.esito===0)&&x.p.length>=2&&x.p.every(function(v){return Number.isFinite(v)&&v>=0&&v<=1;});});
         var n=done.length;
         res.replaceChildren(el("p",{text:n+" gare valutate su "+rows.length+" · "+rows.filter(function(x){return x.esito==null;}).length+" in attesa"}));
