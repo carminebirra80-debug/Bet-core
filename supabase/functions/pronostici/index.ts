@@ -81,12 +81,63 @@ async function tabellone(g:string){
   }).catch(()=>null);
   return dati;
 }
+// Rubrica 1.0: solo simulazione. La risposta espone un sottoinsieme del documento privato.
+function sceltaGarmin(s:any,giorno:string,ora:number){
+  const testo=(x:any)=>typeof x==="string" && x.trim().length>0 && x.length<=500;
+  const istante=(x:any)=>testo(x)&&/(?:Z|[+-]\d\d:\d\d)$/.test(x)?Date.parse(x):NaN;
+  if(s?.versione!==1 || ![0,1,2,3].includes(s.stelle) || !testo(s.motivo) || !(istante(s.fissata)<=ora))return;
+  if(!s.stelle)return {stelle:0,motivo:s.motivo};
+  const t=istante(s.kickoff);
+  if(!(istante(s.rilevata)<=istante(s.fissata) && istante(s.fissata)<t) || giornoRoma(new Date(t))!==giorno ||
+    ![s.gara,s.casa,s.ospite,s.lega,s.mercato,s.segno,s.book,s.rischio,s.verdetto].every(testo) ||
+    !Number.isFinite(s.quota)||s.quota<=1||s.f2!==(s.stelle===1?"NEUTRO":"CONFERMA")||
+    (s.stelle===3 && s.book.toLowerCase()!=="sportium"))return;
+  const {stelle,gara,kickoff,mercato,quota,book,rilevata,motivo,rischio,verdetto,f2}=s;
+  return {stelle,gara,kickoff,mercato,quota,book,rilevata,motivo,rischio,verdetto,f2};
+}
+function esitoScelta(segno:string,h:number,a:number){
+  const mg=/^(?:T([12]))?MG(\d+)-(\d+)$/.exec(segno);
+  const gol=(side?:string)=>side==="1"?h:side==="2"?a:h+a;
+  if(mg && +mg[2]<=+mg[3])return gol(mg[1])>=+mg[2]&&gol(mg[1])<=+mg[3]?"ok":"ko";
+  const tot=/^(?:T([12]))?([OU])(\d+(?:\.\d+)?)$/.exec(segno);
+  const ah=/^AH([12])([+-]\d+(?:\.\d+)?)$/.exec(segno);
+  if(!tot&&!ah)return esito(segno,h,a);
+  const linea=tot?+tot[3]:Number(ah?.[2]);
+  if(!Number.isSafeInteger(4*linea))return "verifica";
+  const margine=tot?(gol(tot[1])-linea)*(tot[2]==="O"?1:-1):(ah?.[1]==="1"?h-a:a-h)+linea;
+  const delta=Number.isInteger(2*linea)?0:.25;
+  return ["ko","mezzo_ko","rimborso","mezzo_ok","ok"][2+Math.sign(margine-delta)+Math.sign(margine+delta)];
+}
+function risolviScelta(s:any,lista:any[],ora:number){
+  const f=s.finale90;
+  if(ora>=Date.parse(s.kickoff)+90*60000 && typeof f?.fonte==="string" && f.fonte.trim() &&
+     [f.casa,f.ospite].every(x=>Number.isSafeInteger(x)&&x>=0)){
+    const stato=s.segno==="ALTRO" && ["ok","ko","rimborso","mezzo_ok","mezzo_ko"].includes(f.liquidazione)?
+      f.liquidazione:esitoScelta(s.segno,f.casa,f.ospite);
+    return {stato,risultato:f.casa+"–"+f.ospite};
+  }
+  const v=verifica(s,lista,ora);
+  if(!v.risultato)return {stato:v.stato,risultato:""};
+  const [h,a]=v.risultato.split("–").map(Number);
+  return {stato:esitoScelta(s.segno,h,a),risultato:v.risultato};
+}
 async function esitiSchede(schede:any[]){
   const ora=Date.now();
   const giorni=new Set<string>();
+  const scelte=new Map<any,any>();
+  for(const d of schede){
+    const raw=d.scelta;
+    delete d.scelta;
+    const validata=sceltaGarmin(raw,d.giorno,ora);
+    if(validata){
+      d.scelta=validata;
+      if(validata.stelle)scelte.set(d,raw);
+    }
+  }
+  const eventi=(d:any)=>scelte.has(d)?[...(d.proposte||[]),scelte.get(d)]:(d.proposte||[]);
   for(const d of schede){
     d.esiti=[];
-    for(const p of d.proposte||[]){
+    for(const p of eventi(d)){
       const t=Date.parse(p.kickoff);
       if(!Number.isFinite(t)||t>ora) continue;
       const parti=new Intl.DateTimeFormat("sv-SE",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(t));
@@ -111,7 +162,7 @@ async function esitiSchede(schede:any[]){
       if(ora-Date.parse(x.aggiornato)<120000) recenti.add(x.chiave.split(":")[1]);
     }
     const daLeggere=new Set<string>();
-    for(const d of schede) for(const p of d.proposte||[]){
+    for(const d of schede) for(const p of eventi(d)){
       const t=Date.parse(p.kickoff);
       if(!Number.isFinite(t)||ora<t+95*60000) continue;
       const v=verifica(p,[...elenco.values()],ora);
@@ -123,6 +174,7 @@ async function esitiSchede(schede:any[]){
   }
   for(const d of schede){
     d.esiti=(d.proposte||[]).map((p:any)=>verifica(p,[...elenco.values()],ora));
+    if(scelte.has(d))Object.assign(d.scelta,risolviScelta(scelte.get(d),[...elenco.values()],ora));
     delete d.proposte;
   }
 }
@@ -226,14 +278,14 @@ Deno.serve(async (req: Request) => {
     const url=new URL(cacheURL);
     if(mese){
       // L'indice mensile non scarica i PDF e le immagini.
-      url.searchParams.set("select","chiave,giorno:dati->>giorno,nome:dati->>nome,etichetta:dati->>etichetta,proposte:dati->proposte");
+      url.searchParams.set("select","chiave,giorno:dati->>giorno,nome:dati->>nome,etichetta:dati->>etichetta,scelta:dati->scelta,proposte:dati->proposte");
       url.searchParams.append("chiave","like."+prefisso+mese+"-*");
       url.searchParams.append("chiave","lte."+prefisso+oggi);
       url.searchParams.set("order","chiave.desc");
       url.searchParams.set("limit","31");
       const righe=await leggi(url);
       const archivio=righe.filter((r:any)=>r.chiave===prefisso+r.giorno && /^\d{4}-\d{2}-\d{2}$/.test(r.giorno) && r.giorno.startsWith(mese+"-")&&r.giorno<=oggi)
-        .map((r:any)=>({giorno:r.giorno,nome:r.nome,etichetta:r.etichetta,proposte:Array.isArray(r.proposte)?r.proposte:[]}));
+        .map((r:any)=>({giorno:r.giorno,nome:r.nome,etichetta:r.etichetta,scelta:r.scelta,proposte:Array.isArray(r.proposte)?r.proposte:[]}));
       await esitiSchede(archivio);
       return risposta({oggi,archivio});
     }
@@ -251,8 +303,9 @@ Deno.serve(async (req: Request) => {
     if(!/^\d{4}-\d{2}-\d{2}$/.test(d?.giorno)||d.giorno>oggi||r.chiave!==prefisso+d.giorno||(giorno && d.giorno!==giorno))
       return risposta(null,502);
     const scheda:any={giorno:d.giorno,nome:d.nome,pdf:d.pdf,pagine:d.pagine};
-    if(Array.isArray(d.proposte)){
-      scheda.proposte=d.proposte;
+    if(Array.isArray(d.proposte)||d.scelta){
+      scheda.scelta=d.scelta;
+      scheda.proposte=Array.isArray(d.proposte)?d.proposte:[];
       scheda.etichetta=d.etichetta;
       await esitiSchede([scheda]);
     }

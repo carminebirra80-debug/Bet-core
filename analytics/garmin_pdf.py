@@ -30,6 +30,41 @@ def txt(x,y,s,size=11,font='r',color=white,align='left',width=None):
     c.setFillColor(color)
     c.setFont(font,size)
     {'left':c.drawString,'center':c.drawCentredString,'right':c.drawRightString}[align](x,H-y,s)
+scelta=d.get("scelta")
+pagine=3 if scelta and len(d["cards"])>2 else 2
+
+def rubrica(s,y):
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    from math import pi,cos,sin
+    from reportlab.lib.utils import simpleSplit
+    def ora(t):
+        return datetime.fromisoformat(t).astimezone(ZoneInfo("Europe/Rome"))
+    n=s["stelle"]
+    if n not in range(4): raise ValueError("Stelle non valide")
+    righe=simpleSplit(s["motivo"],"r",11,520)
+    if n:righe+=simpleSplit("Rischio · "+s["rischio"],"r",11,520)
+    if len(righe)>4:raise ValueError("Sintetizzare motivazione e rischio")
+    panel(25,y,550,146)
+    txt(39,y+22,"LA SCELTA DI GARMIN",17,"i",gold)
+    txt(560,y+22,"SIMULAZIONE",10,"b",muted,"right")
+    for j in range(3 if n else 0):
+        star=c.beginPath()
+        for k in range(10):
+            ang=pi/2+k*pi/5
+            r=8 if k%2==0 else 3.6
+            (star.moveTo if k==0 else star.lineTo)(199+21*j+r*cos(ang),H-y-16+r*sin(ang))
+        star.close()
+        c.setStrokeColor(gold)
+        c.setFillColor(gold)
+        c.drawPath(star,fill=int(j<n),stroke=1)
+    if n:
+        q=format(s["quota"],".2f").replace(".",",")
+        txt(39,y+46,f"{ora(s['kickoff']):%H:%M}   {s['gara']}   /   {s['mercato']}   @ {q}",13,"b",width=520)
+        txt(39,y+64,f"{s['book']}   ·   {ora(s['rilevata']):%d/%m %H:%M}   ·   F2 {s['f2']}   ·   {s['verdetto']}",11,"b",gold,width=520)
+    else:txt(39,y+46,"Nessuna scelta",13,"b")
+    for j,riga in enumerate(righe):txt(39,y+83+j*15,riga,11,"r",white)
+
 def head(i,title):
     panel(0,0,W,H,'#041323',0)
     c.drawImage(ImageReader(Image.open(root/'stadium.webp')),0,H-148,W,200)
@@ -45,7 +80,7 @@ def head(i,title):
     panel(25,807,550,1,line,0)
     txt(25,831,'GARMIN BET  /  '+d['version'],15,'i',gold)
     txt(300,830,'MODELLI SPERIMENTALI',9,'b',muted,'center')
-    txt(574,830,f'{i}  /  2',11,'b',white,'right')
+    txt(574,830,f'{i}  /  {pagine}',11,'b',white,'right')
 def notes(lines,y,step):
     for k,s in enumerate(lines):
         txt(26,y+step*k,s,10,'r',muted,width=547)
@@ -60,8 +95,14 @@ for i,(k,v) in enumerate(zip(['SISTEMA','RADDOPPIO','ESPOSIZIONE'],d['summary'])
     if i:panel(x-92,161,1,39,line,0)
 txt(26,243,d['section'].upper(),22,'i',gold)
 notes(d['intro'],262,14)
+if scelta:
+    if len(d['intro'])>2:raise ValueError('Sintetizzare introduzione')
+    rubrica(scelta,289)
 for i,card in enumerate(d['cards']):
-    y=289+i*126
+    if scelta and i==2:
+        c.showPage()
+        head(2,'Altre gare')
+    y=(150 if i==2 else 444+i*126) if scelta else 289+i*126
     panel(25,y,550,117)
     txt(39,y+24,card['time'],12,'b',gold)
     txt(90,y+24,card['match'],14,'b',width=353)
@@ -74,10 +115,11 @@ for i,card in enumerate(d['cards']):
     if len(card['notes'])>3: raise ValueError('Massimo tre note per gara')
     for j,s in enumerate(card['notes']):
         txt(39,y+73+j*16,s,10.5,'r',muted,width=520)
-txt(26,696,'COME LEGGERE IL CONFRONTO',20,'i',gold)
-notes(d['notes'],718,17)
+base=302 if pagine==3 else (704 if scelta else 696)
+txt(26,base,'COME LEGGERE IL CONFRONTO',20,'i',gold)
+notes(d['notes'],base+22,17)
 c.showPage()
-head(2,d['list_title'])
+head(pagine,d['list_title'])
 txt(26,165,'PROBABILITÀ IN PERCENTUALE  /  90 MINUTI',18,'i',gold)
 txt(26,184,'Elo e Dixon-Coles elaborano separatamente gli stessi risultati storici.',11,'r',muted)
 panel(24,199,552,43,blue,6)

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041124">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.111</title>
+<title>Registro BET Core v4.112</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
@@ -1023,6 +1023,28 @@ html[data-oled="1"] .home488 details{background:black}
   .prono490 .pr-page:focus-visible,.prono490 .pr-native:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
 }
 </style>
+<style>
+/* La scelta di Garmin · simulazione separata dal registro. */
+.sg-card{margin:8px 0;padding:13px 15px;border:1px solid var(--bordo);border-radius:12px;background:var(--campo);font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.sg-card .sg-row,.sg-card .sg-line,.sg-card summary,.sg-card p.sg-verdetto{color:var(--oro);font-weight:700}
+.sg-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.sg-row>span:last-child{margin-left:auto;color:var(--tenue2);font-size:12px;font-weight:400}
+.sg-stars{font:19px/1.2 sans-serif;color:var(--oro);letter-spacing:2px;white-space:nowrap}
+.sg-body,.sg-stats{display:grid;gap:8px}
+.sg-body>div,.sg-stats>div{min-width:0}
+.sg-card .sg-body p,.sg-card>p{font-size:13px;line-height:1.45}
+.sg-card summary{cursor:pointer}
+.sg-history .sg-card{margin:4px 0 12px}
+.sg-stats{margin:10px 0;font-size:12px}
+.sg-stats>div{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;border-top:1px solid var(--bordo);padding-top:7px}
+@media(min-width:740px){
+ .sg-body{grid-template-columns:minmax(210px,1fr) minmax(0,2fr);gap:20px}
+ .sg-body>div+div{padding-left:18px;border-left:1px solid var(--bordo)}
+ .sg-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:1000px){.prono490>.sg-card{margin:2px 0;padding:10px 14px}}
+@media(max-width:480px){.sg-card{padding:10px}.sg-row{gap:5px}.sg-row>span:last-child{margin-left:0}.sg-stars{font-size:17px}}
+</style>
 </head>
 <body>
 <div id="app"><div class="bc-start"><img src="./icon-192.png" alt="BET CORE"></div></div>
@@ -1093,7 +1115,7 @@ html[data-oled="1"] .home488 details{background:black}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.111";
+  var VERSIONE = "4.112";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -4181,7 +4203,7 @@ html[data-oled="1"] .home488 details{background:black}
   window.addEventListener("pageshow",verificaDataAnalisi);
   var mediaLettura=typeof window.matchMedia==="function"?window.matchMedia("(min-width:1000px)"):null;
   if(mediaLettura && mediaLettura.addEventListener)mediaLettura.addEventListener("change",function(){
-    if(inPronostici() && pronosticiPDF && pronosticiPDF.stato==="ok" && !pannello496)disegna();
+    if(inPronostici() && pronosticiPDF && pronosticiPDF.stato==="ok" && !pronosticiPDF.indice && !pannello496)disegna();
   });
   async function caricaPronostici(p){
     pianificaCambioData(p);
@@ -4207,6 +4229,7 @@ html[data-oled="1"] .home488 details{background:black}
         if(p.data && d.giorno!==p.data) throw Error();
         p.giorno=d.giorno;
         p.esiti=d.esiti||[];
+        p.scelta=d.scelta;
         p.pagine=Array.isArray(d.pagine)?d.pagine:[];
         p.url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));
         p.stato="ok";
@@ -4236,6 +4259,70 @@ html[data-oled="1"] .home488 details{background:black}
       ]);
     }));
   }
+  function stelle112(n){
+    return el("span",{class:"sg-stars",role:"img","aria-label":n+" stelle su 3",text:"★".repeat(n)+"☆".repeat(3-n)});
+  }
+  function saldo112(s){
+    var q=s.quota;
+    if(!Number.isFinite(q)||q<=1)return null;
+    switch(s.stato){
+      case "ok":return q-1;
+      case "ko":return -1;
+      case "mezzo_ok":return (q-1)/2;
+      case "mezzo_ko":return -.5;
+      case "rimborso":return 0;
+      default:return null;
+    }
+  }
+  function statistiche112(lista){
+    return [1,2,3].map(function(n){
+      var righe=lista.filter(function(s){return s.stelle===n;});
+      var valori=righe.map(saldo112).filter(Number.isFinite);
+      var saldo=valori.reduce(function(a,b){return a+b;},0);
+      return {stelle:n,tot:righe.length,chiuse:valori.length,roi:valori.length?100*saldo/valori.length:null};
+    });
+  }
+  function scheda112(s){
+    var stato={ok:"Centrata",ko:"Errata",mezzo_ok:"Mezza vincita",mezzo_ko:"Mezza perdita",rimborso:"Rimborso",attesa:"In attesa",sospesa:"Sospesa"};
+    var quando=function(t,conData){
+      var d=new Date(t),opt={timeZone:"Europe/Rome"};
+      return (conData?d.toLocaleDateString("it-IT",Object.assign({day:"2-digit",month:"2-digit"},opt))+" ":"")+
+        d.toLocaleTimeString("it-IT",Object.assign({hour:"2-digit",minute:"2-digit"},opt));
+    };
+    var titolo=el("div",{class:"sg-row"},[
+      el("strong",{text:"La scelta di Garmin"}),s.stelle?stelle112(s.stelle):null,
+      el("span",{text:"Simulazione"})]);
+    if(!s.stelle)return el("div",{class:"sg-card"},[titolo,el("p",{text:"Nessuna scelta · "+s.motivo})]);
+    return el("article",{class:"sg-card"},[titolo,
+      el("div",{class:"sg-body"},[
+        el("div",{},[
+          el("b",{text:quando(s.kickoff,false)+" · "+s.gara}),
+          el("div",{class:"sg-line",text:s.mercato+"  @ "+s.quota.toFixed(2).replace(".",",")}),
+          el("p",{text:s.book+" · "+quando(s.rilevata,true)+" · "+(stato[s.stato]||"Da verificare")+(s.risultato?" "+s.risultato:"")})]),
+        el("div",{},[
+          el("p",{text:s.motivo}),el("p",{},[el("b",{text:"Rischio · "}),el("span",{text:s.rischio})]),
+          el("p",{class:"sg-verdetto",text:"F2 "+s.f2+" · Verdetto 5.0 "+s.verdetto})])
+      ])
+    ]);
+  }
+  function archivio112(p,box){
+    var giorni=p.indice.filter(function(d){return d.scelta;});
+    if(!giorni.length)return;
+    var scelte=giorni.map(function(d){return d.scelta;}).filter(function(s){return s.stelle;});
+    var panel=el("details",{class:"sg-card sg-history"},[
+      el("summary",{text:"La scelta di Garmin · Archivio del mese ("+scelte.length+")"}),
+      el("p",{text:"ROI teorico su una unità per scelta definita. Rimborsi a saldo zero. Le gare in attesa sono escluse."}),
+      el("div",{class:"sg-stats"},statistiche112(scelte).map(function(r){
+        return el("div",{},[stelle112(r.stelle),el("span",{text:r.chiuse+" di "+r.tot+" definite"}),
+          el("b",{text:"ROI "+(r.roi===null?"—":r.roi.toFixed(1).replace(".",",")+"%")})]);
+      }))
+    ]);
+    giorni.forEach(function(d){
+      panel.appendChild(el("h3",{text:d.giorno.split("-").reverse().join("/")}));
+      panel.appendChild(scheda112(d.scelta));
+    });
+    box.appendChild(panel);
+  }
   function indiceAnalisi(p,box){
     var m=new Date(p.mese+"-01T12:00:00Z");
     function cambia(n){return function(){m.setUTCMonth(m.getUTCMonth()+n);vaiScheda(m.toISOString().slice(0,7));};}
@@ -4244,6 +4331,7 @@ html[data-oled="1"] .home488 details{background:black}
       el("strong",{text:m.toLocaleDateString("it-IT",{month:"long",year:"numeric",timeZone:"Europe/Rome"})}),
       el("button",{text:"›","aria-label":"Mese successivo",disabled:p.mese>=p.oggi.slice(0,7),onclick:cambia(1)})
     ]));
+    archivio112(p,box);
     if(!p.indice.length) box.appendChild(el("p",{text:"Nessuna analisi in questo mese."}));
     else box.appendChild(el("p",{class:"arc-info",text:"La percentuale considera solo i pronostici centrati o errati. Esclude rimborsi e gare in attesa di conferma."}));
     p.indice.forEach(function(d){
@@ -4398,6 +4486,7 @@ html[data-oled="1"] .home488 details{background:black}
     if(p.indice){indiceAnalisi(p,box);return box;}
     var data=new Date(p.giorno+"T12:00:00Z").toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Rome"});
     var oggi=p.giorno===p.oggi;
+    if(p.scelta)box.appendChild(scheda112(p.scelta));
     box.appendChild(el("div",{class:"pr-top"},[
       el("div",null,[el("h2",{text:"Garmin Bet"}),el("p",{text:(oggi?"Oggi":"Archivio")+" · "+data})]),
       el("button",{text:"Aggiorna",onclick:aggiorna})
@@ -4750,6 +4839,7 @@ html[data-oled="1"] .home488 details{background:black}
         "Nel sistema una fissa deve riuscire in ogni colonna. Una doppia copre due esiti della stessa gara su colonne diverse. Con tre fisse e una doppia ci sono due colonne. Se salta una fissa, perdono entrambe.",
         "Il raddoppio è una simulazione separata con uno o due eventi e una quota totale vicina a 2. Se una partita compare anche nel sistema, un solo risultato può compromettere entrambi.",
         "PASS indica che mancano i requisiti per una proposta ufficiale. Possono mancare dati, verifiche, un prezzo affidabile o un vantaggio che resista a una stima più prudente. Anche una gara in cima alla lista può ricevere PASS.",
+        "La scelta di Garmin è una simulazione separata. Una stella indica modelli concordi e contesto neutro, due richiedono anche conferma del contesto, tre richiedono inoltre una Top Pick già verificata su Sportium. Le stelle misurano la solidità dei dati. PASS resta valido. L’archivio mostra l’esito di ciascuna scelta e il rendimento teorico mensile per voto.",
         "SHADOW indica una simulazione senza denaro impegnato. La versione 5.0 è sperimentale e resta separata dalle regole ufficiali di BET CORE."],
       ["Come si valuta il metodo nel tempo",
         "Dopo le partite si confrontano gli esiti con le stime fissate prima del calcio d’inizio. Se il modello è ben calibrato, su molte gare stimate intorno al 70% l’esito dovrebbe verificarsi circa 7 volte su 10.",

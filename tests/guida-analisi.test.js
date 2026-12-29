@@ -1,7 +1,7 @@
 "use strict";
 const fs=require("node:fs"), vm=require("node:vm"), assert=require("node:assert/strict");
 const html=fs.readFileSync(require.resolve("../index.html"),"utf8");
-const ctx={DB:null,CLOUD:{user:null},el:(tag,attr,children)=>({tag,attr:attr||{},children:children||[],
+const ctx={osservatorioMercati:()=>({attr:{},children:[]}),DB:null,CLOUD:{user:null},el:(tag,attr,children)=>({tag,attr:attr||{},children:children||[],
   appendChild(n){this.children.push(n);}})};
 const metodo=html.slice(html.indexOf("  function guidaAnalisi("),html.indexOf("  // Giocate aperte da piu"));
 const pdf=html.slice(html.indexOf("  function sezionePronostici("),html.indexOf("  function vistaLive("));
