@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041124">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.110</title>
+<title>Registro BET Core v4.111</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
@@ -1010,6 +1010,19 @@ html[data-oled="1"] .home488 details{background:black}
   #app>.bc-live>.live-sch{grid-column:auto;margin:0}
 }
 </style>
+<style>
+/* 4.111 · Lettura desktop: PDF originale in un lettore nativo se il
+   browser lo supporta; anteprima grande e adattabile come alternativa. */
+@media (min-width:1000px){
+  .prono490 .pr-native{display:block;width:100%;height:max(420px,calc(100dvh - 190px));border:1px solid var(--bordo);border-radius:8px;background:var(--campo)}
+  .prono490 .pr-native:fullscreen{width:100%;height:100%;border:0;border-radius:0}
+  .prono490 .pr-page.zoom{max-height:max(420px,calc(100dvh - 190px));scrollbar-gutter:stable both-edges}
+  .prono490 .pr-page.zoom img{width:min(100%,720px);height:auto;max-width:100%;margin:0 auto}
+  .prono490 .pr-bar .pr-mode{font-size:12px;min-width:0;white-space:nowrap}
+  .prono490 .pr-hint{margin:0 0 3px}
+  .prono490 .pr-page:focus-visible,.prono490 .pr-native:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
+}
+</style>
 </head>
 <body>
 <div id="app"><div class="bc-start"><img src="./icon-192.png" alt="BET CORE"></div></div>
@@ -1080,7 +1093,7 @@ html[data-oled="1"] .home488 details{background:black}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.110";
+  var VERSIONE = "4.111";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -4166,6 +4179,10 @@ html[data-oled="1"] .home488 details{background:black}
     },3600000-Date.now()%3600000+50);
   }
   window.addEventListener("pageshow",verificaDataAnalisi);
+  var mediaLettura=typeof window.matchMedia==="function"?window.matchMedia("(min-width:1000px)"):null;
+  if(mediaLettura && mediaLettura.addEventListener)mediaLettura.addEventListener("change",function(){
+    if(inPronostici() && pronosticiPDF && pronosticiPDF.stato==="ok" && !pannello496)disegna();
+  });
   async function caricaPronostici(p){
     pianificaCambioData(p);
     var timer=setTimeout(function(){ p.ctrl.abort(); },15000);
@@ -4387,27 +4404,50 @@ html[data-oled="1"] .home488 details{background:black}
     ]));
 
     var n=p.pagine.length;
+    var desktop=typeof mediaLettura!=="undefined" && mediaLettura && mediaLettura.matches;
+    var supportaPDF=desktop && typeof navigator!=="undefined" && navigator.pdfViewerEnabled===true;
+    var nativo=supportaPDF && p.anteprimaDesktop!==true;
+    var zoomDesktop=desktop && p.adattaDesktop!==true;
+    var viewer=null,frame=null,hint=null;
     function cambia(delta){p.pagina=Math.min(n-1,Math.max(0,p.pagina+delta));disegna();}
+    function aggiornaZoom(grande){
+      frame.classList.toggle("zoom",grande);
+      frame.setAttribute("aria-pressed",String(grande));
+      frame.setAttribute("aria-label",grande?"Riduci anteprima":"Ingrandisci anteprima");
+      if(desktop){
+        p.adattaDesktop=!grande;
+        if(hint)hint.textContent=grande?"Anteprima ingrandita · clicca sulla pagina per adattarla allo schermo.":"Pagina intera · clicca sulla pagina per ingrandirla.";
+        if(bottoneZoom)bottoneZoom.textContent=grande?"Pagina intera":"Ingrandisci";
+      }
+      if(!grande){frame.scrollLeft=0;frame.scrollTop=0;}
+    }
+    function zoom(){aggiornaZoom(!frame.classList.contains("zoom"));}
+    var bottoneZoom=desktop && !nativo && n?el("button",{class:"pr-mode",text:zoomDesktop?"Pagina intera":"Ingrandisci",onclick:zoom}):null;
     box.appendChild(el("div",{class:"pr-bar"},[
       el("a",{class:"pr-open",text:"Apri PDF",href:p.url,target:"_blank",rel:"noopener noreferrer"}),
       el("a",{text:"Scarica",href:p.url,download:p.nome}),
-      n>1?el("button",{text:"‹","aria-label":"Pagina precedente",disabled:p.pagina===0,onclick:function(){cambia(-1);}}):null,
-      n?el("span",{class:"tab",text:(p.pagina+1)+" / "+n,"aria-label":"Pagina "+(p.pagina+1)+" di "+n}):null,
-      n>1?el("button",{text:"›","aria-label":"Pagina successiva",disabled:p.pagina===n-1,onclick:function(){cambia(1);}}):null
+      supportaPDF?el("button",{class:"pr-mode",text:nativo?"Anteprima":"PDF nitido",onclick:function(){p.anteprimaDesktop=nativo;disegna();}}):null,
+      nativo && typeof document!=="undefined" && document.fullscreenEnabled?el("button",{class:"pr-mode",text:"Schermo intero",onclick:function(){if(viewer && viewer.requestFullscreen)viewer.requestFullscreen().catch(function(){});}}):null,
+      !nativo && n>1?el("button",{text:"‹","aria-label":"Pagina precedente",disabled:p.pagina===0,onclick:function(){cambia(-1);}}):null,
+      !nativo && n?el("span",{class:"tab",text:(p.pagina+1)+" / "+n,"aria-label":"Pagina "+(p.pagina+1)+" di "+n}):null,
+      !nativo && n>1?el("button",{text:"›","aria-label":"Pagina successiva",disabled:p.pagina===n-1,onclick:function(){cambia(1);}}):null,
+      bottoneZoom
     ]));
-    if(n){
+    if(nativo){
+      // Il PDF è il Blob privato già scaricato da Supabase. Il lettore del
+      // browser permette zoom vettoriale, ricerca testuale e più pagine.
+      viewer=el("iframe",{class:"pr-native",title:"PDF originale Garmin Bet del "+data,src:p.url+"#page="+(p.pagina+1)+"&zoom=100&navpanes=0",allowfullscreen:""});
+      box.appendChild(viewer);
+      box.appendChild(el("p",{class:"pr-hint",text:"Usa lo zoom del lettore PDF. Se non appare, seleziona Anteprima o Apri PDF."}));
+    }else if(n){
       var img=el("img",{src:"data:image/jpeg;base64,"+p.pagine[p.pagina],alt:"Garmin Bet del "+data+", pagina "+(p.pagina+1)});
-      var frame=el("div",{class:"pr-page",tabindex:"0",role:"button","aria-label":"Ingrandisci anteprima","aria-pressed":"false"},[img]);
-      function zoom(){
-        var grande=frame.classList.toggle("zoom");
-        frame.setAttribute("aria-pressed",String(grande));
-        frame.setAttribute("aria-label",grande?"Riduci anteprima":"Ingrandisci anteprima");
-        if(!grande){frame.scrollLeft=0;frame.scrollTop=0;}
-      }
+      frame=el("div",{class:"pr-page",tabindex:"0",role:"button","aria-label":"Ingrandisci anteprima","aria-pressed":"false"},[img]);
+      hint=el("p",{class:"pr-hint",text:"Tocca la pagina per ingrandire o ridurre."});
+      if(desktop)aggiornaZoom(zoomDesktop);
       frame.addEventListener("click",zoom);
       frame.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();zoom();}});
       box.appendChild(frame);
-      box.appendChild(el("p",{class:"pr-hint",text:"Tocca la pagina per ingrandire o ridurre."}));
+      box.appendChild(hint);
     }
     box.appendChild(el("button",{class:"bc-open",text:"Riepilogo del "+data,onclick:function(){apri496(null,p.giorno);}}));
     if(p.esiti && p.esiti.length){
