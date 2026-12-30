@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041124">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.122</title>
+<title>Registro BET Core v4.123</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
@@ -1084,10 +1084,43 @@ nav [data-vista="oggi"]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.
 .ghome .book-testa{padding-block:5px}
 .ghome .book-cifra{font-size:21px}.ghome .testa-fondo{flex-wrap:wrap}.ghome .testa-link{align-items:center}
 .ghome .g118>details{margin-top:12px;padding:10px 0;border-top:1px solid var(--bordo)}
-</style><style>.galt{border-left:3px solid var(--oro);background:#d6aa5510;padding:4px 10px;margin:10px 0}.greview>.grow b{color:var(--oro)}</style></head>
+</style><style>.galt{border-left:3px solid var(--oro);background:#d6aa5510;padding:4px 10px;margin:10px 0}.greview>.grow b{color:var(--oro)}</style><style>
+#app.ghome>header .bc-brand{gap:6px;padding:4px 0;flex-wrap:nowrap}
+#app.ghome>header .bc-brand img{width:30px;height:30px}
+#app.ghome>header .bc-brand small{font-size:10px;padding:3px 5px}
+.ghome .gear488{position:relative}
+.ghome .gear488 summary{color:var(--oro)}
+.ghome .gear488 .testa-link{display:grid;gap:3px}
+#app.ghome .book-testa{padding:7px 12px;border-color:var(--bordo)}
+#app.ghome .book-testa .book-cifra{font-size:21px}
+.ghome .gday{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ghome .gday .gsub:first-letter{text-transform:uppercase}
+.ghome .gday .chip{min-height:40px;margin-right:0}
+.ghome .gchoice{display:grid;gap:6px;padding:14px 16px;border:1px solid #977739;border-radius:15px;background:linear-gradient(115deg,#c59a4314,transparent)}
+.ghome .gstar{color:var(--oro);font-weight:700;font-size:13px}
+.ghome .gchoice b{color:var(--testo);font-size:18px}
+.ghome .gchoice .glamp{background:none;border:0;padding:0;justify-self:start}
+.ghome .g118 .gwatch{font-size:16px;margin:18px 0 6px}
+#app.ghome .g118 details.gfixture{margin:8px 0;padding:0 12px;border:1px solid var(--bordo);border-radius:14px}
+.ghome .gfixture>summary{list-style:none;padding:13px 0}
+.ghome .gfixture>summary::-webkit-details-marker{display:none}
+.gmatch{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) fit-content(36%) 10px;gap:9px}
+.gmatch:after{content:"";width:7px;height:7px;border:solid var(--oro);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.gfixture[open]>summary .gmatch:after{transform:rotate(135deg)}
+.gmatch small{display:block;color:var(--tenue);font-size:12px;font-weight:400;margin-bottom:3px}
+.gmatch b{font-size:13px;color:var(--oro);text-align:right}
+.gfixture[open]>.greview{border-top:1px solid var(--bordo)}
+.gfixture .gprice .grow{flex-wrap:wrap}
+.g118 .gfixture form.gquick{gap:5px}
+.gfixture .gquick input{font-size:16px}
+.gfixture .gquick small:empty{display:none}
+.g118 .trial60 input[type=file]{font-size:14px;max-width:100%}
+@media(max-width:360px){.ghome .bc-brand>span{font-size:18px!important}.ghome .bc-brand small{display:none}.ghome .bc-brand .occhio488{margin-left:auto}.ghome .g118{padding-inline:10px}}
+</style>
+</head>
 <body>
 <div id="app"><div class="bc-start"><img src="./icon-192.png" alt="BET CORE"></div></div>
-<script src="./garmin122.js?v=4122"></script>
+<script src="./garmin123.js?v=4123"></script>
 <script src="./market-taxonomy.js?v=20261220c"></script>
 <script src="./market-metrics.js?v=20261220c"></script>
 <script src="./sync-merge.js?v=20261220c"></script>
@@ -1155,7 +1188,7 @@ nav [data-vista="oggi"]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.122";
+  var VERSIONE = "4.123";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -3258,7 +3291,7 @@ nav [data-vista="oggi"]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.
       return el("div",{"class":"book-testa "+cls},[
         el("span",{"class":"etich book-nome","text":nome}),
         el("span",{"class":"serif tab book-cifra","text":euro(k.disponibile),"style":k.disponibile<-0.004?{color:"#D4635F"}:{}}),
-        el("span",{"class":"tab book-gioco","text":k.impegnato>0 ? "+"+euro(k.impegnato)+" in gioco" : "nessuna in gioco"})
+        (S.vista==="oggi"||S.vista==="monitor")&&k.impegnato<=0?null:el("span",{"class":"tab book-gioco","text":k.impegnato>0 ? "+"+euro(k.impegnato)+" in gioco" : "nessuna in gioco"})
       ]);
     }
     var realeTot = c.reale + (codiciInTesta ? ccTesta.reale : 0);
@@ -3267,7 +3300,7 @@ nav [data-vista="oggi"]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.
           return el("button",{"type":"button","class":"testa-voce"+(S.vista===v[0]?" on":""),"text":v[1],"data-vista":v[0],
             "onclick":function(){ S.vista=v[0]; disegna(); window.scrollTo(0,0); }});
         }));
-    if(S.vista==="oggi"||S.vista==="monitor")linkTesta.insertBefore(occhioBC(),linkTesta.firstChild);
+    var home123=S.vista==="oggi"||S.vista==="monitor";
     if(S.vista==="registro"){
       app.appendChild(el("header",{"class":"bc-fin-head"},[
         el("div",{"class":"bc-brand"},[
@@ -3286,17 +3319,12 @@ nav [data-vista="oggi"]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.
         S.errore?el("p",{"class":"errore",text:S.errore}):null
       ]));
     }else app.appendChild(el("header",{"class":live?"bc-head-live":codiciInTesta?"due-book":"un-book"},[
-      el("div",{"class":"bc-brand"},[el("img",{src:"./icon-192.png",alt:""}),el("span",{text:"BET CORE"}),live?linkTesta:el("small",{text:"v"+VERSIONE})]),
+      el("div",{"class":"bc-brand"},[el("img",{src:"./icon-192.png",alt:""}),el("span",{text:"BET CORE"}),live?linkTesta:el("small",{text:"v"+VERSIONE}),home123?occhioBC():null,
+        home123?el("details",{class:"gear488"},[el("summary",{"aria-label":"Impostazioni",text:"⚙︎"}),el("div",null,[linkTesta,el("button",{class:"testa-voce",text:"Avanzate",onclick:function(){vai118("api");}})])]):null]),
       live ? null : bookTesta(codiciInTesta?"Sportium":"Cassa",c,"book-sx"),
       !live && codiciInTesta ? bookTesta("Sportbet",ccTesta,"book-dx") : null,
       live && S.liveTab!=="oggi" ? sintesiOggi(realeTot) : null,
-      live ? null : el("div",{"class":"testa-fondo"},[
-        el("p",{"class":"sotto tab testa-totale"},[
-          el("span",{"text":codiciInTesta?"Risultato reale dei due book ":"Risultato reale "}),
-          el("span",{"class":"testa-totale-cifra","text":segnato(realeTot),"style":{color:realeTot>=0?"#4FB286":"#D4635F"}})
-        ]),
-        linkTesta
-      ]),
+      live||home123 ? null : el("div",{"class":"testa-fondo"},[linkTesta]),
       c.disponibile < -0.004 ? el("p",{"class":"errore avviso-sotto-zero",
         text:(codiciInTesta?"Sportium":"La cassa")+" sotto zero: manca un versamento? Registralo in Cassa."}) : null,
       S.errore ? el("p",{"class":"errore","text":S.errore}) : null
@@ -3326,7 +3354,7 @@ nav [data-vista="oggi"]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.
       app.appendChild(el("div",{class:"gbar"},[["analisi","PDF"],["archivio","Archivio PASS"],["tipster","Rendimento"],["modelli","Avanzate"]].map(function(v){return el("button",{class:"chip"+(S.vista===v[0]?" on":""),text:v[1],onclick:function(){vai118(v[0]);}});})));
     }
     if(S.vista==="api")app.appendChild(el("button",{class:"chip",text:"‹ Torna a Dati",onclick:function(){vai118("dati");}}));
-    function pagina118(){return window.Garmin122?window.Garmin122.mount({db:DB,uid:CLOUD.user&&CLOUD.user.id,view:S.vista,go:vai118}):el("div",{class:"pag",text:"Modulo Garmin non caricato. Aggiorna l’app."});}
+    function pagina118(){return window.Garmin123?window.Garmin123.mount({db:DB,uid:CLOUD.user&&CLOUD.user.id,view:S.vista,go:vai118}):el("div",{class:"pag",text:"Modulo Garmin non caricato. Aggiorna l’app."});}
     if(["oggi","monitor","archivio","modelli","api"].indexOf(S.vista)>=0) app.appendChild(pagina118());
     else if(S.vista==="nuova") app.appendChild(vistaNuova(c));
     else if(S.vista==="registro") app.appendChild(vistaRegistro(c,ccTesta));
@@ -6425,7 +6453,7 @@ nav [data-vista="oggi"]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.
   function vistaDati(){
     var pag=el("div",{"class":"pag"});
     pag.appendChild(temaBC());
-    pag.appendChild(el("button",{class:"secondario",text:"Avanzate · Stato API xG",onclick:function(){S.vista="api";disegna();window.scrollTo(0,0);}}));
+    pag.appendChild(el("button",{class:"secondario",text:"Avanzate · API xG e importazione",onclick:function(){S.vista="api";disegna();window.scrollTo(0,0);}}));
     pag.appendChild(el("div",{"class":"scheda"},[
       el("div",{"class":"scheda-top"},[el("span",{"class":"serif scheda-nome","text":"Backup e trasferimento dati"})]),
       el("div",{"style":{padding:"16px"}},[
