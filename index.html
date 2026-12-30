@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041124">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.119</title>
+<title>Registro BET Core v4.120</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
@@ -1084,10 +1084,10 @@ nav [data-vista="oggi"]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.
 .ghome .book-testa{padding-block:5px}
 .ghome .book-cifra{font-size:21px}.ghome .testa-fondo{flex-wrap:wrap}.ghome .testa-link{align-items:center}
 .ghome .g118>details{margin-top:12px;padding:10px 0;border-top:1px solid var(--bordo)}
-</style></head>
+</style><style>.galt{border-left:3px solid var(--oro);background:#d6aa5510;padding:4px 10px;margin:10px 0}.greview>.grow b{color:var(--oro)}</style></head>
 <body>
 <div id="app"><div class="bc-start"><img src="./icon-192.png" alt="BET CORE"></div></div>
-<script src="./garmin119.js?v=4119"></script>
+<script src="./garmin120.js?v=4120"></script>
 <script src="./market-taxonomy.js?v=20261220c"></script>
 <script src="./market-metrics.js?v=20261220c"></script>
 <script src="./sync-merge.js?v=20261220c"></script>
@@ -1155,7 +1155,7 @@ nav [data-vista="oggi"]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.119";
+  var VERSIONE = "4.120";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -3326,7 +3326,7 @@ nav [data-vista="oggi"]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.
       app.appendChild(el("div",{class:"gbar"},[["analisi","PDF"],["archivio","Archivio PASS"],["tipster","Rendimento"],["modelli","Avanzate"]].map(function(v){return el("button",{class:"chip"+(S.vista===v[0]?" on":""),text:v[1],onclick:function(){vai118(v[0]);}});})));
     }
     if(S.vista==="api")app.appendChild(el("button",{class:"chip",text:"‹ Torna a Dati",onclick:function(){vai118("dati");}}));
-    function pagina118(){return window.Garmin119?window.Garmin119.mount({db:DB,uid:CLOUD.user&&CLOUD.user.id,view:S.vista,go:vai118}):el("div",{class:"pag",text:"Modulo Garmin non caricato. Aggiorna l’app."});}
+    function pagina118(){return window.Garmin120?window.Garmin120.mount({db:DB,uid:CLOUD.user&&CLOUD.user.id,view:S.vista,go:vai118}):el("div",{class:"pag",text:"Modulo Garmin non caricato. Aggiorna l’app."});}
     if(["oggi","monitor","archivio","modelli","api"].indexOf(S.vista)>=0) app.appendChild(pagina118());
     else if(S.vista==="nuova") app.appendChild(vistaNuova(c));
     else if(S.vista==="registro") app.appendChild(vistaRegistro(c,ccTesta));
