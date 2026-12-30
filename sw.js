@@ -1,5 +1,5 @@
-const CACHE='bet-core-v4-123-garmin';
-const ASSETS=['./','./garmin123.js?v=4123','./fonts/BarlowCondensed_700Bold_Italic.woff','./fonts/Inter_400Regular.woff','./fonts/Inter_700Bold.woff','./index.html','./stadium.webp','./market-taxonomy.js?v=20261220c','./market-metrics.js?v=20261220c','./sync-merge.js?v=20261220c','./receipt-parser.js?v=20261220c','./manifest.webmanifest','./docs/Guida_Garmin_Bet_2027.pdf','./icon-192.png','./icon-512.png','./icon-192.png?v=485','./icon-512.png?v=485'];
+const CACHE='bet-core-v4-124-garmin';
+const ASSETS=['./','./garmin124.js?v=4124','./fonts/BarlowCondensed_700Bold_Italic.woff','./fonts/Inter_400Regular.woff','./fonts/Inter_700Bold.woff','./index.html','./stadium.webp','./market-taxonomy.js?v=20261220c','./market-metrics.js?v=20261220c','./sync-merge.js?v=20261220c','./receipt-parser.js?v=20261220c','./manifest.webmanifest','./docs/Guida_Garmin_Bet_2027.pdf','./icon-192.png','./icon-512.png','./icon-192.png?v=485','./icon-512.png?v=485'];
 
 // Aggiornamento (v4.58, 07/11/2026). Prima la versione nuova prendeva il
 // posto della vecchia da sola, mentre l'app era aperta, e la pagina restava
