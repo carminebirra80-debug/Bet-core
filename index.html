@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041124">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.118</title>
+<title>Registro BET Core v4.119</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
@@ -474,8 +474,8 @@ nav button:before{content:"";display:block;width:23px;height:23px;margin:0 auto 
 .bc-score>span{display:flex;flex-direction:column;align-items:center;min-width:0}
 .bc-score>span>span{max-width:100%}
 :root{--coins:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%206a9%204%200%201%200%2018%200a9%204%200%201%200-18%200M3%206v12a9%204%200%200%200%2018%200V6M3%2012a9%204%200%200%200%2018%200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
-nav [data-vista="oggi"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%205h2m4%200h12M3%2012h2m4%200h12M3%2019h2m4%200h12%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
-nav [data-vista="monitor"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M11%2012h2M8%207q-5%205%200%2010M16%207q5%205%200%2010M5%204q-8%208%200%2016M19%204q8%208%200%2016%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+nav [data-vista="registro"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%205h2m4%200h12M3%2012h2m4%200h12M3%2019h2m4%200h12%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+nav [data-vista="live"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M11%2012h2M8%207q-5%205%200%2010M16%207q5%205%200%2010M5%204q-8%208%200%2016M19%204q8%208%200%2016%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
 nav [data-vista="analisi"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M5%202h10l4%204v16H5zM14%202v5h5M8%2017l3-4%202%202%203-5%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
 nav [data-vista="cassa"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%206l14-4v4M3%206h18v15H3zM21%2011h-7v5h7%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
 nav [data-vista="archivio"]{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M4%2020v-6h3v6zM11%2020V9h3v11zM18%2020V4h3v16z%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
@@ -1065,10 +1065,29 @@ html[data-oled="1"] .home488 details{background:black}
 .gfilters select{flex:1 1 155px}
 .g118 .chip{margin:4px 4px 4px 0}
 .g118 svg{max-height:90px}
+</style><style>
+nav [data-vista="oggi"]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3 10L12 3L21 10V21H15V14H9V21H3Z'/%3E%3C/svg%3E")}
+.ghome .g118{padding-top:6px}
+.ghome .gcard h3{margin:4px 0 12px;font-size:17px}
+.gprice{border-top:1px solid var(--bordo);padding:8px 0}
+.gprice .grow b{white-space:nowrap;color:var(--oro)}
+.g118 form.gquick{grid-template-columns:minmax(0,1fr) auto;align-items:center;margin-top:8px}
+.gquick .secondario,.gquick input{margin:0;min-height:44px;padding:8px 12px;width:auto;font-size:14px}
+.gquick details,.gquick small{grid-column:1/-1}
+.gquick small:empty{display:none}
+.gquick details summary,.gprice>details>summary{font-size:13px;font-weight:400;opacity:.85}
+.gquick small{color:var(--oro)}
+.g118 .gchoice{border-color:var(--oro);margin-block:8px}
+.gchoice .grow{margin:0}
+.gchoice b{color:var(--oro)}
+.g118>.gcard>.grow:first-child{font-size:13px;margin:0}
+.ghome .book-testa{padding-block:5px}
+.ghome .book-cifra{font-size:21px}.ghome .testa-fondo{flex-wrap:wrap}.ghome .testa-link{align-items:center}
+.ghome .g118>details{margin-top:12px;padding:10px 0;border-top:1px solid var(--bordo)}
 </style></head>
 <body>
 <div id="app"><div class="bc-start"><img src="./icon-192.png" alt="BET CORE"></div></div>
-<script src="./garmin118.js?v=4118"></script>
+<script src="./garmin119.js?v=4119"></script>
 <script src="./market-taxonomy.js?v=20261220c"></script>
 <script src="./market-metrics.js?v=20261220c"></script>
 <script src="./sync-merge.js?v=20261220c"></script>
@@ -1136,7 +1155,7 @@ html[data-oled="1"] .home488 details{background:black}
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.118";
+  var VERSIONE = "4.119";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -3248,6 +3267,7 @@ html[data-oled="1"] .home488 details{background:black}
           return el("button",{"type":"button","class":"testa-voce"+(S.vista===v[0]?" on":""),"text":v[1],"data-vista":v[0],
             "onclick":function(){ S.vista=v[0]; disegna(); window.scrollTo(0,0); }});
         }));
+    if(S.vista==="oggi"||S.vista==="monitor")linkTesta.insertBefore(occhioBC(),linkTesta.firstChild);
     if(S.vista==="registro"){
       app.appendChild(el("header",{"class":"bc-fin-head"},[
         el("div",{"class":"bc-brand"},[
@@ -3284,8 +3304,9 @@ html[data-oled="1"] .home488 details{background:black}
 
     // Il modulo manuale si apre da Live.
     var nav = el("nav",{"aria-label":"Schede"});
-    var attiva=S.vista==="nuova" ? "live" : S.vista;
-    [["oggi","Oggi"],["analisi","Analisi"],["monitor","Monitor"],["archivio","Archivio"],["cassa","Cassa"]].forEach(function(v){
+    var attiva=S.vista==="nuova"?"live":S.vista==="monitor"?"oggi":["archivio","modelli","tipster"].includes(S.vista)?"analisi":S.vista;
+    app.classList.toggle("ghome",attiva==="oggi");
+    [["oggi","Oggi"],["live","Live"],["registro","Registro"],["analisi","Analisi"],["cassa","Cassa"]].forEach(function(v){
       nav.appendChild(el("button",{
         "class":attiva===v[0]?"on":"","aria-current":attiva===v[0]?"page":null,
         "text":v[1],"data-vista":v[0],
@@ -3301,8 +3322,11 @@ html[data-oled="1"] .home488 details{background:black}
     app.appendChild(nav);
 
     function vai118(v){S.vista=v;disegna();window.scrollTo(0,0);if(v==="live") liveSeVecchio(20000);if(v==="registro"&&CLOUD.user)liveSeVecchio(300000);}
-    app.appendChild(el("div",{class:"gbar"},[["registro","Registro"],["live","Live"],["tipster","Rendimento"],["modelli","Modelli"],["api","API"]].map(function(v){return el("button",{class:"chip"+(attiva===v[0]?" on":""),text:v[1],"data-vista":v[0],onclick:function(){vai118(v[0]);}});})));
-    function pagina118(){return window.Garmin118?window.Garmin118.mount({db:DB,uid:CLOUD.user&&CLOUD.user.id,view:S.vista,go:vai118}):el("div",{class:"pag",text:"Modulo Garmin non caricato. Aggiorna l’app."});}
+    if(["analisi","archivio","tipster","modelli"].includes(S.vista)&&!pannello496){
+      app.appendChild(el("div",{class:"gbar"},[["analisi","PDF"],["archivio","Archivio PASS"],["tipster","Rendimento"],["modelli","Avanzate"]].map(function(v){return el("button",{class:"chip"+(S.vista===v[0]?" on":""),text:v[1],onclick:function(){vai118(v[0]);}});})));
+    }
+    if(S.vista==="api")app.appendChild(el("button",{class:"chip",text:"‹ Torna a Dati",onclick:function(){vai118("dati");}}));
+    function pagina118(){return window.Garmin119?window.Garmin119.mount({db:DB,uid:CLOUD.user&&CLOUD.user.id,view:S.vista,go:vai118}):el("div",{class:"pag",text:"Modulo Garmin non caricato. Aggiorna l’app."});}
     if(["oggi","monitor","archivio","modelli","api"].indexOf(S.vista)>=0) app.appendChild(pagina118());
     else if(S.vista==="nuova") app.appendChild(vistaNuova(c));
     else if(S.vista==="registro") app.appendChild(vistaRegistro(c,ccTesta));
@@ -3310,7 +3334,7 @@ html[data-oled="1"] .home488 details{background:black}
     else if(S.vista==="dati") app.appendChild(vistaDati());
     else if(S.vista==="guida") app.appendChild(vistaGuida(c));
     else if(S.vista==="live") app.appendChild(vistaLive());
-    else if(inPronostici()){if(!pannello496)app.appendChild(pagina118());app.appendChild(el("div",{class:"pag"},[pannello496?vista496(pannello496):sezionePronostici()]));}
+    else if(inPronostici()){app.appendChild(el("div",{class:"pag"},[pannello496?vista496(pannello496):sezionePronostici()]));}
     else app.appendChild(vistaTipster(c));
     if(registroBC.privato && app.querySelector && app.querySelector("[data-soldi]")){
       app.children[0].appendChild(el("p",{"class":"campione",style:{gridColumn:"1/-1",margin:"0"},
@@ -4967,7 +4991,7 @@ html[data-oled="1"] .home488 details{background:black}
     ]);
     var banner=el("button",{"class":"bc-banner",type:"button",onclick:function(){
       S.liveTab="schedine";
-      document.querySelector('.gbar [data-vista="live"]').click();
+      document.querySelector('nav [data-vista="live"]').click();
     }});
     wrap.appendChild(banner);
     var scadute = apertePromemoria(2);
@@ -6401,6 +6425,7 @@ html[data-oled="1"] .home488 details{background:black}
   function vistaDati(){
     var pag=el("div",{"class":"pag"});
     pag.appendChild(temaBC());
+    pag.appendChild(el("button",{class:"secondario",text:"Avanzate · Stato API xG",onclick:function(){S.vista="api";disegna();window.scrollTo(0,0);}}));
     pag.appendChild(el("div",{"class":"scheda"},[
       el("div",{"class":"scheda-top"},[el("span",{"class":"serif scheda-nome","text":"Backup e trasferimento dati"})]),
       el("div",{"style":{padding:"16px"}},[
