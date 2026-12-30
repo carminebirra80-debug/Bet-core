@@ -1,5 +1,5 @@
-const CACHE='bet-core-v4-112-scelta';
-const ASSETS=['./','./fonts/BarlowCondensed_700Bold_Italic.woff','./fonts/Inter_400Regular.woff','./fonts/Inter_700Bold.woff','./index.html','./stadium.webp','./market-taxonomy.js?v=20261220c','./market-metrics.js?v=20261220c','./sync-merge.js?v=20261220c','./receipt-parser.js?v=20261220c','./manifest.webmanifest','./docs/Guida_Garmin_Bet_2027.pdf','./icon-192.png','./icon-512.png','./icon-192.png?v=485','./icon-512.png?v=485'];
+const CACHE='bet-core-v4-118-garmin';
+const ASSETS=['./','./garmin118.js?v=4118','./fonts/BarlowCondensed_700Bold_Italic.woff','./fonts/Inter_400Regular.woff','./fonts/Inter_700Bold.woff','./index.html','./stadium.webp','./market-taxonomy.js?v=20261220c','./market-metrics.js?v=20261220c','./sync-merge.js?v=20261220c','./receipt-parser.js?v=20261220c','./manifest.webmanifest','./docs/Guida_Garmin_Bet_2027.pdf','./icon-192.png','./icon-512.png','./icon-192.png?v=485','./icon-512.png?v=485'];
 
 // Aggiornamento (v4.58, 07/11/2026). Prima la versione nuova prendeva il
 // posto della vecchia da sola, mentre l'app era aperta, e la pagina restava
@@ -20,6 +20,7 @@ self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET' || e.request.cache==='no-store' && new URL(e.request.url).hostname==='site.api.espn.com') return;
   const stesso=new URL(e.request.url).origin===self.location.origin;
+  if(!stesso && new URL(e.request.url).hostname.endsWith('.supabase.co')) return;
   const rete=stesso ? fetch(e.request.url,{cache:'no-cache',credentials:'same-origin'}) : fetch(e.request);
   e.respondWith(rete.then(r=>{
     if(r&&r.ok){ const copy=r.clone(); caches.open(CACHE).then(c=>c.put(e.request,copy)); }
