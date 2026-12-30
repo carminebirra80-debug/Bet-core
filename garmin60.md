@@ -1,10 +1,10 @@
 # Garmin Bet 6.0 · protocollo prospettico del 30 dicembre 2026
 
-Il riferimento resta la 5.0. In BET CORE 4.122 il confronto è in Analisi → Avanzate. La Home continua a usare il verdetto ufficiale. Nessuna esposizione e nessuna promozione automatica. Il test inizia da zero. Le gare del 30 dicembre hanno xG successivi al prezzo e sono escluse.
+Il riferimento resta la 5.0. In BET CORE 4.124 il confronto è in Analisi → Avanzate. La Home continua a usare il verdetto ufficiale. Nessuna esposizione e nessuna promozione automatica. Il test inizia da zero. Le gare del 30 dicembre hanno xG successivi al prezzo e sono escluse.
 
 ## Come acquisire una giornata
 
-Prima delle quote, per Premier League, Serie A e Liga Portugal, fissare l'intero insieme di gare ammissibili. Conservare le omissioni motivate nel rapporto del giorno. Escludere ricostruzioni, dati tardivi, gare già viste e storico non verificato. L'attestazione di indipendenza è responsabilità di chi produce l'analisi. L'app non può rilevare le quote viste fuori dall'app.
+Prima delle quote, per ciascuna lega attiva, fissare l'intero insieme di gare ammissibili. Conservare le omissioni motivate nel rapporto del giorno. Escludere ricostruzioni, dati tardivi, gare già viste e storico non verificato. L'attestazione di indipendenza è responsabilità di chi produce l'analisi. L'app non può rilevare le quote viste fuori dall'app.
 
 Il produttore delle analisi invia tre elenchi JSON separati tramite la funzione Supabase garmin60 con parametri op e batch, nella sessione autenticata del proprietario, oppure tramite Acquisizione tecnica. Non inviare chiavi. Ogni lotto è atomico. Non inviare di nuovo lotti già acquisiti. Per ogni fase usare gli stessi campi league, home, away e kick con fuso ISO e nomi ufficiali dello storico.
 
@@ -17,3 +17,27 @@ Il produttore delle analisi invia tre elenchi JSON separati tramite la funzione 
 Fissare prima del prezzo il mercato con la massima probabilità minima fra modelli pertinenti, tutti sopra il 50%. Parità risolta nell'ordine dei mercati sopra. Il minimo è un criterio di ordinamento prudenziale, non una probabilità calibrata. Niente ripiego sul lato opposto. Prezzo superiore a tutte le eque, distanza dal benchmark sotto 10 punti per ciascun modello, F1 e F2 confermati, almeno una fonte editoriale concorde senza dissensi o dati assenti. Queste soglie sperimentali non sono validate. Nessuna ponderazione dei tipster, nessun mercato asiatico in questa prima versione.
 
 Valutare le prime 200 gare concluse comuni in ordine di inizio, compresi i PASS. Confrontare frequenza di selezione, accuratezza, rendimento per unità virtuale, Brier e calibrazione sulle scelte con il medesimo indicatore prudenziale e variazione relativa prezzo iniziale / chiusura meno uno. Rendimento e Brier si riferiscono ai rispettivi sottoinsiemi di selezioni. Mostrare sempre le dimensioni dei campioni e le chiusure disponibili. Nessuna conclusione di superiorità dalla sola redditività. Non modificare la 5.0 al raggiungimento del traguardo.
+
+
+## Estensione a 14 leghe · 30 dicembre 2026
+
+Il primo confronto rimane su 200 gare. In Analisi → Avanzate → Campionati e traguardi si può estendere la vista alle prime 500, 1.000 o 2.000 gare comuni. La base storica xG e i risultati già noti non incrementano questi contatori. Ogni lega ha un conteggio separato. Non scegliere retroattivamente il traguardo più favorevole.
+
+| Valore league per le importazioni | Paese | Codice ESPN |
+|---|---|---|
+| Serie A | Italia | ita.1 |
+| Serie B | Italia | ita.2 |
+| Premier League | Inghilterra | eng.1 |
+| Championship | Inghilterra | eng.2 |
+| LaLiga | Spagna | esp.1 |
+| LaLiga2 | Spagna | esp.2 |
+| Bundesliga | Germania | ger.1 |
+| 2. Bundesliga | Germania | ger.2 |
+| Ligue 1 | Francia | fra.1 |
+| Ligue 2 | Francia | fra.2 |
+| Liga Portugal | Portogallo | por.1 |
+| Eredivisie | Paesi Bassi | ned.1 |
+| First Division A | Belgio | bel.1 |
+| Super Lig | Turchia | tur.1 |
+
+Il registro in Supabase associa ciascun nome a un identificativo PitchAPI univoco. Le gare concluse possono includere playoff se compresi nella stagione del fornitore. Escludere gli abbinamenti incerti e verificare la fase prima delle stime. Gli esiti si collegano per identità esatta. La sincronizzazione periodica aggiorna lo storico xG. Previsioni congelate, prezzi, contesto e decisioni restano le tre fasi di acquisizione indicate sopra. Nessun aggiornamento automatico della strategia ufficiale.
