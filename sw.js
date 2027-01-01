@@ -1,5 +1,5 @@
-const CACHE='bet-core-v4-124-garmin';
-const ASSETS=['./','./garmin124.js?v=4124','./fonts/BarlowCondensed_700Bold_Italic.woff','./fonts/Inter_400Regular.woff','./fonts/Inter_700Bold.woff','./index.html','./stadium.webp','./market-taxonomy.js?v=20261220c','./market-metrics.js?v=20261220c','./sync-merge.js?v=20261220c','./receipt-parser.js?v=20261220c','./manifest.webmanifest','./docs/Guida_Garmin_Bet_2027.pdf','./icon-192.png','./icon-512.png','./icon-192.png?v=485','./icon-512.png?v=485'];
+const CACHE='bet-core-v4-125-radar';
+const ASSETS=['./','./radar125.js?v=4125','./garmin124.js?v=4125','./fonts/BarlowCondensed_700Bold_Italic.woff','./fonts/Inter_400Regular.woff','./fonts/Inter_700Bold.woff','./index.html','./stadium.webp','./market-taxonomy.js?v=4125','./market-metrics.js?v=4125','./sync-merge.js?v=4125','./receipt-parser.js?v=4125','./manifest.webmanifest','./docs/Guida_Garmin_Bet_2027.pdf','./icon-192.png','./icon-512.png','./icon-192.png?v=485','./icon-512.png?v=485'];
 
 // Aggiornamento (v4.58, 07/11/2026). Prima la versione nuova prendeva il
 // posto della vecchia da sola, mentre l'app era aperta, e la pagina restava
@@ -33,6 +33,11 @@ self.addEventListener('fetch',e=>{
 self.addEventListener('push',e=>{
   let d={};
   try{ d=e.data?e.data.json():{}; }catch(_){ d={testo:e.data?e.data.text():''}; }
+  // Scarta le push Radar rimaste in coda, anche dopo un periodo offline.
+  if(/^radar-/.test(d.tag||'')){
+    const stamp=Number(d.tag.split('-')[1])*1000;
+    if(!stamp||Date.now()-stamp>90000||stamp>Date.now()+30000)return;
+  }
   const titolo=d.titolo||'BET Core';
   e.waitUntil(self.registration.showNotification(titolo,{
     body:d.testo||'',

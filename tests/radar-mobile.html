@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BET CORE · Test Radar 4.125</title>
+<script src="../radar125.js?v=4125"></script>
+<body>
+<h1 style="font:16px system-ui">Test mobile · Dati simulati · Nessuna connessione al database</h1>
+<main style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap"></main>
+<script>
+(async()=>{
+ const css=new DOMParser().parseFromString(await (await fetch('../index.html')).text(),'text/html').querySelectorAll('style');
+ for(const s of css)document.head.append(s.cloneNode(true));
+ for(const width of [390,320]){
+  const el=document.createElement('div');
+  el.className='pag bc-live';el.style.cssText='padding:10px;width:'+width+'px;max-width:100%';
+  document.querySelector('main').append(el);
+  const now='2027-01-01T11:24:30Z';
+  const g={kick:'2027-01-01T10:00Z',home:'Squadra A',away:'Squadra B',watch:['1','Under 2,5'],last_ok:now,state:'In corso',
+   sample:{minute:68,home:1,away:1,homeStats:{totalShots:9,shotsOnTarget:3},awayStats:{totalShots:11,shotsOnTarget:5}},
+   signal:{side:'away',home:1,away:1,start:58,minute:68,shots:4,target:2}};
+  const data={now,device:true,bell:false,count:width===320?0:2,games:width===320?[]:[g,{...g,samples:120,final_score:[1,2],kick:'2026-12-30T16:00Z'}]};
+  const db={rpc:async(k,p)=>{data.bell=p.bell_on??data.bell;return {data}}};
+  el.append(Radar125.mount(db,{},()=>{}));
+ }
+})();
+</script>
+</body></html>

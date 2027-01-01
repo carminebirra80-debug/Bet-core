@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041124">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Registro BET Core v4.124</title>
+<title>Registro BET Core v4.125</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon-192.png">
@@ -1120,11 +1120,12 @@ nav [data-vista="oggi"]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.
 </head>
 <body>
 <div id="app"><div class="bc-start"><img src="./icon-192.png" alt="BET CORE"></div></div>
-<script src="./garmin124.js?v=4124"></script>
-<script src="./market-taxonomy.js?v=20261220c"></script>
-<script src="./market-metrics.js?v=20261220c"></script>
-<script src="./sync-merge.js?v=20261220c"></script>
-<script src="./receipt-parser.js?v=20261220c"></script>
+<script src="./radar125.js?v=4125"></script>
+<script src="./garmin124.js?v=4125"></script>
+<script src="./market-taxonomy.js?v=4125"></script>
+<script src="./market-metrics.js?v=4125"></script>
+<script src="./sync-merge.js?v=4125"></script>
+<script src="./receipt-parser.js?v=4125"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4"></script>
 
 <script>
@@ -1188,7 +1189,7 @@ nav [data-vista="oggi"]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.
   // Versione dell'app (18/10/2026): si vede in fondo a Dati, cosi' dopo un
   // merge si capisce se il telefono ha gia' preso quella nuova. Deve
   // coincidere col <title> (lo controlla tests/cache-versioni.test.js).
-  var VERSIONE = "4.124";
+  var VERSIONE = "4.125";
   var CASSA = "PRINCIPALE";
   var ESITI_GAMBA = [["","Esito —"],["vinta","Vinta"],["persa","Persa"],["rimborsata","Rimborsata"]];
   var CHIAVE_BOOK = "registro-ultimo-bookmaker";
@@ -3323,7 +3324,7 @@ nav [data-vista="oggi"]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.
         home123?el("details",{class:"gear488"},[el("summary",{"aria-label":"Impostazioni",text:"⚙︎"}),el("div",null,[linkTesta,el("button",{class:"testa-voce",text:"Avanzate",onclick:function(){vai118("api");}})])]):null]),
       live ? null : bookTesta(codiciInTesta?"Sportium":"Cassa",c,"book-sx"),
       !live && codiciInTesta ? bookTesta("Sportbet",ccTesta,"book-dx") : null,
-      live && S.liveTab!=="oggi" ? sintesiOggi(realeTot) : null,
+      live && S.liveTab!=="radar" && S.liveTab!=="oggi" ? sintesiOggi(realeTot) : null,
       live||home123 ? null : el("div",{"class":"testa-fondo"},[linkTesta]),
       c.disponibile < -0.004 ? el("p",{"class":"errore avviso-sotto-zero",
         text:(codiciInTesta?"Sportium":"La cassa")+" sotto zero: manca un versamento? Registralo in Cassa."}) : null,
@@ -3760,6 +3761,7 @@ nav [data-vista="oggi"]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.
     }
   }
   function liveSeVecchio(ms){
+    if(S.vista==="live" && S.liveTab==="radar" && !pannello496) return;
     if(pannello496){if(Date.now()-(pannello496.quando||0)>20000)void aggiorna496(pannello496);return;}
     if(S.vista==="live" && bozzaAperta()) return;
     if(Date.now()-LIVE.ultimo>ms) caricaLive(); }
@@ -4780,11 +4782,17 @@ nav [data-vista="oggi"]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.
     }
     if(pannello496){pag.appendChild(vista496(pannello496));return pag;}
     var schede=el("div",{"class":"filtri"});
-    [["schedine","Schedine aperte"],["oggi","Da giocare oggi"]].forEach(function(o){
+    [["schedine","Schedine aperte"],["oggi","Da giocare oggi"],["radar","Radar"]].forEach(function(o){
       schede.appendChild(el("button",{"class":"chip"+((S.liveTab||"schedine")===o[0]?" on":""),"text":o[1],
         "onclick":function(){ S.liveTab=o[0]; if(o[0]==="oggi") OGGI.quando=0; disegna(); if(o[0]==="schedine") liveSeVecchio(20000); }}));
     });
     pag.appendChild(schede);
+    if(S.liveTab==="radar"){
+      pag.appendChild(window.Radar125?window.Radar125.mount(DB,CLOUD.user,function(){
+        S.vista="oggi";disegna();window.scrollTo(0,0);
+      }):el("p",{text:"Aggiorna l’app per caricare il Radar."}));
+      return pag;
+    }
     if(!bozzaAperta())pag.appendChild(el("button",{class:"bc-open riep496",text:"Riepilogo giornata  ›",onclick:function(){apri496(null,oggiRomaLive());}}));
     var stop497=avviso497(stato497());
     if(stop497)pag.appendChild(stop497);
@@ -6332,6 +6340,8 @@ nav [data-vista="oggi"]{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.
     try{
       var qui=location.href;
       var v=new URL(url||qui,qui).searchParams.get("vista");
+      if(v==="radar"){v="live";S.liveTab="radar";provaBC=null;pannello496=null;}
+      else if(v==="live")S.liveTab="schedine";
       if(v==="pronostici") v="analisi";
       if(v==="cassa") pannelliBC.cassa="Riepilogo";
       if(v && VISTE.indexOf(v)>=0){ S.vista=v; return true; }

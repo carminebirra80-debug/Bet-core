@@ -1,0 +1,28 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const read=p=>fs.readFileSync(require('node:path').join(__dirname,'..',p),'utf8');
+const handlers={},shown=[];
+const self={addEventListener:(k,f)=>handlers[k]=f,registration:{showNotification:t=>shown.push(t)}};
+vm.runInNewContext(read('sw.js'),{self});
+const push=tag=>handlers.push({data:{json:()=>({tag,titolo:tag})},waitUntil(){}});
+const now=Math.floor(Date.now()/1000);
+push('radar-'+(now-95)+'-12345');push('radar-'+now+'-12345');push('gol-12345');
+assert.deepEqual(shown,['radar-'+now+'-12345','gol-12345']);
+let root,queue=[],buttons={},calls=[];
+const document={createElement:()=>root={isConnected:true,querySelectorAll:()=>[],querySelector:k=>buttons[k]??={}}};
+const window={};
+vm.runInNewContext(read('radar125.js'),{window,document,setTimeout:f=>queue.push(f),clearTimeout:()=>{}});
+let d={now:'2027-01-01T11:24:30Z',device:true,bell:false,count:0,games:[]};
+const db={rpc:async(k,p)=>{assert.equal(k,'radar125');calls.push(p.bell_on);d.bell=p.bell_on??d.bell;return {data:d}}};
+(async()=>{
+ window.Radar125.mount(db,null);assert.match(root.textContent,/Accedi/);assert.equal(calls.length,0);
+ window.Radar125.mount(db,{});await queue.shift()();assert.match(root.innerHTML,/Nessuna gara/);
+ const g={home:'<img>',away:'Test',watch:['1'],last_ok:d.now,kick:'2027-01-01T10:00Z',state:'In corso',sample:{minute:68,home:1,away:1},signal:{side:'away',home:1,away:1,start:58,minute:68,shots:4,target:2}};
+ d.games=[g,{...g,final_score:[1,2]}];await buttons['[data-bell]'].onclick();
+ assert.deepEqual(calls,[null,true]);assert.match(root.innerHTML,/Avvisi attivi/);assert.match(root.innerHTML,/Altro gol/);
+ assert.doesNotMatch(root.innerHTML,/<img>/);assert.match(root.innerHTML,/&\#60;img/);
+ g.last_ok='2027-01-01T11:21Z';await buttons['[data-refresh]'].onclick();
+ assert.match(root.innerHTML,/Dati scaduti/);
+ root.isConnected=false;await queue.pop()();assert.equal(calls.length,3);
+ console.log('Radar 4.125 OK');
+})().catch(err=>{console.error(err);process.exitCode=1});
