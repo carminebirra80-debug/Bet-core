@@ -19,7 +19,7 @@ const db={rpc:async(k,p)=>{assert.equal(k,'radar125');calls.push(p.bell_on);d.be
  window.Radar125.mount(db,{});await queue.shift()();assert.match(root.innerHTML,/Nessuna gara/);
  const g={home:'<img>',away:'Test',watch:['1'],last_ok:d.now,kick:'2027-01-01T10:00Z',state:'In corso',sample:{minute:68,home:1,away:1},signal:{side:'away',home:1,away:1,start:58,minute:68,shots:4,target:2}};
  d.games=[g,{...g,final_score:[1,2]}];await buttons['[data-bell]'].onclick();
- assert.deepEqual(calls,[null,true]);assert.match(root.innerHTML,/Avvisi attivi/);assert.match(root.innerHTML,/Altro gol/);
+ assert.deepEqual(calls,[null,true]);assert.match(root.innerHTML,/Avvisi attivi/);assert.match(root.innerHTML,/Altro gol/);assert.match(root.innerHTML,/1 gara · 1 segnale</);
  assert.doesNotMatch(root.innerHTML,/<img>/);assert.match(root.innerHTML,/&\#60;img/);
  g.last_ok='2027-01-01T11:21Z';await buttons['[data-refresh]'].onclick();
  assert.match(root.innerHTML,/Dati scaduti/);

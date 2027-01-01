@@ -42,7 +42,7 @@ function game(g,now){
  '<div class="rrow"><strong class="rteams">'+esc(g.home)+' – '+esc(g.away)+'</strong><span class="rscore">'+score+'</span></div>'+
  (fields?'<p>Tiri '+s.homeStats.totalShots+'–'+s.awayStats.totalShots+' · In porta '+s.homeStats.shotsOnTarget+'–'+s.awayStats.shotsOnTarget+'</p>':'')+
  (b?'<div class="rsignal"><b>'+b.minute+'′ · '+b.home+'–'+b.away+' · '+esc(g[b.side])+'</b><p>Dal '+b.start+'′ al '+b.minute+'′ ha fatto '+b.shots+' tiri, di cui '+b.target+' in porta.</p>'+(result?'<p><b>'+result+'</b></p>':'')+'</div>':'')+
- '<p class="rmuted">Sotto lente · '+esc(g.watch.join(' / '))+(f?' · '+(g.samples||0)+' letture complete':g.last_ok?' · Dati delle '+clock(g.last_ok):'')+'</p></article>';
+ '<p class="rmuted">Sotto lente · '+esc(g.watch.join(' / '))+(f?' · '+(g.samples||0)+(g.samples===1?' lettura completa':' letture complete'):g.last_ok?' · Dati delle '+clock(g.last_ok):'')+'</p></article>';
 }
 function render(d){
  const now=Date.parse(d.now);
@@ -56,7 +56,7 @@ function render(d){
  '<section><div class="rrow"><b>Sotto lente · '+live.length+'</b><button data-refresh>↻ Aggiorna</button></div>'+
  (live.length?live.map(g=>game(g,now)).join(''):'<div class="rblank"><b>Nessuna gara in attesa</b><p>Il Radar segue le partite che aggiungi in Oggi, comprese le PASS. Non serve una schedina.</p><button data-go>Apri Oggi →</button></div>')+
  '<p class="rmuted">ESPN · Controllo app alle '+clock(d.now)+'</p></section>'+
- '<details data-history><summary>Archivio · '+archive.length+' gare · '+n+' segnali</summary>'+
+ '<details data-history><summary>Archivio · '+archive.length+(archive.length===1?' gara':' gare')+' · '+n+(n===1?' segnale':' segnali')+'</summary>'+
  (archive.length?archive.map(g=>game(g,now)).join(''):'<p>Qui troverai le gare concluse, anche quelle senza segnale.</p>')+'</details>'+
  '<details data-rules><summary>Come funziona il Radar</summary><p>B1 · Tra il 15′ e l’80′ cerchiamo almeno 3 tiri della stessa squadra, di cui 2 in porta, in circa 10 minuti dello stesso tempo, senza gol né espulsioni.</p><p>Registriamo se arriva un altro gol di una delle due squadre. Il conteggio include le gare concluse con almeno una lettura completa.</p><p>Un avviso per gara, massimo tre al giorno. La campanella vale per i dispositivi iscritti. Gli avvisi gol restano separati.</p><p>Le statistiche possono arrivare in ritardo. Quote, valore e rendimento non sono calcolati.</p></details>';
 }
